@@ -385,8 +385,8 @@ body::after{display:block!important;content:"";position:fixed;inset:0;z-index:-1
         </section>
         <div class="stats-strip">
           <div class="stat-box"><span class="stat-label">Осталось</span><strong id="freeLeft">15</strong><small id="freeCaption">бесплатных лотов</small></div>
-          <div class="stat-divider"></div>
-          <div class="stat-box"><span class="stat-label">В выдаче</span><strong id="feedCount">—</strong><small>готово к выдаче</small></div>
+          <div class="stat-divider hidden"></div>
+          <div class="stat-box hidden"><span class="stat-label">В выдаче</span><strong id="feedCount">—</strong><small></small></div>
           <button class="refresh-button" id="refreshBtn" aria-label="Обновить ленту" type="button"><span class="refresh-icon">↻</span></button>
         </div>
         <div class="filter-line">
@@ -488,7 +488,10 @@ body::after{display:block!important;content:"";position:fixed;inset:0;z-index:-1
       return parsed.protocol === 'https:' && !parsed.username && !parsed.password
         && parsed.hostname.endsWith('.trycloudflare.com')
         ? parsed.origin : '';
-    } catch (_) { return ''; }
+    } catch (_) {
+      // Приложение открыто с собственного домена бота: API на том же адресе
+      return (window.location.protocol === 'https:' && !/github\.io$/.test(window.location.hostname)) ? window.location.origin : '';
+    }
   })();
   const REG_ID = (() => {
     try {
@@ -523,6 +526,10 @@ body::after{display:block!important;content:"";position:fixed;inset:0;z-index:-1
     catch (e) {
       const msg = String((e && e.message) || '');
       if (!(isNetError(msg) || /Открой приложение/.test(msg))) throw e;
+      if (isNetError(msg)) {
+        await new Promise((r) => setTimeout(r, 700));
+        try { return await apiOnce(path, options); } catch (e2) { if (!isNetError(String((e2 && e2.message) || ''))) throw e2; }
+      }
       const next = await discoverApi();
       if (next && next !== API_BASE) { API_BASE = next; state.pollFailures = 0; return await apiOnce(path, options); }
       throw e;
@@ -1140,11 +1147,12 @@ body::after{display:block!important;content:"";position:fixed;inset:0;z-index:-1
     $('trialStartCard').classList.toggle('hidden', Boolean(data.subscribed) || state.trialStarted);
     $('freeLeft').textContent = data.subscribed ? '∞' : String(left);
     $('freeCaption').textContent = data.subscribed ? 'полный доступ' : 'уникальных лотов';
-    $('feedCount').textContent = String(data.pool ?? data.count ?? state.items.length);
-    const bs = $('batchStatus');
-    if (bs) {
-      if (data.batch) { bs.textContent = `Пачка: найдено ${data.batch.found} из ${data.batch.target}`; bs.classList.remove('hidden'); }
-      else bs.classList.add('hidden');
+    $('feedCount').textContent = String(data.count ?? state.items.length);
+    if (data.access_ended) {
+      const lp = $('freeLimitPanel');
+      lp.querySelector('.limit-kicker').textContent = 'ДОСТУП ЗАКОНЧИЛСЯ';
+      lp.querySelector('h2').textContent = 'Доступ закончился';
+      lp.querySelector('p').textContent = 'Пробный период завершён. Чтобы продолжить поиск, оформи доступ в боте.';
     }
     $('quotaText').textContent = `${Math.min(used, limit)} / ${limit}`;
     $('quotaBar').style.width = `${Math.min(100, used / limit * 100)}%`;
@@ -1157,6 +1165,33 @@ body::after{display:block!important;content:"";position:fixed;inset:0;z-index:-1
           : (state.trialStarted
               ? 'Пробный доступ завершён: 30 минут или 15 уникальных лотов. Для продолжения выбери тариф.'
               : 'Бесплатный период ещё не запущен. Нажми «Получить бесплатно» во вкладке «Поиск».'));
+  }
+
+  let batchTimer = null;
+  function stopBatchPoll() { if (batchTimer) { clearTimeout(batchTimer); batchTimer = null; } }
+  function startBatchPoll() {
+    stopBatchPoll();
+    const bs = $('batchStatus');
+    const tick = async () => {
+      try {
+        const st = await api('/api/v1/batch/status');
+        if (st.status === 'active') {
+          bs.textContent = `Найдено: ${st.found} из ${st.target}`;
+          bs.classList.remove('hidden');
+          batchTimer = setTimeout(tick, 1600);
+          return;
+        }
+        if (st.status === 'completed' && bs.dataset.watching === '1') {
+          bs.textContent = `Пачка собрана: ${st.found} из ${st.target}. Список отправлен в личные сообщения бота.`;
+          bs.classList.remove('hidden');
+          bs.dataset.watching = '';
+          setTimeout(() => bs.classList.add('hidden'), 15000);
+          return;
+        }
+        if (st.status !== 'completed') bs.classList.add('hidden');
+      } catch (_) { batchTimer = setTimeout(tick, 4000); }
+    };
+    tick();
   }
 
   async function startTrial() {
@@ -1269,7 +1304,7 @@ body::after{display:block!important;content:"";position:fixed;inset:0;z-index:-1
         // Retry with bounded backoff; do not stack parallel requests.
       }
       const backoff = Math.min(20000, 1400 * (2 ** Math.min(state.pollFailures, 3)));
-      schedulePoll(state.pollFailures ? backoff : 2600);
+      schedulePoll(state.pollFailures ? backoff : (state.items && state.items.length ? 5000 : 2600));
     }, delay);
   }
 
@@ -1424,6 +1459,11 @@ body::after{display:block!important;content:"";position:fixed;inset:0;z-index:-1
         if (!state.subscribed && count > state.freeLeft) throw new Error(`В пробном периоде осталось ${state.freeLeft} лотов. Уменьши размер пачки.`);
         const result = await api('/api/v1/batch/start', {method:'POST', body:{category:state.searchCategory, count}});
         notify(result.message || 'Пачка запущена. Результат придёт в личные сообщения.', true);
+        const bs = $('batchStatus');
+        bs.dataset.watching = '1';
+        bs.textContent = `Найдено: ${result.found || 0} из ${count}`;
+        bs.classList.remove('hidden');
+        startBatchPoll();
       } catch (error) {
         notify(error.message || 'Не удалось запустить пачку');
       } finally {
@@ -1437,6 +1477,7 @@ body::after{display:block!important;content:"";position:fixed;inset:0;z-index:-1
       try {
         const result = await api('/api/v1/batch/cancel', {method:'POST'});
         notify(result.cancelled ? `Отменено пачек: ${result.cancelled}` : 'Активных пачек нет', true);
+        stopBatchPoll(); $('batchStatus').classList.add('hidden'); $('batchStatus').dataset.watching = '';
       } catch (error) {
         notify(error.message || 'Не удалось отменить пачку');
       } finally { button.disabled = false; }
@@ -1484,6 +1525,7 @@ body::after{display:block!important;content:"";position:fixed;inset:0;z-index:-1
       $('authGate').classList.add('hidden');
       $('app').classList.remove('hidden');
       await loadMe();
+      startBatchPoll();
       await loadHistory();
       $('feedEmpty').querySelector('h2').textContent = 'Выбери направление';
       $('feedEmpty').querySelector('p').textContent = 'Нажми одно из четырёх направлений выше. Поиск пойдёт только по выбранному направлению.';
@@ -1494,7 +1536,7 @@ body::after{display:block!important;content:"";position:fixed;inset:0;z-index:-1
       if (isNetError(msg) || !msg) {
         state.bootTries = (state.bootTries || 0) + 1;
         showGate(state.bootTries > 6 ? 'Не удаётся достучаться до сервера. Нажми «Повторить». Если не помогает: закрой окно, открой бота и нажми /start, чтобы получить свежую кнопку.' : '', 'net');
-        if (state.bootTries <= 6) setTimeout(boot, 2000 + state.bootTries * 800);
+        setTimeout(boot, Math.min(6000, 1500 + state.bootTries * 700));
         return;
       }
       showGate(msg, 'net');
@@ -1565,4 +1607,3 @@ var r=ev.target.closest&&ev.target.closest('.seller-row[data-seller]');if(!r||ev
 window.avRetry=function(img){var n=+img.dataset.r||0;if(n>=3){img.remove();return}img.dataset.r=n+1;var b=img.dataset.b||(img.getAttribute('src')||'').split('?')[0];img.dataset.b=b;setTimeout(function(){img.src=b+'?r='+(n+1)},2500*(n+1))};
 </script></body>
 </html>
-
