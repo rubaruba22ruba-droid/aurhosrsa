@@ -11,6 +11,7 @@
 :root{--accent:#ff2442;--fs:1;--r:20px;--ease:cubic-bezier(.2,.8,.2,1);
 --bg:#090305;--bg2:#12070a;--card:#150a0d;--card2:#1e0d11;--line:#ff46601f;--tx:#fff3f4;--tx2:#c79ea4;--tx3:#83606a;--ok:#3ee08f;--bad:#ff4057;--warn:#ffbe55}
 [data-theme=tracker]{--bg:#090305;--bg2:#12070a;--card:#150a0d;--card2:#1e0d11;--line:#ff46601f;--tx:#fff3f4;--tx2:#c79ea4;--tx3:#83606a;--ok:#3ee08f;--bad:#ff4057;--warn:#ffbe55}
+[data-theme=classic]{--bg:#071318;--bg2:#0d2026;--card:#0d2026;--card2:#10282f;--line:#bee0dc21;--tx:#eaf4f1;--tx2:#8da7a4;--tx3:#5f7a78;--ok:#9fe0b0;--bad:#ff8b8b;--warn:#e7bc78}
 [data-theme=midnight]{--bg:#0b0e17;--bg2:#121726;--card:#161c2e;--card2:#1d2439;--line:#ffffff12;--tx:#eef1fb;--tx2:#9aa3bd;--tx3:#646d88;--ok:#2fd48a;--bad:#ff5d6c;--warn:#ffb648}
 [data-theme=graphite]{--bg:#111214;--bg2:#18191c;--card:#1e1f23;--card2:#26282d;--line:#ffffff10;--tx:#f2f2f3;--tx2:#a1a3aa;--tx3:#6b6e76;--ok:#34d399;--bad:#f87171;--warn:#fbbf24}
 [data-theme=amoled]{--bg:#000;--bg2:#070707;--card:#0e0e0f;--card2:#161618;--line:#ffffff12;--tx:#fff;--tx2:#9b9b9f;--tx3:#5f5f64;--ok:#30d158;--bad:#ff453a;--warn:#ffd60a}
@@ -221,6 +222,7 @@ background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,#000),colo
 .tbl td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 .liv{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
 .count{font-size:12px;color:var(--tx2);margin-left:auto}
+[data-theme=classic] .btn.pri,[data-theme=classic] .tab.on svg{color:#06201d;text-shadow:none}[data-theme=classic] .tab.on{color:var(--tx)}[data-theme=classic] .tab.on svg{color:var(--accent)}
 [data-theme=platinum] .fx{background:var(--bg)}[data-theme=platinum] .fx i,[data-theme=platinum] .fx .ring{display:none}
 </style>
 </head>
@@ -798,10 +800,10 @@ async function renderMine() {
 async function unskip(id, b) { b.disabled = true; try { await api(`/api/v2/listings/${id}/unskip`, { body: {} }); b.closest(".card").remove(); S.cursor = 0; toast("Лот вернётся в ленту, если ещё свежий"); } catch (e) { toast(e.message, "bad"); b.disabled = false; } }
 
 /* ───── Профиль ───── */
-const THEMES = [["tracker", "Трекер", "#150a0d", "#ff2442"], ["midnight", "Ночь", "#0b0e17", "#4f7dff"], ["graphite", "Графит", "#18191c", "#9aa0a6"], ["amoled", "Чёрная", "#000", "#fff"],
+const THEMES = [["tracker", "Трекер", "#150a0d", "#ff2442"], ["classic", "Классика", "#0d2026", "#73d8c8"], ["midnight", "Ночь", "#0b0e17", "#4f7dff"], ["graphite", "Графит", "#18191c", "#9aa0a6"], ["amoled", "Чёрная", "#000", "#fff"],
   ["platinum", "Платина", "#eef0f5", "#141824"], ["sakura", "Сакура", "#2b1724", "#ff7eb6"], ["lavender", "Лаванда", "#211b38", "#a78bfa"],
   ["ocean", "Океан", "#0e2532", "#38bdf8"], ["emerald", "Изумруд", "#10251c", "#34d399"], ["crimson", "Рубин", "#281215", "#f43f5e"], ["sunset", "Закат", "#2a1a0f", "#fb923c"]];
-const ACCENTS = ["#ff2442", "#4f7dff", "#7c5cff", "#a855f7", "#ec4899", "#f43f5e", "#f97316", "#eab308", "#22c55e", "#14b8a6", "#06b6d4", "#e5e7eb"];
+const ACCENTS = ["#ff2442", "#73d8c8", "#4f7dff", "#7c5cff", "#a855f7", "#ec4899", "#f43f5e", "#f97316", "#eab308", "#22c55e", "#14b8a6", "#06b6d4", "#e5e7eb"];
 const PH = ["gift", "num", "price", "floor", "model", "backdrop", "pattern", "name", "seller", "link"];
 function sampleItem() { return [...S.items.values()][0] || { gift_name: "Plush Pepe", gift_num: 1234, price_ton: 12.5, floor_ton: 14, model: "Gold", backdrop: "Black", pattern: "Stars", seller_name: "Аня", seller_username: "anya", nft_url: "https://t.me/nft/PlushPepe-1234" }; }
 function uiTgl(key, title, sub) { const ui = S.settings.ui; return `<div class="tg"><div class="t"><div>${title}</div>${sub ? `<div>${sub}</div>` : ""}</div><button class="sw-t ${ui[key] !== false && ui[key] ? "on" : ""}" onclick="setUi({${key}:${!ui[key]}})"></button></div>`; }
@@ -837,7 +839,7 @@ function renderMe() {
   </div>
 
   <div class="sec">Оформление</div>
-  <div class="card"><div class="themes">${THEMES.map(([k, n, bg, ac]) => `<button class="th ${ui.theme === k ? "on" : ""}" style="background:linear-gradient(135deg,${bg} 55%,${ac})" onclick="setUi({theme:'${k}'})"><span>${n}</span></button>`).join("")}</div>
+  <div class="card"><div class="themes">${THEMES.map(([k, n, bg, ac]) => `<button class="th ${ui.theme === k ? "on" : ""}" style="background:linear-gradient(135deg,${bg} 55%,${ac})" onclick="setUi({theme:'${k}'${k === "tracker" || k === "classic" ? `,accent:'${ac}'` : ""}})"><span>${n}</span></button>`).join("")}</div>
     <div class="small muted" style="margin:14px 0 8px">Акцент</div>
     <div class="accents">${ACCENTS.map((c) => `<button class="acc ${ui.accent === c ? "on" : ""}" style="background:${c}" onclick="setUi({accent:'${c}'})"></button>`).join("")}</div>
     <div class="small muted" style="margin:14px 0 6px">Размер текста · ${ui.fontScale}%</div>
