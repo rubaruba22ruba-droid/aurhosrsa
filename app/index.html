@@ -251,7 +251,7 @@ $("#logo").innerHTML = icon("radar", 19);
 
 /* API */
 const Q = new URLSearchParams(location.search);
-const OWN_DOMAINS = ["yarlik.space"];
+const OWN_DOMAINS = ["tgnft.my", "yarlik.space"];
 let API = (() => {
   const a = Q.get("api");
   if (a && /^https:\/\//.test(a)) { try { localStorage.setItem("trApi", a); } catch (_) {} return a.replace(/\/$/, ""); }
