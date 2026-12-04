@@ -1,0 +1,4 @@
+server/
+dist/
+*.zip
+__pycache__/
