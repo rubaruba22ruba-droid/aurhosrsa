@@ -42,13 +42,12 @@ radial-gradient(45% 30% at -10% 60%,color-mix(in srgb,var(--accent) 9%,transpare
 @keyframes spark{0%{opacity:0;transform:translateY(0)}15%{opacity:.8}100%{opacity:0;transform:translateY(-160px)}}
 /* шапка */
 .hdr{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:12px 16px 12px;background:linear-gradient(var(--bg) 62%,transparent)}
-.logo{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;color:#fff;position:relative;
-background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 55%,#000),color-mix(in srgb,var(--accent) 25%,#000));
-border:1px solid color-mix(in srgb,var(--accent) 70%,transparent);box-shadow:0 0 22px -4px var(--accent),inset 0 1px 0 #ffffff30}
-.logo::after{content:"";position:absolute;inset:-5px;border-radius:17px;border:1px solid color-mix(in srgb,var(--accent) 35%,transparent);animation:ringP 3.2s ease-in-out infinite}
+.logo{width:40px;height:40px;border-radius:50%;overflow:hidden;flex:none;background:var(--bg3,#1a1014);outline:2px solid color-mix(in srgb,var(--accent) 60%,transparent);outline-offset:2px;display:grid;place-items:center;color:var(--tx2);font-weight:800;font-size:16px;position:relative}
+.logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.logo img:not([src]){display:none}
 .bn{font-size:17px;font-weight:850;letter-spacing:.16em;text-transform:uppercase;text-shadow:0 0 18px color-mix(in srgb,var(--accent) 55%,transparent)}
 .bn em{font-style:normal;color:var(--accent)}
-.hdr .sub{font-size:11.5px;color:var(--tx2);display:flex;align-items:center;gap:6px;letter-spacing:.02em}
+.hdr .sub{font-size:10px;color:var(--tx2);display:flex;align-items:center;gap:6px;letter-spacing:.15em;font-weight:700}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--tx3)}
 .dot.on{background:var(--ok);animation:pulse 1.8s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 60%,transparent)}100%{box-shadow:0 0 0 9px transparent}}
@@ -244,8 +243,8 @@ background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,#000),colo
 <body class="motion glow">
 <div class="fx"><div class="ring"></div><div class="ring r2"></div><i style="left:8%;top:70%;animation-delay:-1s"></i><i style="left:22%;top:40%;animation-delay:-4s"></i><i style="left:35%;top:85%;animation-delay:-7s"></i><i style="left:48%;top:55%;animation-delay:-2.5s"></i><i style="left:62%;top:78%;animation-delay:-5.5s"></i><i style="left:74%;top:35%;animation-delay:-3s"></i><i style="left:86%;top:68%;animation-delay:-6.5s"></i><i style="left:93%;top:45%;animation-delay:-8s"></i><i style="left:15%;top:25%;animation-delay:-6s"></i><i style="left:55%;top:20%;animation-delay:-3.8s"></i></div>
 <header class="hdr">
-  <div class="logo" id="logo"></div>
-  <div style="min-width:0"><div class="bn">Tracker</div><div class="sub"><span class="dot" id="liveDot"></span><span id="liveTxt">подключение…</span></div></div>
+  <div class="logo" id="logo" aria-hidden="true"><img id="topAvaImg" alt="" decoding="async" referrerpolicy="no-referrer"></div>
+  <div style="min-width:0"><div class="bn">Tracker</div><div class="sub"><span class="dot" id="liveDot"></span><span id="liveTxt">LIVE LISTINGS</span></div></div>
   <div class="chip-acc" id="accChip">…</div>
 </header>
 
@@ -323,7 +322,7 @@ const IC = {
 };
 const icon = (n, s) => `<svg class="i" viewBox="0 0 24 24" ${s ? `style="width:${s}px;height:${s}px"` : ""}>${IC[n] || ""}</svg>`;
 $$("[data-ic]").forEach((e) => { e.outerHTML = icon(e.dataset.ic); });
-$("#logo").innerHTML = icon("gift", 20);
+try { const _u = window.Telegram?.WebApp?.initDataUnsafe?.user || {}; if (_u.photo_url) $("#topAvaImg").src = _u.photo_url; else if (_u.first_name) $("#logo").insertAdjacentText("afterbegin", _u.first_name[0].toUpperCase()); } catch (_) {}
 
 /* API */
 const Q = new URLSearchParams(location.search);
@@ -693,7 +692,7 @@ function schedule() { clearTimeout(pollT); pollT = setTimeout(() => poll().final
 function setLive(ok, st) {
   S.status = st || S.status;
   $("#liveDot").classList.toggle("on", ok && !S.paused);
-  $("#liveTxt").textContent = !ok ? "нет связи, переподключаюсь…" : S.paused ? "пауза" : "онлайн";
+  $("#liveTxt").textContent = !ok ? "нет связи…" : S.paused ? "пауза" : "LIVE LISTINGS";
   const sub = $("#secSub"); if (sub) sub.textContent = S.paused ? "пауза" : "ждём листинги";
 }
 function renderPause() { $("#pauseBtn").innerHTML = icon(S.paused ? "play" : "pause", 18); }
@@ -1142,7 +1141,7 @@ async function refreshBoot() {
 async function outsideTg() {
   $("#tabs").style.display = "none"; $("#secPick").innerHTML = ""; $("#secView").style.display = "";
   $(".secbar").style.display = "none";
-  $("#liveTxt").textContent = "вне Telegram"; $("#accChip").textContent = "Tracker";
+  $("#accChip").textContent = "Tracker";
   const box = $("#feedList");
   const draw = (bot) => { box.innerHTML = `<div class="empty" style="padding-top:28px"><div class="ic">${icon("gift")}</div>
     <h2>TRACKER — <span style="color:var(--accent)">отслеживание</span></h2>
@@ -1158,7 +1157,7 @@ async function boot() {
     try { await refreshBoot(); break; }
     catch (e) {
       if (e.status === 401 || e.status === 403) { $("#feedList").innerHTML = `<div class="empty"><div class="ic">${icon("lock")}</div><h2>Нет доступа</h2><div class="small">${esc(e.message)}</div><button class="btn pri" style="margin-top:16px" onclick="try{tg.close()}catch(_){}">Открыть заново из бота</button></div>`; return; }
-      $("#liveTxt").textContent = "подключаюсь к серверу…";
+      $("#liveTxt").textContent = "LIVE LISTINGS";
       if (i === 5) { $("#feedList").innerHTML = `<div class="empty"><div class="ic">${icon("refresh")}</div><div class="b" style="color:var(--tx)">Сервер не отвечает</div><div class="small" style="margin-top:6px">${esc(e.message)}</div><button class="btn pri" style="margin-top:14px" onclick="location.reload()">Повторить</button></div>`; return; }
       await new Promise((r) => setTimeout(r, 1500 + i * 800));
     }
