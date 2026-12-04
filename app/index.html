@@ -979,7 +979,7 @@ async function admOverview() {
   try {
     const o = await api("/api/v2/admin/overview"); S.admO = o;
     const max = Math.max(1, ...o.days.map((d) => d.rev));
-    const sys = o.system || {};
+    const sys = o.system || {}, db = o.db || {}, bc = db.by_cat || {};
     $("#admBody").innerHTML = `
       <div class="grid2">${kpi("Выручка, TON", num(o.revenue), `+${num(o.revenue_today)} сегодня`)}${kpi("Покупателей", o.buyers, `${o.payments} оплат · +${o.payments_today} сегодня`)}
       ${kpi("Подписки активны", o.subs_active, "")}${kpi("Пользователей", o.users, `+${o.users_today} сегодня`)}
@@ -992,12 +992,27 @@ async function admOverview() {
       <div class="sec">Система</div>
       <div class="card"><table class="tbl">
         <tr><td>Сессии</td><td class="b">${sys.sessions_ok ?? "—"} из ${sys.sessions_all ?? "—"}</td></tr>
-        <tr><td>Опросов рынка</td><td>${sys.polls ?? "—"}</td></tr>
-        <tr><td>Лотов опубликовано</td><td>${sys.published ?? "—"} · снижений ${sys.drops ?? 0}</td></tr>
-        <tr><td>Владелец найден / скрыт / лимит</td><td>${sys.owner_found ?? 0} / ${sys.owner_hidden ?? 0} / ${sys.owner_limit ?? 0}</td></tr>
+        <tr><td>Опросов рынка</td><td>${sys.polls ?? "—"}${sys.tg_timeouts ? ` · таймаутов Telegram ${sys.tg_timeouts}` : ""}</td></tr>
+        <tr><td>Новых лотов найдено</td><td>${sys.found ?? 0} · из see.tg ${sys.see_new ?? 0}</td></tr>
+        <tr><td>Ушло в ленту</td><td class="b">${sys.published ?? 0}</td></tr>
+        <tr><td>Без владельца (пропущено)</td><td>${sys.no_owner ?? 0}</td></tr>
+        <tr><td>@GiftTracerBot</td><td>запросов ${sys.owner_sent ?? 0} · найден ${sys.owner_found ?? 0} · скрыт ${sys.owner_hidden ?? 0} · молчит ${sys.owner_silent ?? 0}${sys.owner_limit ? ` · отказ ${sys.owner_limit}` : ""}</td></tr>
+        <tr><td>Скорость</td><td>~${sys.detect_ms ?? 0} мс от листинга до ленты</td></tr>
         <tr><td>Зеркал</td><td>${sys.mirrors ?? 0}</td></tr>
         <tr><td>Уведомления в бот</td><td>${o.notify_users} польз.</td></tr>
         <tr><td>Активных промокодов</td><td>${o.promo_active}</td></tr></table></div>
+      <div class="sec">База данных</div>
+      <div class="grid2">${kpi("NFT в базе", db.nft_total ?? 0, `+${db.nft_1h ?? 0} за час · +${db.nft_24h ?? 0} за сутки`)}${kpi("Владельцев", db.owners_total ?? 0, `+${db.owners_1h ?? 0} за час · +${db.owners_24h ?? 0} за сутки`)}
+      ${kpi("С ником", db.nft_with_user ?? 0, db.nft_total ? `${Math.round((db.nft_with_user || 0) / db.nft_total * 100)}% NFT` : "")}${kpi("Размер базы", (db.size_mb ?? 0) + " МБ", `в очереди записи ${db.queue ?? 0}`)}</div>
+      <div class="card" style="margin-top:10px"><table class="tbl">
+        <tr><td>Лотов в ленте</td><td class="b">${db.lots_1h ?? 0} за час · ${db.lots_24h ?? 0} за сутки · всего ${db.lots_total ?? 0}</td></tr>
+        <tr><td>По веткам за сутки</td><td>Ширп ${bc.cheap || 0} · Средние ${bc.medium || 0} · Дорогие ${bc.expensive || 0}</td></tr>
+        <tr><td>Взято лотов</td><td>${db.taken_total ?? 0}</td></tr>
+        <tr><td>Премиум / платные ЛС</td><td>${db.premium ?? 0} / ${db.paid_dm ?? 0}</td></tr>
+        <tr><td>Продают повторно</td><td>${db.repeat ?? 0}</td></tr>
+        ${(db.top || []).length ? `<tr><td>Чаще всех продают</td><td>${db.top.map((t) => "@" + esc(t[0]) + " (" + t[1] + ")").join(", ")}</td></tr>` : ""}
+        ${(db.cats || []).length ? `<tr><td>Коллекции</td><td>${db.cats.map((t) => esc(t[0]) + " " + t[1]).join(" · ")}</td></tr>` : ""}
+      </table>${db.error ? `<div class="small muted">${esc(db.error)}</div>` : ""}</div>
       <div class="sec">Нейросети · проверка раз в 10 минут</div>
       <div class="card" style="padding:4px 14px">${(o.ai || []).map((m) => `<div class="list-i"><span class="dot ${m.ok ? "on" : ""}" style="${m.ok === false ? "background:var(--bad)" : ""}"></span>
         <div class="f"><div class="b">${esc(m.name)} ${m.vision ? `<span class="badge">фото</span>` : ""}</div>${m.err ? `<div class="small muted ell">${esc(m.err)}</div>` : ""}</div>
