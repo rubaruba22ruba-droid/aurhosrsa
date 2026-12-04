@@ -223,6 +223,21 @@ background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,#000),colo
 .liv{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
 .count{font-size:12px;color:var(--tx2);margin-left:auto}
 [data-theme=classic] .btn.pri,[data-theme=classic] .tab.on svg{color:#06201d;text-shadow:none}[data-theme=classic] .tab.on{color:var(--tx)}[data-theme=classic] .tab.on svg{color:var(--accent)}
+.h-title{font-size:22px;font-weight:850;letter-spacing:-.3px;margin:6px 4px 12px}
+.branch{width:100%;display:flex;align-items:center;gap:12px;text-align:left;padding:18px 16px;margin-bottom:10px;border-radius:22px;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 90%,#fff 3%),var(--card));border:1px solid var(--line);position:relative;overflow:hidden}
+.branch::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--accent);box-shadow:0 0 14px var(--accent)}
+.branch:active{transform:scale(.98)}
+.branch .bn2{font-size:19px;font-weight:850;letter-spacing:-.2px}
+.branch .cnt{margin-left:auto;font-size:12px;font-weight:800;color:var(--accent)}
+.branch svg{color:var(--tx3)}
+.branch.alt{padding:14px 16px;background:transparent}.branch.alt::after{display:none}.branch.alt .bn2{font-size:16px}
+.secbar{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
+.secbar .t{flex:1;min-width:0;font-size:19px;font-weight:850}
+.secbar .t small{display:block;font-size:12px;font-weight:600;color:var(--tx2)}
+.wait{text-align:center;padding:46px 18px;color:var(--tx2)}
+.wait .ld{width:54px;height:54px;margin:0 auto 18px;border-radius:50%;border:3px solid color-mix(in srgb,var(--accent) 22%,transparent);border-top-color:var(--accent);animation:spin 1s linear infinite;box-shadow:0 0 24px -6px var(--accent)}
+@keyframes spin{to{transform:rotate(360deg)}}
+.wait h2{color:var(--tx);font-size:19px;font-weight:850;margin-bottom:6px}
 [data-theme=platinum] .fx{background:var(--bg)}[data-theme=platinum] .fx i,[data-theme=platinum] .fx .ring{display:none}
 </style>
 </head>
@@ -236,12 +251,11 @@ background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,#000),colo
 
 <section class="page on" id="p-feed">
   <div id="feedTop"></div>
-  <div class="pills" id="feedPills"></div>
-  <div class="liv">
-    <div class="seg" style="flex:1" id="feedMode"><button data-v="live" class="on">Лента</button><button data-v="fav">Избранное</button></div>
-    <button class="btn sm" id="pauseBtn"></button>
+  <div id="secPick"></div>
+  <div id="secView" style="display:none">
+    <div class="secbar"><button class="btn sm" id="secBack" onclick="leaveSection()">‹ Ветки</button><div class="t" id="secTitle"></div><button class="btn sm" id="pauseBtn"></button></div>
+    <div id="feedList"></div>
   </div>
-  <div id="feedList"><div class="skel"></div><div class="skel"></div></div>
 </section>
 
 <section class="page" id="p-filters"><div id="filtersBox"></div></section>
@@ -250,9 +264,9 @@ background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,#000),colo
 <section class="page" id="p-admin"><div id="adminBox"></div></section>
 
 <nav class="tabs" id="tabs">
-  <button class="tab on" data-p="feed"><span data-ic="target"></span>Лента<span class="bd" id="bdFeed"></span></button>
+  <button class="tab on" data-p="feed"><span data-ic="home"></span>Главная<span class="bd" id="bdFeed"></span></button>
   <button class="tab" data-p="filters"><span data-ic="sliders"></span>Фильтры</button>
-  <button class="tab" data-p="mine"><span data-ic="check"></span>Мои</button>
+  <button class="tab" data-p="mine"><span data-ic="bookmark"></span>Мои</button>
   <button class="tab" data-p="me"><span data-ic="user"></span>Профиль</button>
   <button class="tab" data-p="admin" id="admTab" style="display:none"><span data-ic="shield"></span>Админ</button>
 </nav>
@@ -303,10 +317,13 @@ const IC = {
   grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
   tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
   playf: '<path d="M7 4v16l13-8z"/>',
+  home: '<path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
+  bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
+  chev: '<path d="m9 6 6 6-6 6"/>',
 };
 const icon = (n, s) => `<svg class="i" viewBox="0 0 24 24" ${s ? `style="width:${s}px;height:${s}px"` : ""}>${IC[n] || ""}</svg>`;
 $$("[data-ic]").forEach((e) => { e.outerHTML = icon(e.dataset.ic); });
-$("#logo").innerHTML = icon("target", 21);
+$("#logo").innerHTML = icon("gift", 20);
 
 /* API */
 const Q = new URLSearchParams(location.search);
@@ -520,20 +537,18 @@ function lotHtml(it, opts = {}) {
   const pins = (it.seller_pinned || []).map((p, i) => `<div class="pin tap" onclick="giftView(${it.id},${i})" style="background:radial-gradient(circle,${p.c || "var(--card)"},${p.e || p.c || "var(--card)"})" title="${esc(p.title)} #${p.num}"><img loading="lazy" src="${img(p.slug)}" onerror="imgFallback(this,'${esc(p.slug)}')"></div>`).join("");
   const who = mine && it.seller_username ? `@${esc(it.seller_username)}` : esc(name);
   return `<div class="lot ${opts.isNew ? "new" : ""}" id="lot-${it.id}" data-id="${it.id}">
-    ${mine ? `<span class="badge ok mine-tag">${icon("check", 13)} Твой</span>` : ""}
     <div class="top"><div class="tap" onclick="giftView(${it.id})">${gimg(it.slug, it.bd_center, it.bd_edge, 0, true)}</div>
       <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center">
         <h3><span class="ell" style="color:var(--tx);font-size:16px;font-weight:800">${esc(it.gift_name)}</span> <span>#${it.gift_num}</span></h3>
         <div class="price"><b>${num(it.price_ton)}</b><span class="ton">TON</span>
           ${drop ? `<span class="badge bad">${icon("down", 12)} было ${num(it.drop_from)}</span>` : ""}
           ${disc ? `<span class="badge ok">−${num(it.discount_pct, 0)}% флор</span>` : ""}</div>
-        <div class="meta">${it.floor_ton ? `флор ${num(it.floor_ton)} TON · ` : ""}${ago(it.age || 0)}</div>
+        <div class="meta">${mine ? `<span class="badge ok">${icon("check", 12)} Твой</span>` : ""}${ago(it.age || 0)}</div>
       </div></div>
     <div class="traits">${trait("Модель", it.model, it.model_rarity)}${trait("Фон", it.backdrop, it.backdrop_rarity)}${trait("Узор", it.pattern, it.pattern_rarity)}</div>
     <div class="seller"><div class="ava">${esc((name[0] || "?").toUpperCase())}${ava}</div>
       <div style="flex:1;min-width:0"><div class="b ell">${who}${it.seller_premium ? ` <span style="color:#a78bfa">${icon("star", 13)}</span>` : ""}</div>
-        <div class="small muted">ур. ${lvl} · NFT ${it.seller_nft || 0}${it.seller_lots > 1 ? ` · лотов ${it.seller_lots}` : ""}${it.seller_female ? " · девушка" : ""}</div></div>
-      ${opts.history ? "" : `<button class="btn sm ghost" onclick="favLot(${it.id},this)" style="color:${it.fav ? "var(--warn)" : "var(--tx3)"}">${icon("star", 18)}</button>`}
+        <div class="small muted">NFT в профиле: ${it.seller_nft || 0}${it.seller_female ? " · девушка" : ""}</div></div>
     </div>
     ${pins ? `<div class="pins">${pins}</div>` : ""}
     <div class="acts">${mine ? `
@@ -597,6 +612,31 @@ async function favLot(id, b) {
 }
 
 /* ───── лента ───── */
+const SECS = [["cheap", "Ширп", "флор до 10 TON"], ["medium", "Средние", "флор 10–50 TON"], ["expensive", "Дорогие", "флор от 50 TON"]];
+const secName = (k) => (SECS.find((x) => x[0] === k) || [k, "Все ветки"])[1];
+S.section = (() => { try { return localStorage.getItem("trSec") || null; } catch (_) { return null; } })();
+function renderHome() {
+  const pick = $("#secPick"), view = $("#secView");
+  try { S.page === "feed" && S.section ? tg.BackButton.show() : S.page === "feed" && tg.BackButton.hide(); } catch (_) {}
+  if (!S.section) {
+    view.style.display = "none"; pick.style.display = "";
+    const cnt = (k) => [...S.items.values()].filter((x) => !x.mine && x.category === k).length;
+    pick.innerHTML = `<div class="h-title">Выбери ветку</div>`
+      + SECS.map(([k, n, sub]) => { const c = cnt(k); return `<button class="branch" onclick="enterSection('${k}')"><div><div class="bn2">${n}</div><div class="small muted">${sub}</div></div><span class="cnt">${c ? c + " " + plural(c, "лот", "лота", "лотов") : ""}</span>${icon("chev")}</button>`; }).join("")
+      + `<button class="branch alt" onclick="enterSection('all')"><div class="bn2">Все ветки</div><span class="cnt"></span>${icon("chev")}</button>`;
+    return;
+  }
+  pick.style.display = "none"; view.style.display = "";
+  $("#secTitle").innerHTML = `${secName(S.section)}<small id="secSub">${S.paused ? "пауза" : "ждём листинги"}</small>`;
+  renderFeed();
+}
+function enterSection(k) {
+  S.section = k; try { localStorage.setItem("trSec", k); } catch (_) {}
+  const segs = k === "all" ? [] : [k];
+  if (S.settings && JSON.stringify(tr().segments || []) !== JSON.stringify(segs)) saveSettings({ tracker: { segments: segs } }, true);
+  hap("medium"); $("#feedList").innerHTML = ""; renderHome(); window.scrollTo({ top: 0 });
+}
+function leaveSection() { S.section = null; try { localStorage.removeItem("trSec"); } catch (_) {} hap(); renderHome(); }
 function renderPills() {
   const st = S.status || {}, box = $("#feedPills"); if (!box) return;
   const mine = [...S.items.values()].filter((x) => x.mine).length;
@@ -609,16 +649,15 @@ function renderPills() {
 }
 function renderFeed(newIds = new Set()) {
   if (S.page !== "feed") return;
-  renderPills();
+  if (!S.section) { renderHome(); return; }
   const box = $("#feedList");
   let list = [...S.items.values()];
-  if (S.feedMode === "fav") list = list.filter((x) => x.fav);
+  if (S.section !== "all") list = list.filter((x) => x.mine || !x.category || x.category === S.section);
   list.sort((a, b) => (b.mine - a.mine) || (S.settings.ui.newOnTop !== false ? b.id - a.id : a.id - b.id));
   if (!list.length) {
     const a = S.access;
-    box.innerHTML = a && a.locked ? "" : `<div class="empty"><div class="ic">${icon(S.feedMode === "fav" ? "star" : "target")}</div>
-      <h2>${S.feedMode === "fav" ? "Пока пусто" : "Жду свежие лоты"}</h2>
-      <div class="small" style="margin-top:6px">${S.feedMode === "fav" ? "Жми звёздочку на карточке" : "Лоты появятся сами. Мало лотов — ослабь фильтры."}</div></div>`;
+    box.innerHTML = a && a.locked ? "" : `<div class="wait"><div class="ld"></div><h2>Ждём листинг</h2>
+      <div class="small">Новый лот появится здесь сам. Кто первым нажал «Взять» — тому и продавец.</div></div>`;
     return;
   }
   const have = new Set($$(".lot", box).map((e) => +e.dataset.id));
@@ -654,12 +693,11 @@ function schedule() { clearTimeout(pollT); pollT = setTimeout(() => poll().final
 function setLive(ok, st) {
   S.status = st || S.status;
   $("#liveDot").classList.toggle("on", ok && !S.paused);
-  $("#liveTxt").textContent = !ok ? "нет связи, переподключаюсь…" : S.paused ? "пауза" :
-    `онлайн · ${S.status.lots_hour || 0} ${plural(S.status.lots_hour || 0, "лот", "лота", "лотов")} за час`;
+  $("#liveTxt").textContent = !ok ? "нет связи, переподключаюсь…" : S.paused ? "пауза" : "онлайн";
+  const sub = $("#secSub"); if (sub) sub.textContent = S.paused ? "пауза" : "ждём листинги";
 }
 function renderPause() { $("#pauseBtn").innerHTML = icon(S.paused ? "play" : "pause", 18); }
 $("#pauseBtn").onclick = () => { S.paused = !S.paused; renderPause(); setLive(true); hap(); if (!S.paused) pollNow(); };
-$$("#feedMode button").forEach((b) => b.onclick = () => { $$("#feedMode button").forEach((x) => x.classList.toggle("on", x === b)); S.feedMode = b.dataset.v; $("#feedList").innerHTML = ""; renderFeed(); });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { try { navigator.sendBeacon && fetch(API + "/api/v2/feed/stop", { method: "POST", headers: { "X-Telegram-Init-Data": INIT }, keepalive: true }); } catch (_) {} }
   else pollNow();
@@ -702,7 +740,6 @@ function renderFilters() {
     <input class="inp" inputmode="decimal" placeholder="от" value="${esc(t.minTon)}" onchange="setTr({minTon:this.value})">
     <input class="inp" inputmode="decimal" placeholder="до" value="${esc(t.maxTon)}" onchange="setTr({maxTon:this.value})"></div>
     <div style="margin-top:10px">${segRow("catch", [["all", "Все"], ["new", "Только новые"], ["drops", "Снижения цены"]])}</div>
-    <div class="chips" style="margin-top:10px">${SEGS.map(([v, n]) => `<button class="chip ${t.segments.includes(v) ? "on" : ""}" onclick="toggleList('segments','${v}')">${n}</button>`).join("")}</div>
     <div class="grid2" style="margin-top:10px">
       <div><div class="small muted" style="margin:0 2px 4px">Ниже флора, %</div><input class="inp" inputmode="decimal" placeholder="любой" value="${esc(t.minDiscount)}" onchange="setTr({minDiscount:this.value})"></div>
       <div><div class="small muted" style="margin:0 2px 4px">Редкость модели ≤ %</div><input class="inp" inputmode="decimal" placeholder="любая" value="${esc(t.maxRarity)}" onchange="setTr({maxRarity:this.value})"></div>
@@ -710,15 +747,13 @@ function renderFilters() {
 
   <div class="sec">Что ловить</div>
   <div class="card" style="padding:4px 14px">
-    ${[["collections", "Коллекции", "gift"], ["models", "Модели", "sparkle"], ["backdrops", "Фоны", "palette"], ["patterns", "Узоры", "star"]].map(([k, n, ic]) =>
-      `<div class="list-i" onclick="openPicker('${k}')" style="cursor:pointer">${icon(ic)}<div class="f b">${n}</div>${pickerCount(k)}</div>`).join("")}
+    ${[["collections", "Коллекции"], ["models", "Модели"], ["backdrops", "Фоны"], ["patterns", "Узоры"]].map(([k, n]) =>
+      `<div class="list-i" onclick="openPicker('${k}')" style="cursor:pointer"><div class="f b">${n}</div>${pickerCount(k)}${icon("chev")}</div>`).join("")}
   </div>
 
   <div class="sec">Продавец</div>
   <div class="card">
-    <div class="small muted" style="margin-bottom:6px">Уровень не выше</div>
-    ${segRow("maxLevel", [[0, "0"], [1, "1"], [2, "2"]])}
-    <div class="small muted" style="margin:12px 0 6px">NFT в профиле не больше</div>
+    <div class="small muted" style="margin-bottom:6px">NFT в профиле не больше</div>
     ${segRow("maxNft", [[null, "Любое"], [0, "0"], [3, "3"], [5, "5"], [10, "10"]])}
     <div class="small muted" style="margin:12px 0 6px">Лотов на продаже не больше</div>
     ${segRow("maxLots", [[null, "Любое"], [1, "1"], [2, "2"], [5, "5"]])}
@@ -821,7 +856,7 @@ function renderMe() {
 
   <div class="sec">Тарифы</div>
   ${(S.plans || []).map((p, i) => `<div class="plate ${p.id === "month" ? "best" : ""}">
-    <div class="row between"><div><div class="b" style="font-size:17px">${esc(p.title)}</div><div class="small muted">${p.days >= 7 || !p.days ? "Лента + ИИ-поиск" : "Лента без ИИ-поиска"}</div></div>
+    <div class="row between"><div><div class="b" style="font-size:17px">${esc(p.title)}</div><div class="small muted">${p.days >= 7 || !p.days ? "Трекер + ИИ-поиск" : "Трекер"}</div></div>
     ${p.id === "month" ? `<span class="badge ac">${icon("crown", 13)} выгодно</span>` : ""}</div>
     <div class="pr"><span>💎 ${num(disc(p.ton))} TON</span><span>⭐ ${Math.ceil(disc(p.stars))}</span><span>₽ ${Math.round(disc(p.rub))}</span></div>
     <button class="btn pri w" style="margin-top:12px" onclick="paySheet('${p.id}')">${icon("card")}Купить</button></div>`).join("")}
@@ -1087,15 +1122,15 @@ function go(p) {
   $$(".tab").forEach((t) => t.classList.toggle("on", t.dataset.p === p));
   $$(".page").forEach((x) => x.classList.toggle("on", x.id === "p-" + p));
   window.scrollTo({ top: 0, behavior: "smooth" });
-  if (p === "feed") { S.newCount = 0; $("#bdFeed").style.display = "none"; $("#feedList").innerHTML = ""; renderFeed(); }
+  if (p === "feed") { S.newCount = 0; $("#bdFeed").style.display = "none"; $("#feedList").innerHTML = ""; renderHome(); }
   if (p === "filters") renderFilters();
   if (p === "mine") renderMine();
   if (p === "me") renderMe();
   if (p === "admin") renderAdmin();
-  try { p === "feed" ? tg.BackButton.hide() : tg.BackButton.show(); } catch (_) {}
+  try { p === "feed" && !S.section ? tg.BackButton.hide() : tg.BackButton.show(); } catch (_) {}
 }
 $$(".tab").forEach((t) => t.onclick = () => go(t.dataset.p));
-try { tg.BackButton.onClick(() => { if ($("#sheet").classList.contains("on")) closeSheet(); else go("feed"); }); } catch (_) {}
+try { tg.BackButton.onClick(() => { if ($("#sheet").classList.contains("on")) closeSheet(); else if (S.page === "feed" && S.section) leaveSection(); else go("feed"); }); } catch (_) {}
 async function refreshBoot() {
   const j = await api("/api/v2/boot");
   S.user = j.user; S.access = j.access; S.settings = j.settings; S.plans = j.plans; S.pay = j.pay; S.botUsername = j.bot_username; S.freshMin = j.fresh_minutes;
@@ -1105,14 +1140,13 @@ async function refreshBoot() {
 }
 /* открыто ссылкой, а не из бота: Telegram не передал данные входа */
 async function outsideTg() {
-  $("#tabs").style.display = "none"; $("#feedPills").innerHTML = ""; $(".liv").style.display = "none";
+  $("#tabs").style.display = "none"; $("#secPick").innerHTML = ""; $("#secView").style.display = "";
+  $(".secbar").style.display = "none";
   $("#liveTxt").textContent = "вне Telegram"; $("#accChip").textContent = "Tracker";
   const box = $("#feedList");
-  const draw = (bot) => { box.innerHTML = `<div class="empty" style="padding-top:28px"><div class="ic">${icon("target")}</div>
+  const draw = (bot) => { box.innerHTML = `<div class="empty" style="padding-top:28px"><div class="ic">${icon("gift")}</div>
     <h2>TRACKER — <span style="color:var(--accent)">отслеживание</span></h2>
-    <div class="small" style="max-width:300px;margin:0 auto">Новые листинги NFT-подарков в момент выставления. Трекер открывается только внутри Telegram — через кнопку в боте.</div>
-    <div class="pills" style="justify-content:center;margin:18px 0 6px">
-      <div class="pill"><span class="ti">${icon("bolt")}</span>Скорость</div><div class="pill"><span class="ti">${icon("target")}</span>Точность</div><div class="pill"><span class="ti">${icon("grid")}</span>Mini-app</div></div>
+    <div class="small" style="max-width:300px;margin:0 auto">Открывается только в Telegram — через кнопку в боте.</div>
     ${bot ? `<a class="btn pri" style="margin-top:14px;text-decoration:none" href="https://t.me/${esc(bot)}">${icon("send")}Открыть @${esc(bot)}</a>` : ""}</div>`; };
   draw("");
   try { const r = await fetch((API || location.origin) + "/health"); const j = await r.json(); if (j.bot) draw(j.bot); } catch (_) {}
@@ -1130,7 +1164,8 @@ async function boot() {
     }
   }
   $("#feedList").innerHTML = "";
-  renderFeed();
+  if (S.section) { const segs = S.section === "all" ? [] : [S.section]; if (JSON.stringify(tr().segments || []) !== JSON.stringify(segs)) saveSettings({ tracker: { segments: segs } }, true); }
+  renderHome();
   pollNow();
 }
 boot();
