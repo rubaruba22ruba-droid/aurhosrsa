@@ -237,6 +237,40 @@ background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,#000),colo
 .wait .ld{width:54px;height:54px;margin:0 auto 18px;border-radius:50%;border:3px solid color-mix(in srgb,var(--accent) 22%,transparent);border-top-color:var(--accent);animation:spin 1s linear infinite;box-shadow:0 0 24px -6px var(--accent)}
 @keyframes spin{to{transform:rotate(360deg)}}
 .wait h2{color:var(--tx);font-size:19px;font-weight:850;margin-bottom:6px}
+/* страницы: 1 лот на странице */
+.pgtop{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.pgtop .lbl{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--tx2);flex:none}
+.pgtop .seg{flex:1}
+.pgdots{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin:2px 0 8px}
+.pgdots i{width:9px;height:9px;border-radius:5px;background:transparent;border:1.5px solid color-mix(in srgb,var(--tx3) 70%,transparent);cursor:pointer;transition:width .25s var(--ease),background .25s}
+.pgdots i.f{background:color-mix(in srgb,var(--accent) 55%,transparent);border-color:transparent}
+.pgdots i.m{background:var(--ok);border-color:transparent}
+.pgdots i.l{background:var(--tx3);border-color:transparent;opacity:.55}
+.pgdots i.s{background:transparent;border-color:var(--tx3);opacity:.45}
+.pgdots i.e{animation:dotW 1.4s ease-in-out infinite}
+.pgdots i.cur{width:24px;background:var(--accent);border-color:transparent;box-shadow:0 0 10px -2px var(--accent);opacity:1}
+@keyframes dotW{50%{border-color:var(--accent)}}
+.pginfo{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--tx2);margin:0 4px 10px;font-weight:650}
+.pginfo b{color:var(--tx)}
+.pgc .lot{margin-bottom:10px;animation:pgIn .35s var(--ease) both}
+.pgc .lot.back{animation-name:pgBack}
+@keyframes pgIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes pgBack{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.pgc .lot .top{flex-direction:column;gap:10px}
+.pgc .gimg{width:100%;height:auto;aspect-ratio:2.1;border-radius:20px}
+.pgc .gimg img{object-fit:contain}
+.pgc .lot h3{font-size:19px}
+.takenby{display:flex;align-items:center;gap:7px;margin:-2px 0 10px;padding:8px 11px;border-radius:13px;font-size:13px;font-weight:750;background:color-mix(in srgb,var(--ok) 14%,transparent);color:var(--ok);border:1px solid color-mix(in srgb,var(--ok) 28%,transparent)}
+.lk{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;background:color-mix(in srgb,var(--bg) 66%,transparent);backdrop-filter:blur(7px) saturate(.7);-webkit-backdrop-filter:blur(7px) saturate(.7);animation:pageIn .3s var(--ease)}
+.lk .lk-i{width:62px;height:62px;border-radius:20px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--tx3) 70%,#000),color-mix(in srgb,var(--tx3) 25%,#000));border:1px solid var(--line);box-shadow:0 10px 30px -10px #000}
+.lk b{font-size:17px;font-weight:850}
+.pgnav{display:flex;gap:8px;position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;padding:8px;margin:0 -6px;border-radius:22px;background:color-mix(in srgb,var(--bg2) 82%,transparent);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border:1px solid var(--line)}
+.pgnav .btn{flex:1;height:50px;padding:0 10px}
+.pgnav .btn.nb{flex:0 0 50px}
+.pgnav .btn.main{flex:1.6}
+.pgwait{text-align:center;padding:34px 18px 30px;color:var(--tx2);border:1px dashed color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:24px;margin-bottom:10px}
+.pgwait .ld{width:50px;height:50px;margin:0 auto 16px;border-radius:50%;border:3px solid color-mix(in srgb,var(--accent) 22%,transparent);border-top-color:var(--accent);animation:spin 1s linear infinite;box-shadow:0 0 24px -6px var(--accent)}
+.pgwait h2{color:var(--tx);font-size:19px;font-weight:850;margin-bottom:6px}
 [data-theme=platinum] .fx{background:var(--bg)}[data-theme=platinum] .fx i,[data-theme=platinum] .fx .ring{display:none}
 </style>
 </head>
@@ -451,7 +485,7 @@ function saveSettings(part, quiet) {
   clearTimeout(saveT);
   saveT = setTimeout(async () => {
     const body = savePending; savePending = {};
-    try { const j = await api("/api/v2/settings", { body }); S.settings = j.settings; applyUi(); if (!quiet) toast("Сохранено", "ok"); if (body.tracker) { S.cursor = 0; S.items.clear(); pollNow(); } }
+    try { const j = await api("/api/v2/settings", { body }); S.settings = j.settings; applyUi(); if (!quiet) toast("Сохранено", "ok"); if (body.tracker) { S.cursor = 0; S.items.clear(); pgReset(true); pollNow(); } }
     catch (e) { toast(e.message, "bad"); }
   }, 450);
 }
@@ -483,9 +517,28 @@ function renderFeedTop() {
     <div class="row">${used ? "" : `<button class="btn pri" style="flex:1" onclick="startTrial(this)">${icon("bolt")}Начать пробный</button>`}
     <button class="btn ${used ? "pri" : ""}" style="flex:1" onclick="go('me')">${icon("crown")}Тарифы</button></div></div>`;
 }
+function rid() { try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (_) {} return Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); }
+async function devInfo() {
+  let d = "";
+  try { d = localStorage.getItem("trDev") || ""; if (!d) { d = rid(); localStorage.setItem("trDev", d); } } catch (_) { d = rid(); }
+  let d2 = "";
+  try {
+    const ds = tg.DeviceStorage;
+    if (ds && ds.getItem) {
+      d2 = await Promise.race([new Promise((ok) => ds.getItem("trDev", (e, v) => ok(e ? "" : v || ""))), new Promise((ok) => setTimeout(() => ok(""), 800))]);
+      if (!d2) { d2 = d; try { ds.setItem("trDev", d2, () => {}); } catch (_) {} }
+    }
+  } catch (_) {}
+  const raw = [navigator.userAgent, `${screen.width}x${screen.height}x${screen.colorDepth}`, window.devicePixelRatio,
+    (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone; } catch (_) { return ""; } })(),
+    navigator.language, (navigator.languages || []).join(","), navigator.hardwareConcurrency, navigator.deviceMemory, navigator.platform, tg.platform].join("|");
+  let fp = "";
+  try { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)); fp = [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 40); } catch (_) {}
+  return { device: d, dev2: d2, fp };
+}
 async function startTrial(b) {
   b.disabled = true;
-  try { const j = await api("/api/v2/trial", { body: {} }); S.access = j.access; renderAccess(); hap("success"); toast("Пробный период запущен", "ok"); S.cursor = 0; pollNow(); }
+  try { const j = await api("/api/v2/trial", { body: await devInfo() }); S.access = j.access; renderAccess(); hap("success"); toast("Пробный период запущен", "ok"); S.cursor = 0; pollNow(); }
   catch (e) { toast(e.message, "bad"); b.disabled = false; }
 }
 
@@ -535,14 +588,19 @@ function lotHtml(it, opts = {}) {
   const ava = it.has_photo || it.seller_username ? `<img src="${API}/api/v1/lot/${it.id}/avatar" onerror="this.remove()">` : "";
   const pins = (it.seller_pinned || []).map((p, i) => `<div class="pin tap" onclick="giftView(${it.id},${i})" style="background:radial-gradient(circle,${p.c || "var(--card)"},${p.e || p.c || "var(--card)"})" title="${esc(p.title)} #${p.num}"><img loading="lazy" src="${img(p.slug)}" onerror="imgFallback(this,'${esc(p.slug)}')"></div>`).join("");
   const who = mine && it.seller_username ? `@${esc(it.seller_username)}` : esc(name);
-  return `<div class="lot ${opts.isNew ? "new" : ""}" id="lot-${it.id}" data-id="${it.id}">
+  const lockedByOther = opts.pager && it.taken && !mine;
+  return `<div class="lot ${opts.isNew ? "new" : ""} ${opts.dir < 0 ? "back" : ""}" id="lot-${it.id}" data-id="${it.id}">
+    ${opts.pager && mine ? `<div class="takenby">${icon("lock", 15)}Лот твой · пиши продавцу</div>` : ""}
+    ${lockedByOther ? `<div class="lk"><div class="lk-i">${icon("lock", 28)}</div><b>Лот забрал ${esc(it.taken_by || "другой")}</b>
+      <span class="small muted">Продавец уже занят — ищи следующий</span>
+      <button class="btn sm" style="margin-top:4px" onclick="pgNext(true)">Пропустить ›</button></div>` : ""}
     <div class="top"><div class="tap" onclick="giftView(${it.id})">${gimg(it.slug, it.bd_center, it.bd_edge, 0, true)}</div>
       <div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:center">
         <h3><span class="ell" style="color:var(--tx);font-size:16px;font-weight:800">${esc(it.gift_name)}</span> <span>#${it.gift_num}</span></h3>
         <div class="price"><b>${num(it.price_ton)}</b><span class="ton">TON</span>
           ${drop ? `<span class="badge bad">${icon("down", 12)} было ${num(it.drop_from)}</span>` : ""}
           ${disc ? `<span class="badge ok">−${num(it.discount_pct, 0)}% флор</span>` : ""}</div>
-        <div class="meta">${mine ? `<span class="badge ok">${icon("check", 12)} Твой</span>` : ""}${ago(it.age || 0)}</div>
+        <div class="meta">${mine && !opts.pager ? `<span class="badge ok">${icon("check", 12)} Твой</span>` : ""}${ago(it.age || 0)}</div>
       </div></div>
     <div class="traits">${trait("Модель", it.model, it.model_rarity)}${trait("Фон", it.backdrop, it.backdrop_rarity)}${trait("Узор", it.pattern, it.pattern_rarity)}</div>
     <div class="seller"><div class="ava">${esc((name[0] || "?").toUpperCase())}${ava}</div>
@@ -550,7 +608,10 @@ function lotHtml(it, opts = {}) {
         <div class="small muted">NFT в профиле: ${it.seller_nft || 0}${it.seller_female ? " · девушка" : ""}</div></div>
     </div>
     ${pins ? `<div class="pins">${pins}</div>` : ""}
-    <div class="acts">${mine ? `
+    ${opts.pager ? (mine ? `<div class="acts">
+      <button class="btn sm" style="height:40px" onclick="copyTpl(${it.id})">${icon("copy")}Шаблон</button>
+      <button class="btn sm" style="height:40px" onclick="openLink('${esc(it.nft_url)}')">${icon("gift")}Подарок</button>
+      <button class="btn sm bad" style="height:40px" onclick="releaseLot(${it.id})">${icon("x")}Отпустить</button></div>` : "") : `<div class="acts">${mine ? `
       <button class="btn pri" style="flex:2.2" onclick="writeSeller(${it.id})">${icon("send")}Написать</button>
       <button class="btn sm" style="height:44px" onclick="copyTpl(${it.id})">${icon("copy")}</button>
       <button class="btn sm" style="height:44px" onclick="openLink('${esc(it.nft_url)}')">${icon("gift")}</button>
@@ -558,7 +619,7 @@ function lotHtml(it, opts = {}) {
       <button class="btn" onclick="openLink('${esc(it.nft_url)}')">${icon("gift")}Подарок</button>` : `
       <button class="btn pri" onclick="takeLot(${it.id},this)">${icon("bolt")}Взять</button>
       <button class="btn" style="flex:.55" onclick="skipLot(${it.id})">${icon("x")}</button>`}
-    </div></div>`;
+    </div>`}</div>`;
 }
 
 /* ───── шаблон сообщения ───── */
@@ -590,19 +651,25 @@ async function takeLot(id, b) {
     const j = await api(`/api/v2/listings/${id}/take`, { body: {} });
     const it = Object.assign(S.items.get(id) || {}, j.item || {}, { mine: true, taken: true });
     S.items.set(id, it);
-    const el = $("#lot-" + id); if (el) el.outerHTML = lotHtml(it);
+    renderFeed(new Set(), true);
     hap("success"); toast("Лот твой — пиши продавцу", "ok");
     if (S.settings.ui.autoCopy !== false && it.seller_username) copy(fillTpl(it));
     if (!S.access.subscribed) { S.access.trial.used++; renderAccess(); }
   } catch (e) {
     hap("error"); toast(e.message, "bad"); b.disabled = false;
-    if (e.status === 409 || e.status === 404) { S.items.delete(id); dropCard(id); }
+    const it = S.items.get(id);
+    if (e.status === 409 && it) { it.taken = true; it.mine = false; it.taken_by = String(e.message).replace(/^Лот уже забрал\s*/, "") || "другой"; renderFeed(new Set(), true); }
+    else if (e.status === 404) { S.items.delete(id); renderFeed(new Set(), true); }
     if (e.status === 402) refreshBoot();
   }
 }
 async function skipLot(id) { hap(); S.items.delete(id); dropCard(id); try { await api(`/api/v2/listings/${id}/skip`, { body: {} }); } catch (_) {} }
 async function releaseLot(id) {
-  try { await api(`/api/v2/listings/${id}/release`, { body: {} }); S.items.delete(id); dropCard(id); toast("Лот отпущен"); } catch (e) { toast(e.message, "bad"); }
+  try {
+    await api(`/api/v2/listings/${id}/release`, { body: {} });
+    const it = S.items.get(id); if (it) Object.assign(it, { mine: false, taken: false, taken_by: "" });
+    renderFeed(new Set(), true); toast("Лот отпущен");
+  } catch (e) { toast(e.message, "bad"); }
 }
 async function favLot(id, b) {
   const it = findItem(id); if (!it) return;
@@ -611,7 +678,7 @@ async function favLot(id, b) {
 }
 
 /* ───── лента ───── */
-const SECS = [["cheap", "Ширп", "флор до 10 TON"], ["medium", "Средние", "флор 10–50 TON"], ["expensive", "Дорогие", "флор от 50 TON"]];
+const SECS = [["cheap", "Ширп", "флор до 10 TON"], ["medium", "Средние", "флор 10–50 TON"], ["expensive", "Дорогие", "флор от 50 TON"], ["girls", "Девушки", "продавцы-девушки, любая цена"]];
 const secName = (k) => (SECS.find((x) => x[0] === k) || [k, "Все ветки"])[1];
 S.section = (() => { try { return localStorage.getItem("trSec") || null; } catch (_) { return null; } })();
 function renderHome() {
@@ -619,7 +686,7 @@ function renderHome() {
   try { S.page === "feed" && S.section ? tg.BackButton.show() : S.page === "feed" && tg.BackButton.hide(); } catch (_) {}
   if (!S.section) {
     view.style.display = "none"; pick.style.display = "";
-    const cnt = (k) => [...S.items.values()].filter((x) => !x.mine && x.category === k).length;
+    const cnt = (k) => [...S.items.values()].filter((x) => !x.mine && !x.taken && (k === "girls" ? x.seller_female : x.category === k)).length;
     pick.innerHTML = `<div class="h-title">Выбери ветку</div>`
       + SECS.map(([k, n, sub]) => { const c = cnt(k); return `<button class="branch" onclick="enterSection('${k}')"><div><div class="bn2">${n}</div><div class="small muted">${sub}</div></div><span class="cnt">${c ? c + " " + plural(c, "лот", "лота", "лотов") : ""}</span>${icon("chev")}</button>`; }).join("")
       + `<button class="branch alt" onclick="enterSection('all')"><div class="bn2">Все ветки</div><span class="cnt"></span>${icon("chev")}</button>`;
@@ -633,6 +700,7 @@ function enterSection(k) {
   S.section = k; try { localStorage.setItem("trSec", k); } catch (_) {}
   const segs = k === "all" ? [] : [k];
   if (S.settings && JSON.stringify(tr().segments || []) !== JSON.stringify(segs)) saveSettings({ tracker: { segments: segs } }, true);
+  pgReset(true); $("#feedList").dataset.sig = "";
   hap("medium"); $("#feedList").innerHTML = ""; renderHome(); window.scrollTo({ top: 0 });
 }
 function leaveSection() { S.section = null; try { localStorage.removeItem("trSec"); } catch (_) {} hap(); renderHome(); }
@@ -646,24 +714,116 @@ function renderPills() {
     + p("grid", `За час <b>${st.lots_hour || 0}</b>`)
     + (mine ? p("check", `Твоих <b>${mine}</b>`) : "");
 }
-function renderFeed(newIds = new Set()) {
+/* ───── страницы: пачка 3/5/10/20, на странице один лот ───── */
+const BSIZES = [3, 5, 10, 20];
+S.bsize = (() => { try { const n = +localStorage.getItem("trBatch"); return BSIZES.includes(n) ? n : 5; } catch (_) { return 5; } })();
+S.pg = { ids: [], pos: 0, seen: new Set(), skipped: new Set(), dir: 1 };
+function pgReset(all) { S.pg.ids = []; S.pg.pos = 0; S.pg.skipped = new Set(); if (all) S.pg.seen = new Set(); }
+function secOk(it) { return S.section === "girls" ? !!it.seller_female : S.section === "all" || !it.category || it.category === S.section; }
+function pgPool() {
+  return [...S.items.values()].filter((x) => !x.mine && !x.taken && !S.pg.seen.has(x.id) && secOk(x)).sort((a, b) => b.id - a.id);
+}
+function pgFill() {
+  let added = 0;
+  if (S.pg.ids.length >= S.bsize) return 0;
+  for (const it of pgPool()) {
+    if (S.pg.ids.length >= S.bsize) break;
+    S.pg.ids.push(it.id); S.pg.seen.add(it.id); added++;
+  }
+  return added;
+}
+function pgState(id) {
+  const it = S.items.get(id);
+  if (!it) return "x";
+  if (it.mine) return "m";
+  if (it.taken) return "l";
+  if (S.pg.skipped.has(id)) return "s";
+  return "f";
+}
+function setBsize(n) {
+  if (!BSIZES.includes(n) || n === S.bsize) return;
+  S.bsize = n; try { localStorage.setItem("trBatch", n); } catch (_) {}
+  if (S.pg.ids.length > n) { for (const id of S.pg.ids.splice(n)) S.pg.seen.delete(id); }
+  S.pg.pos = Math.min(S.pg.pos, n - 1);
+  hap(); renderFeed();
+}
+function pgGo(i, dir) {
+  const max = S.bsize; i = Math.max(0, Math.min(max, i));
+  if (i === S.pg.pos) return;
+  S.pg.dir = dir || (i > S.pg.pos ? 1 : -1); S.pg.pos = i; hap(); renderFeed(new Set(), true);
+}
+function pgPrev() { if (S.pg.pos > 0) pgGo(S.pg.pos - 1, -1); }
+function pgNext(soft) {
+  const id = S.pg.ids[S.pg.pos];
+  if (!soft && id && pgState(id) === "f") { S.pg.skipped.add(id); api(`/api/v2/listings/${id}/skip`, { body: {} }).catch(() => {}); }
+  if (S.pg.pos < S.bsize) pgGo(S.pg.pos + 1, 1);
+}
+function pgNew() {
+  for (const id of S.pg.ids) { const it = S.items.get(id); if (it && !it.mine) S.items.delete(id); }
+  pgReset(false); pgFill(); hap("medium"); renderFeed(new Set(), true); window.scrollTo({ top: 0 });
+}
+function pgSummary() {
+  let m = 0, l = 0, sk = 0;
+  for (const id of S.pg.ids) { const st = pgState(id); if (st === "m") m++; else if (st === "l") l++; else if (st === "s") sk++; }
+  return { m, l, sk };
+}
+function renderFeed(newIds = new Set(), nav) {
   if (S.page !== "feed") return;
   if (!S.section) { renderHome(); return; }
   const box = $("#feedList");
-  let list = [...S.items.values()];
-  if (S.section !== "all") list = list.filter((x) => x.mine || !x.category || x.category === S.section);
-  list.sort((a, b) => (b.mine - a.mine) || (S.settings.ui.newOnTop !== false ? b.id - a.id : a.id - b.id));
-  if (!list.length) {
-    const a = S.access;
-    box.innerHTML = a && a.locked ? "" : `<div class="wait"><div class="ld"></div><h2>Ждём листинг</h2>
-      <div class="small">Новый лот появится здесь сам. Кто первым нажал «Взять» — тому и продавец.</div></div>`;
-    return;
+  const a = S.access;
+  if (a && a.locked) { box.innerHTML = ""; return; }
+  const before = S.pg.ids.length;
+  pgFill();
+  const filledNow = S.pg.ids.length > before && S.pg.ids.length - 1 >= S.pg.pos && before <= S.pg.pos;
+  const id = S.pg.ids[S.pg.pos];
+  const sig = JSON.stringify([S.bsize, S.pg.pos, S.pg.ids.map((x) => x + pgState(x) + ((S.items.get(x) || {}).taken_by || "")), pgPool().length]);
+  if (!nav && !filledNow && box.dataset.sig === sig && box.firstChild) return;
+  box.dataset.sig = sig;
+  const queue = pgPool().length;
+  const dots = Array.from({ length: S.bsize }, (_, i) => {
+    const x = S.pg.ids[i]; const st = x ? pgState(x) : "e";
+    return `<i class="${st}${i === S.pg.pos ? " cur" : ""}" onclick="pgGo(${i})"></i>`;
+  }).join("");
+  const seg = `<div class="pgtop"><span class="lbl">Пачка</span><div class="seg">${BSIZES.map((n) => `<button class="${n === S.bsize ? "on" : ""}" onclick="setBsize(${n})">${n}</button>`).join("")}</div></div>`;
+  let body;
+  if (S.pg.pos >= S.bsize) {
+    const r = pgSummary();
+    body = `<div class="pgwait"><div class="ti" style="margin:0 auto 14px;width:54px;height:54px;border-radius:18px">${icon("check", 26)}</div><h2>Пачка пройдена</h2>
+      <div class="stat3" style="margin:12px 0 16px"><div><b>${r.m}</b><span>взял</span></div><div><b>${r.l}</b><span>забрали</span></div><div><b>${r.sk}</b><span>пропустил</span></div></div>
+      <button class="btn pri w" onclick="pgNew()">${icon("search")}Искать ещё · ${S.bsize}</button>
+      <div class="small" style="margin-top:10px">${queue ? `Уже ждут ${queue} ${plural(queue, "лот", "лота", "лотов")}` : "Новые лоты появятся сами"}</div></div>`;
+  } else if (!id) {
+    body = `<div class="pgwait"><div class="ld"></div><h2>Ищем лот…</h2>
+      <div class="small">Страница ${S.pg.pos + 1} из ${S.bsize}. Лот появится здесь сам — кто первый нажал «Взять», тому и продавец.</div></div>`;
+  } else {
+    const it = S.items.get(id);
+    body = it ? lotHtml(it, { pager: true, isNew: newIds.has(id) || filledNow, dir: S.pg.dir })
+      : `<div class="pgwait"><div class="ti" style="margin:0 auto 14px">${icon("x")}</div><h2>Лот снят</h2><div class="small">Продавец убрал лот или он устарел.</div></div>`;
   }
-  const have = new Set($$(".lot", box).map((e) => +e.dataset.id));
-  const want = list.map((x) => x.id);
-  if (want.length === have.size && want.every((id) => have.has(id)) && !newIds.size) return;
-  box.innerHTML = list.slice(0, 120).map((it) => lotHtml(it, { isNew: newIds.has(it.id) })).join("");
+  const st = id ? pgState(id) : "e";
+  const last = S.pg.pos >= S.bsize - 1;
+  const nextLbl = S.pg.pos >= S.bsize ? "" : st === "f" ? "Пропустить" : last ? "Итоги" : "Дальше";
+  const main = !id || S.pg.pos >= S.bsize ? "" : st === "f" ? `<button class="btn pri main" onclick="takeLot(${id},this)">${icon("bolt")}Взять</button>`
+    : st === "m" ? `<button class="btn pri main" onclick="writeSeller(${id})">${icon("send")}Написать</button>`
+    : st === "l" ? `<button class="btn main" disabled>${icon("lock")}Занят</button>` : "";
+  const nav2 = S.pg.pos >= S.bsize
+    ? `<div class="pgnav"><button class="btn" onclick="pgPrev()">‹ Назад к лотам</button></div>`
+    : `<div class="pgnav"><button class="btn nb" ${S.pg.pos ? "" : "disabled"} onclick="pgPrev()">‹</button>${main}<button class="btn" onclick="pgNext()">${nextLbl} ›</button></div>`;
+  box.innerHTML = seg + `<div class="pgdots">${dots}</div>`
+    + `<div class="pginfo"><span>${S.pg.pos < S.bsize ? `Лот <b>${S.pg.pos + 1}</b> из <b>${S.bsize}</b>` : "Итоги пачки"}</span><span>${queue ? `в очереди <b>${queue}</b>` : "поиск идёт"}</span></div>`
+    + `<div class="pgc">${body}</div>` + nav2;
 }
+(() => {
+  let x0 = null, y0 = 0;
+  const el = $("#feedList");
+  el.addEventListener("touchstart", (e) => { if (e.target.closest(".pins,.seg,.pgdots")) { x0 = null; return; } x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+  el.addEventListener("touchend", (e) => {
+    if (x0 == null || !S.section) return;
+    const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+    if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) (dx < 0 ? pgNext(true) : pgPrev());
+  }, { passive: true });
+})();
 let pollT, polling = false;
 async function poll() {
   if (polling || S.paused || document.hidden || !S.access) return;
@@ -677,8 +837,13 @@ async function poll() {
     S.cursor = j.cursor;
     const fresh = new Set();
     for (const it of j.items) { if (!S.items.has(it.id)) fresh.add(it.id); S.items.set(it.id, Object.assign(S.items.get(it.id) || {}, it)); }
-    for (const id of j.claimed || []) { const it = S.items.get(id); if (it && !it.mine) { S.items.delete(id); dropCard(id); } }
-    for (const [id, it] of S.items) if (!it.mine && (it.age || 0) > (S.freshMin || 60) * 60) S.items.delete(id);
+    const inPack = new Set(S.pg.ids), tk = j.takers || {};
+    for (const id of j.claimed || []) {
+      const it = S.items.get(id); if (!it || it.mine) continue;
+      if (inPack.has(id)) { it.taken = true; it.taken_by = tk[id] || it.taken_by || "другой"; }
+      else S.items.delete(id);
+    }
+    for (const [id, it] of S.items) if (!it.mine && !inPack.has(id) && (it.age || 0) > (S.freshMin || 60) * 60) S.items.delete(id);
     if (fresh.size) {
       beep(); hap("light");
       if (S.page !== "feed") { S.newCount += fresh.size; const bd = $("#bdFeed"); bd.textContent = S.newCount; bd.style.display = "block"; }
@@ -730,7 +895,14 @@ function renderFilters() {
   if (!S.settings) return;
   const t = tr(), a = S.access || {};
   const aiLocked = !a.ai;
+  const segs = t.segments || [];
   $("#filtersBox").innerHTML = `
+  <div class="sec">Ветка</div>
+  <div class="chips">${SECS.map(([k, n]) => { const on = k === "girls" ? (t.girl || segs.includes("girls")) : segs.includes(k);
+    return `<button class="chip ${on ? "on" : ""}" onclick="toggleSeg('${k}')">${n}</button>`; }).join("")}
+    <button class="chip ${!segs.length && !t.girl ? "on" : ""}" onclick="setTr({segments:[],girl:false})">Все</button></div>
+  <div class="small muted" style="margin:6px 4px 0">«Девушки» — только продавцы-девушки (по имени, ИИ дополнительно смотрит аватарку).</div>
+
   <div class="sec">Быстрые пресеты</div>
   <div class="chips">${Object.entries(PRESETS).map(([k, p]) => `<button class="chip" onclick="setTr(PRESETS.${k}.tr);toast('Пресет: ${p.name}','ok')">${p.name}</button>`).join("")}</div>
 
@@ -783,6 +955,10 @@ function renderFilters() {
   <div class="sec">Уведомления</div>
   <div class="card" style="padding:2px 14px"><div class="tg"><div class="t"><div>Присылать лоты в бота</div><div>Когда приложение закрыто, бот напишет о новых лотах под фильтры</div></div>
     <button class="sw-t ${S.settings.notify ? "on" : ""}" onclick="setNotify(${!S.settings.notify})"></button></div></div>`;
+}
+function toggleSeg(k) {
+  if (k === "girls") { const on = tr().girl || (tr().segments || []).includes("girls"); setTr({ girl: !on, segments: (tr().segments || []).filter((x) => x !== "girls") }); return; }
+  const l = (tr().segments || []).filter((x) => x !== "girls"); const i = l.indexOf(k); i >= 0 ? l.splice(i, 1) : l.push(k); setTr({ segments: l });
 }
 function setNotify(v) { S.settings.notify = v; savePending.notify = v; saveSettings({}, false); renderFilters(); hap(); }
 function toggleList(key, v) { const l = [...(tr()[key] || [])]; const i = l.indexOf(v); i >= 0 ? l.splice(i, 1) : l.push(v); setTr({ [key]: l }); }
@@ -889,7 +1065,7 @@ function renderMe() {
 
   <div class="sec">Помощь</div>
   <div class="card" style="padding:4px 14px">
-    <div class="list-i" onclick="openLink('https://t.me/${esc(pay.stars_username || "entoni")}')" style="cursor:pointer">${icon("msg")}<div class="f">Поддержка</div></div>
+    <div class="list-i" onclick="openLink('https://t.me/${esc(pay.support_username || "ufter")}')" style="cursor:pointer">${icon("msg")}<div class="f">Поддержка</div><span class="small muted">@${esc(pay.support_username || "ufter")}</span></div>
     ${S.botUsername ? `<div class="list-i" onclick="openLink('https://t.me/${esc(S.botUsername)}')" style="cursor:pointer">${icon("send")}<div class="f">Бот @${esc(S.botUsername)}</div></div>` : ""}
   </div>`;
   tplPrev(); loadMirrors();
@@ -975,6 +1151,21 @@ function renderAdmin() {
   ({ overview: admOverview, users: admUsers, promo: admPromo, payments: admPayments, mirrors: admMirrors, broadcast: admBroadcast, config: admConfig })[S.adm]();
 }
 const kpi = (t, v, s) => `<div class="kpi"><div>${t}</div><div>${v}</div>${s ? `<small>${s}</small>` : ""}</div>`;
+async function admExport(kind, b) {
+  b.disabled = true; hap("medium");
+  try {
+    const j = await api("/api/v2/admin/export", { body: { kind } });
+    const url = API + j.url;
+    $("#expRes").innerHTML = `${j.sent ? `<span style="color:var(--ok)">Отправлено в бота</span> · ` : ""}${esc(j.info)} · <a href="#" onclick="dlFile('${esc(url)}','${esc(j.file)}');return false" style="color:var(--accent)">скачать ${esc(j.file)}</a>`;
+    toast(j.sent ? "База отправлена в бота" : "База собрана — жми «скачать»", "ok");
+    if (!j.sent) dlFile(url, j.file);
+  } catch (e) { toast(e.message, "bad"); }
+  finally { b.disabled = false; }
+}
+function dlFile(url, name) {
+  try { if (tg.downloadFile && tg.isVersionAtLeast && tg.isVersionAtLeast("8.0")) { tg.downloadFile({ url, file_name: name }); return; } } catch (_) {}
+  openLink(url);
+}
 async function admOverview() {
   try {
     const o = await api("/api/v2/admin/overview"); S.admO = o;
@@ -1001,9 +1192,17 @@ async function admOverview() {
         <tr><td>Зеркал</td><td>${sys.mirrors ?? 0}</td></tr>
         <tr><td>Уведомления в бот</td><td>${o.notify_users} польз.</td></tr>
         <tr><td>Активных промокодов</td><td>${o.promo_active}</td></tr></table></div>
+      ${sys.branches ? `<div class="sec">Ветки · с запуска</div>
+      <div class="card"><table class="tbl">${[["cheap", "Ширп"], ["medium", "Средние"], ["expensive", "Дорогие"]].map(([k, n]) => { const b = sys.branches[k] || {}; const dr = Object.entries(b.drop || {}).sort((x, y) => y[1] - x[1]).slice(0, 4);
+        return `<tr><td>${n}</td><td><b>${b.in || 0}</b> найдено → <b>${b.pub || 0}</b> в ленту${dr.length ? `<div class="small muted">отсев: ${dr.map(([r, v]) => esc(r) + " " + v).join(" · ")}</div>` : ""}</td></tr>`; }).join("")}
+        <tr><td>Девушки</td><td><b>${sys.branches.girls || 0}</b> в ленту</td></tr></table></div>` : ""}
       <div class="sec">База данных</div>
+      <div class="card"><div class="b" style="margin-bottom:4px">Выгрузить базу</div>
+        <div class="small muted" style="margin-bottom:10px">NFT → владелец. Файл придёт в бота, ссылка на скачивание работает 10 минут.</div>
+        <div class="grid2"><button class="btn pri" onclick="admExport('sqlite',this)">${icon("down")}SQLite</button><button class="btn" onclick="admExport('csv',this)">${icon("down")}CSV (Excel)</button></div>
+        <div id="expRes" class="small" style="margin-top:8px"></div></div>
       <div class="grid2">${kpi("NFT в базе", db.nft_total ?? 0, `+${db.nft_1h ?? 0} за час · +${db.nft_24h ?? 0} за сутки`)}${kpi("Владельцев", db.owners_total ?? 0, `+${db.owners_1h ?? 0} за час · +${db.owners_24h ?? 0} за сутки`)}
-      ${kpi("С ником", db.nft_with_user ?? 0, db.nft_total ? `${Math.round((db.nft_with_user || 0) / db.nft_total * 100)}% NFT` : "")}${kpi("Размер базы", (db.size_mb ?? 0) + " МБ", `в очереди записи ${db.queue ?? 0}`)}</div>
+      ${kpi("С ником", db.nft_with_user ?? 0, db.nft_total ? `${Math.round((db.nft_with_user || 0) / db.nft_total * 100)}% NFT` : "")}${kpi("Размер базы", (db.size_mb ?? 0) + " МБ", `ключей лотов ${(sys.seen_keys ?? 0).toLocaleString("ru-RU")} · очередь ${db.queue ?? 0}`)}</div>
       <div class="card" style="margin-top:10px"><table class="tbl">
         <tr><td>Лотов в ленте</td><td class="b">${db.lots_1h ?? 0} за час · ${db.lots_24h ?? 0} за сутки · всего ${db.lots_total ?? 0}</td></tr>
         <tr><td>По веткам за сутки</td><td>Ширп ${bc.cheap || 0} · Средние ${bc.medium || 0} · Дорогие ${bc.expensive || 0}</td></tr>
