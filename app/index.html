@@ -258,10 +258,12 @@ background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,#000),colo
 @keyframes pgBack{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
 .pgc .lot .top{flex-direction:column;gap:10px}
 .ghero{position:relative;width:100%;height:172px;border-radius:20px;overflow:hidden;background:var(--card2)}
-.ghero .st{position:absolute;left:50%;top:0;height:100%;aspect-ratio:1;transform:translateX(-50%);object-fit:cover;opacity:0;transition:opacity .45s var(--ease);
+.ghero .st{position:absolute;left:50%;top:0;height:100%;width:172px;transform:translateX(-50%);object-fit:cover;opacity:0;transition:opacity .45s var(--ease);
   -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 71%);mask-image:radial-gradient(circle at 50% 50%,#000 52%,transparent 71%)}
 .ghero .st.ld{opacity:1}
-.ghero .an{position:absolute;left:50%;top:50%;width:156px;height:156px;transform:translate(-50%,-50%);opacity:0;transition:opacity .45s var(--ease)}
+.ghero .an{position:absolute;left:50%;top:0;width:172px;height:172px;transform:translateX(-50%);opacity:0;transition:opacity .6s var(--ease);
+  -webkit-mask-image:radial-gradient(circle at 50% 50%,#000 48%,transparent 70%);mask-image:radial-gradient(circle at 50% 50%,#000 48%,transparent 70%)}
+.pgsp{height:78px}
 .ghero.live .an{opacity:1}
 .ghero.live .st{opacity:0}
 .pgc .lot.still{animation:none}
@@ -270,7 +272,7 @@ background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,#000),colo
 .lk{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;padding:20px;background:color-mix(in srgb,var(--bg) 66%,transparent);backdrop-filter:blur(7px) saturate(.7);-webkit-backdrop-filter:blur(7px) saturate(.7);animation:pageIn .3s var(--ease)}
 .lk .lk-i{width:62px;height:62px;border-radius:20px;display:grid;place-items:center;color:#fff;background:linear-gradient(160deg,color-mix(in srgb,var(--tx3) 70%,#000),color-mix(in srgb,var(--tx3) 25%,#000));border:1px solid var(--line);box-shadow:0 10px 30px -10px #000}
 .lk b{font-size:17px;font-weight:850}
-.pgnav{display:flex;gap:8px;position:sticky;bottom:calc(84px + env(safe-area-inset-bottom));z-index:6;padding:8px;margin:0 -6px;border-radius:22px;background:color-mix(in srgb,var(--bg2) 82%,transparent);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border:1px solid var(--line)}
+.pgnav{display:flex;gap:8px;position:fixed;left:12px;right:12px;bottom:calc(var(--tabh,74px) + 18px + env(safe-area-inset-bottom));z-index:29;padding:8px;margin:0;border-radius:22px;background:color-mix(in srgb,var(--bg2) 82%,transparent);backdrop-filter:blur(16px) saturate(1.3);-webkit-backdrop-filter:blur(16px) saturate(1.3);border:1px solid var(--line)}
 .pgnav .btn{flex:1;height:50px;padding:0 10px;white-space:nowrap}
 .pgnav .btn.nb{flex:0 0 50px}
 .pgnav .btn.main{flex:1.6}
@@ -352,6 +354,7 @@ const IC = {
   trend: '<path d="m22 17-8.5-8.5-5 5L2 7"/><path d="M16 17h6v-6"/>',
   crown: '<path d="m2 8 4 10h12l4-10-6 4-4-7-4 7z"/>',
   bolt: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
+  clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
   tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
@@ -617,7 +620,7 @@ function lotHtml(it, opts = {}) {
     <div class="traits">${trait("Модель", it.model, it.model_rarity)}${trait("Фон", it.backdrop, it.backdrop_rarity)}${trait("Узор", it.pattern, it.pattern_rarity)}</div>
     <div class="seller"><div class="ava">${esc((name[0] || "?").toUpperCase())}${ava}</div>
       <div style="flex:1;min-width:0"><div class="b ell">${who}${it.seller_premium ? ` <span style="color:#a78bfa">${icon("star", 13)}</span>` : ""}</div>
-        <div class="small muted">NFT в профиле: ${it.seller_nft || 0}${it.seller_female ? " · девушка" : ""}</div></div>
+        <div class="small muted">NFT в профиле: ${it.seller_nft || 0}${it.seller_female ? " · девушка" : ""}${it.seller_paid_dm ? ` · <span style="color:var(--warn)">ЛС платные${it.seller_paid_stars ? ` ${it.seller_paid_stars}⭐` : ""}</span>` : ""}</div></div>
     </div>
     ${pins ? `<div class="pins">${pins}</div>` : ""}
     ${opts.pager ? (mine ? `<div class="acts">
@@ -658,22 +661,44 @@ async function copyTpl(id) { const it = findItem(id); if (it && await copy(fillT
 /* ───── действия ───── */
 function dropCard(id) { const el = $("#lot-" + id); if (el) { el.classList.add("out"); setTimeout(() => el.remove(), 400); } }
 async function takeLot(id, b) {
+  const cd = Math.ceil((S.cdUntil - Date.now()) / 1000);
+  if (cd > 0) { hap("error"); toast(`Лимит: ${S.cdN || 3} лота за ${S.cdW || 20} сек. Подожди ещё ${cd} сек`, "bad"); return; }
   b.disabled = true; hap("medium");
   try {
     const j = await api(`/api/v2/listings/${id}/take`, { body: {} });
     const it = Object.assign(S.items.get(id) || {}, j.item || {}, { mine: true, taken: true });
     S.items.set(id, it);
     renderFeed(new Set(), true);
-    hap("success"); toast("Лот твой — пиши продавцу", "ok");
+    const lm = j.limit || {};
+    if (lm.n) { S.cdN = lm.n; S.cdW = lm.window; }
+    hap("success");
+    toast(lm.n ? (lm.left > 0 ? `Лот твой — пиши продавцу · можно ещё ${lm.left} за ${lm.window} сек` : `Лот твой · лимит ${lm.n} за ${lm.window} сек — следующий через ${lm.reset} сек`) : "Лот твой — пиши продавцу", "ok");
+    if (lm.n && lm.left <= 0) takeCooldown(lm.reset);
     if (S.settings.ui.autoCopy !== false && it.seller_username) copy(fillTpl(it));
     if (!S.access.subscribed) { S.access.trial.used++; renderAccess(); }
   } catch (e) {
     hap("error"); toast(e.message, "bad"); b.disabled = false;
+    if (e.status === 429) { const m = String(e.message).match(/через\s+(\d+)/), m2 = String(e.message).match(/(\d+)\s+лота?\s+за\s+(\d+)/);
+      if (m2) { S.cdN = +m2[1]; S.cdW = +m2[2]; } takeCooldown(m ? +m[1] : 5); }
     const it = S.items.get(id);
     if (e.status === 409 && it) { it.taken = true; it.mine = false; it.taken_by = String(e.message).replace(/^Лот уже забрал\s*/, "") || "другой"; renderFeed(new Set(), true); }
     else if (e.status === 404) { S.items.delete(id); renderFeed(new Set(), true); }
     if (e.status === 402) refreshBoot();
   }
+}
+// пауза после лимита: на кнопке «Взять» обратный отсчёт
+S.cdUntil = 0;
+function takeCooldown(sec) {
+  S.cdUntil = Date.now() + Math.max(1, sec) * 1000;
+  const tick = () => {
+    const left = Math.ceil((S.cdUntil - Date.now()) / 1000);
+    document.querySelectorAll(".pgnav .btn.main[data-take]").forEach((b) => {
+      if (left > 0) { b.dataset.cd = 1; b.style.opacity = ".55"; b.innerHTML = `${icon("clock")}Через ${left} сек`; }
+      else if (b.dataset.cd) { delete b.dataset.cd; b.style.opacity = ""; b.innerHTML = `${icon("bolt")}Взять`; }
+    });
+    if (left > 0) setTimeout(tick, 250);
+  };
+  tick();
 }
 async function skipLot(id) { hap(); S.items.delete(id); dropCard(id); try { await api(`/api/v2/listings/${id}/skip`, { body: {} }); } catch (_) {} }
 async function releaseLot(id) {
@@ -727,9 +752,12 @@ function renderPills() {
 /* ───── ветка лота и его живой возраст ───── */
 const CATS = ["cheap", "medium", "expensive"];
 function catOf(it) {
+  // ветка — по флору коллекции (Chill Flame за 188 TON — всё равно «Ширп»)
+  const f = Number(it.floor_ton) || 0;
+  if (f > 0) return f <= 10 ? "cheap" : f <= 50 ? "medium" : "expensive";
   if (CATS.includes(it.category)) return it.category;
-  const f = Number(it.floor_ton) || 0, p = Number(it.price_ton) || 0, v = f > 0 ? f : p;
-  return v <= 10 ? "cheap" : v <= 50 ? "medium" : "expensive";
+  const p = Number(it.price_ton) || 0;
+  return p <= 10 ? "cheap" : p <= 50 ? "medium" : "expensive";
 }
 const ageNow = (it) => Math.max(0, Math.round((Date.now() - (it._at || Date.now())) / 1000));
 const freshOk = (it) => ageNow(it) <= (S.freshMin || 60) * 60;
@@ -800,7 +828,7 @@ function renderFeed(newIds = new Set(), nav) {
   const a = S.access;
   if (a && a.locked) { box.innerHTML = ""; box.dataset.sk = ""; stopAnim(); return; }
   if (box.dataset.sk !== S.section) {     // каркас один раз на ветку: шапка, карточка, панель — обновляются по отдельности
-    box.innerHTML = `<div id="pgHead"></div><div class="pgc" id="pgCard"></div><div id="pgNav"></div>`;
+    box.innerHTML = `<div id="pgHead"></div><div class="pgc" id="pgCard"></div><div id="pgNav"></div><div class="pgsp"></div>`;
     box.dataset.sk = S.section;
   }
   const before = S.pg.ids.length;
@@ -857,7 +885,7 @@ function renderFeed(newIds = new Set(), nav) {
   // панель снизу
   const last = S.pg.pos >= S.bsize - 1;
   const nextLbl = summary ? "" : st === "f" ? "Пропуск" : last ? "Итоги" : "Дальше";
-  const main = !id || summary ? "" : st === "f" ? `<button class="btn pri main" onclick="takeLot(${id},this)">${icon("bolt")}Взять</button>`
+  const main = !id || summary ? "" : st === "f" ? `<button class="btn pri main" data-take="1" onclick="takeLot(${id},this)">${icon("bolt")}Взять</button>`
     : st === "m" ? `<button class="btn pri main" onclick="writeSeller(${id})">${icon("send")}Написать</button>`
     : st === "l" ? `<button class="btn main" disabled>${icon("lock")}Занят</button>` : "";
   const navSig = [summary, id, st, S.pg.pos, S.bsize].join("|");
@@ -867,6 +895,7 @@ function renderFeed(newIds = new Set(), nav) {
     navEl.innerHTML = summary
       ? `<div class="pgnav"><button class="btn" onclick="pgPrev()">‹ Назад к лотам</button></div>`
       : `<div class="pgnav"><button class="btn nb" ${S.pg.pos ? "" : "disabled"} onclick="pgPrev()">‹</button>${main}<button class="btn" onclick="pgNext()">${nextLbl} ›</button></div>`;
+    if (S.cdUntil > Date.now()) takeCooldown((S.cdUntil - Date.now()) / 1000);
   }
 }
 /* ───── анимация подарка прямо в карточке (как гифка) ───── */
@@ -1012,7 +1041,7 @@ function renderFilters() {
     ${segRow("premium", [["any", "Неважно"], ["no", "Без"], ["yes", "Только"]])}
   </div>
   <div class="card" style="padding:2px 14px">
-    ${tgl("freeDm", "ЛС бесплатно", "Без платных сообщений")}
+    ${tgl("freeDm", "ЛС бесплатно", "Без платных сообщений (в «Дорогих» и у девушек — с пометкой)")}
     ${tgl("needUsername", "Есть юзернейм", "Чтобы можно было написать")}
     ${tgl("oneUsername", "Один юзернейм", "Без купленных доп. ников")}
     ${tgl("no888", "Без номера +888", "")}
@@ -1394,7 +1423,7 @@ async function admConfig() {
   $("#admBody").innerHTML = `<div class="card">
     <div class="small muted">Пробный период, минут</div><input class="inp" id="cTm" inputmode="numeric" value="${c.trial_minutes}" style="margin:4px 0 10px">
     <div class="small muted">Лотов на пробном</div><input class="inp" id="cFl" inputmode="numeric" value="${c.free_limit}" style="margin:4px 0 10px">
-    <div class="small muted">Защита: лотов / секунд</div><input class="inp" id="cTl" value="${esc(c.take_limit)}" placeholder="10/10" style="margin:4px 0 10px">
+    <div class="small muted">Защита: лотов / секунд</div><input class="inp" id="cTl" value="${esc(c.take_limit)}" placeholder="3/20" style="margin:4px 0 10px">
     <button class="btn pri w" onclick="saveConfig(this)">Сохранить</button></div>
     <div class="small muted" style="margin:0 4px">Меняется сразу, без перезапуска.</div>`;
 }
@@ -1456,6 +1485,9 @@ async function boot() {
   renderHome();
   pollNow();
 }
+// кнопки пачки стоят ровно над нижним меню — берём его реальную высоту
+function syncTabH() { const t = document.querySelector(".tabs"); if (t && t.offsetHeight) document.documentElement.style.setProperty("--tabh", t.offsetHeight + "px"); }
+addEventListener("resize", syncTabH); syncTabH(); setTimeout(syncTabH, 600);
 boot();
 </script>
 </body>
