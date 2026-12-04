@@ -85,6 +85,10 @@ textarea.inp{height:auto;min-height:92px;padding:12px 14px;resize:vertical;line-
 .gimg{width:96px;height:96px;border-radius:18px;flex:none;position:relative;overflow:hidden;background:var(--card2)}
 .gimg img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .35s}
 .gimg img.ld{opacity:1}
+.tap{cursor:pointer}.tap:active{transform:scale(.96)}
+.ganim{width:min(78vw,300px);aspect-ratio:1;margin:6px auto 0;border-radius:30px;display:grid;place-items:center;overflow:hidden;background:var(--card2)}
+#ganimBox{width:88%;height:88%;display:grid;place-items:center}
+#ganimBox img{width:100%;height:100%;object-fit:contain}
 .compact .gimg{width:72px;height:72px;border-radius:14px}
 .lot h3{font-size:16px;font-weight:750;letter-spacing:-.2px;display:flex;gap:6px;align-items:baseline}
 .lot h3 span{color:var(--tx3);font-weight:600;font-size:13px}
@@ -339,7 +343,7 @@ async function copy(t) {
   }
 }
 function sheet(html) { $("#sheetBody").innerHTML = html; $("#sheet").classList.add("on"); $("#sheetBg").classList.add("on"); }
-function closeSheet() { $("#sheet").classList.remove("on"); $("#sheetBg").classList.remove("on"); }
+function closeSheet() { $("#sheet").classList.remove("on"); $("#sheetBg").classList.remove("on"); if (window._ganim) { try { window._ganim.destroy(); } catch (_) {} window._ganim = null; } }
 $("#sheetBg").onclick = closeSheet;
 const fmtLeft = (s) => s >= 3600 ? `${Math.floor(s / 3600)} ч ${Math.floor(s % 3600 / 60)} мин` : `${Math.max(0, Math.floor(s / 60))} мин`;
 const ago = (s) => s < 60 ? `${s} сек назад` : s < 3600 ? `${Math.floor(s / 60)} мин назад` : `${Math.floor(s / 3600)} ч назад`;
@@ -415,16 +419,48 @@ function gimg(slug, c, e, size) {
   const bg = c ? `background:radial-gradient(circle at 50% 40%,${c},${e || c})` : "";
   return `<div class="gimg" style="${bg}${size ? `;width:${size}px;height:${size}px;border-radius:${size / 4}px` : ""}"><img loading="lazy" src="${img(slug)}" onload="this.classList.add('ld')" onerror="imgFallback(this,'${esc(slug)}')"></div>`;
 }
+/* ───── анимация подарка ───── */
+let _lottieP = null;
+function loadLottie() {
+  if (window.lottie) return Promise.resolve(window.lottie);
+  return _lottieP || (_lottieP = new Promise((ok, no) => {
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/lottie-web/5.12.2/lottie_light.min.js";
+    s.onload = () => ok(window.lottie); s.onerror = () => { _lottieP = null; no(new Error("lottie")); };
+    document.head.appendChild(s);
+  }));
+}
+async function giftView(id, pin) {
+  const it = findItem(id); if (!it) return;
+  const p = pin != null ? (it.seller_pinned || [])[pin] : null;
+  const g = p ? { slug: p.slug, c: p.c, e: p.e, title: `${p.title || ""} #${p.num || ""}` }
+    : { slug: it.slug, c: it.bd_center, e: it.bd_edge, title: `${it.gift_name} #${it.gift_num}`, url: it.nft_url };
+  if (!g.slug) return;
+  hap("light");
+  const bg = g.c ? `background:radial-gradient(circle at 50% 40%,${g.c},${g.e || g.c})` : "";
+  sheet(`<div class="ganim" style="${bg}"><div id="ganimBox"><img src="${img(g.slug)}" onerror="imgFallback(this,'${esc(g.slug)}')"></div></div>
+    <div class="b" style="text-align:center;margin-top:12px">${esc(g.title)}</div>
+    ${p ? "" : `<div class="small muted" style="text-align:center;margin-top:4px">${[it.model, it.backdrop, it.pattern].filter(Boolean).map(esc).join(" · ")}</div>`}
+    <div class="row" style="margin-top:14px"><button class="btn" style="flex:1" onclick="openLink('${esc(g.url || "https://t.me/nft/" + g.slug)}')">${icon("gift")}Открыть в Telegram</button></div>`);
+  try {
+    const [lt, data] = await Promise.all([loadLottie(),
+      fetch(`${API}/api/v1/media/${encodeURIComponent(g.slug)}/animation`).then((r) => (r.ok ? r.json() : Promise.reject(new Error("no"))))]);
+    const box = $("#ganimBox"); if (!box || !$("#sheet").classList.contains("on")) return;
+    if (window._ganim) { try { window._ganim.destroy(); } catch (_) {} }
+    box.innerHTML = "";
+    window._ganim = lt.loadAnimation({ container: box, renderer: "svg", loop: true, autoplay: !(S.settings && S.settings.ui && S.settings.ui.motion === false), animationData: data });
+  } catch (_) { /* остаётся картинка */ }
+}
 function lotHtml(it, opts = {}) {
   const mine = it.mine, drop = Number(it.drop_from) > 0, disc = it.discount_pct != null && Number(it.discount_pct) > 0;
   const lvl = Number(it.seller_level) || 0;
   const name = it.seller_name || "Продавец";
   const ava = it.has_photo || it.seller_username ? `<img src="${API}/api/v1/lot/${it.id}/avatar" onerror="this.remove()">` : "";
-  const pins = (it.seller_pinned || []).map((p) => `<div class="pin" style="background:radial-gradient(circle,${p.c || "var(--card)"},${p.e || p.c || "var(--card)"})" title="${esc(p.title)} #${p.num}"><img loading="lazy" src="${img(p.slug)}" onerror="imgFallback(this,'${esc(p.slug)}')"></div>`).join("");
+  const pins = (it.seller_pinned || []).map((p, i) => `<div class="pin tap" onclick="giftView(${it.id},${i})" style="background:radial-gradient(circle,${p.c || "var(--card)"},${p.e || p.c || "var(--card)"})" title="${esc(p.title)} #${p.num}"><img loading="lazy" src="${img(p.slug)}" onerror="imgFallback(this,'${esc(p.slug)}')"></div>`).join("");
   const who = mine && it.seller_username ? `@${esc(it.seller_username)}` : esc(name);
   return `<div class="lot ${opts.isNew ? "new" : ""}" id="lot-${it.id}" data-id="${it.id}">
     ${mine ? `<span class="badge ok mine-tag">${icon("check", 13)} Твой</span>` : ""}
-    <div class="top">${gimg(it.slug, it.bd_center, it.bd_edge)}
+    <div class="top"><div class="tap" onclick="giftView(${it.id})">${gimg(it.slug, it.bd_center, it.bd_edge)}</div>
       <div style="flex:1;min-width:0">
         <h3 class="ell">${esc(it.gift_name)} <span>#${it.gift_num}</span></h3>
         <div class="price"><b>${num(it.price_ton)}</b><span class="ton">TON</span>
