@@ -678,7 +678,7 @@ function lotHtml(it, opts = {}) {
   const mine = it.mine, drop = Number(it.drop_from) > 0, disc = it.discount_pct != null && Number(it.discount_pct) > 0;
   const lvl = Number(it.seller_level) || 0;
   const name = it.seller_name || "Продавец";
-  const ava = it.has_photo || it.seller_username ? `<img src="${API}/api/v1/lot/${it.id}/avatar" onerror="this.remove()">` : "";
+  const ava = it.has_photo || it.seller_username ? `<img src="${API}/api/v1/lot/${it.id}/avatar" style="opacity:0;transition:opacity .25s" onload="this.style.opacity=1" onerror="avaErr(this)">` : "";
   const pins = (it.seller_pinned || []).map((p, i) => `<div class="pin tap" onclick="giftView(${it.id},${i})" style="background:radial-gradient(circle,${p.c || "var(--card)"},${p.e || p.c || "var(--card)"})" title="${esc(p.title)} #${p.num}"><img loading="lazy" src="${img(p.slug)}" onerror="imgFallback(this,'${esc(p.slug)}')"></div>`).join("");
   const who = esc(name) + (it.seller_username ? ` <span class="tap" style="color:var(--accent);font-weight:700" onclick="openLink('https://t.me/${esc(it.seller_username)}')">@${esc(it.seller_username)}</span>`
     : it.hidden_un && !mine ? ` <span class="small muted" style="font-weight:500">· юз откроется после «Взять»</span>` : "");
@@ -718,6 +718,12 @@ function lotHtml(it, opts = {}) {
     </div>`}</div>`;
 }
 
+function avaErr(im) {
+  const n = +(im.dataset.n || 0);
+  if (n >= 4) { im.remove(); return; }
+  im.dataset.n = n + 1; im.style.opacity = 0;
+  setTimeout(() => { if (im.isConnected) im.src = im.src.split("?")[0] + "?r=" + (n + 1); }, 2500 * (n + 1));
+}
 /* ───── шаблон сообщения ───── */
 function fillTpl(it) {
   const t = (S.settings.template && S.settings.template.text) || "";
@@ -987,7 +993,9 @@ function renderFeed(newIds = new Set(), nav) {
         <div class="small" style="margin-top:10px">${queue ? `Уже ждут ${queue} ${plural(queue, "лот", "лота", "лотов")}` : "Новые лоты появятся сами"}</div></div>`;
     } else if (!id) {
       body = `<div class="pgwait"><div class="ld"></div><h2>Ищем лот…</h2>
-        <div class="small">Лот ${S.pg.pos + 1} из ${S.bsize} появится прямо здесь, как только найдётся. Можно вернуться назад или закончить пачку.</div></div>`;
+        <div class="small">Лот ${S.pg.pos + 1} из ${S.bsize} появится прямо здесь, как только найдётся. Можно вернуться назад или закончить пачку.</div>
+        <div class="small muted" id="whyBox" style="margin-top:12px">${whyText()}</div></div>`;
+      if (!queue) whyLoad();
     } else {
       body = it ? lotHtml(it, { pager: true, isNew: (newIds.has(id) || filledNow) && !same, dir: same ? 0 : S.pg.dir, still: same })
         : `<div class="pgwait"><div class="ti" style="margin:0 auto 14px">${icon("x")}</div><h2>Лот снят</h2><div class="small">Продавец убрал лот или он устарел.</div></div>`;
@@ -1013,6 +1021,25 @@ function renderFeed(newIds = new Set(), nav) {
       : `<div class="pgnav"><button class="btn nb" ${S.pg.pos ? "" : "disabled"} onclick="pgPrev()">‹</button>${main}<button class="btn" onclick="pgNext()">${nextLbl} ›</button></div>`;
     if (S.cdUntil > Date.now()) takeCooldown((S.cdUntil - Date.now()) / 1000);
   }
+}
+/* ───── почему в ветке пусто: что отсеяли фильтры за последний час ───── */
+S.why = { sec: "", at: 0, d: null };
+function whyText() {
+  const d = S.why.sec === S.section ? S.why.d : null;
+  if (!d || !d.total) return "";
+  const top = (d.top || []).map(([k, n]) => `${esc(k)} — ${n}`).join(", ");
+  return `За ${d.minutes || 60} мин под ${S.section && S.section.startsWith("b:") ? "эту ветку" : "фильтры"} подошло <b>${d.ok_n}</b> из ${d.total} лотов`
+    + (top ? `.<br>Больше всего отсеивает: ${top}.` : ".")
+    + (d.ok_n === 0 && top ? ` <a href="#" onclick="go('filters');return false" style="color:var(--accent)">Изменить фильтры</a>` : "");
+}
+async function whyLoad() {
+  const sec = S.section; if (!sec || (S.why.sec === sec && Date.now() - S.why.at < 30000)) return;
+  S.why.sec = sec; S.why.at = Date.now();
+  try {
+    const d = await api(`/api/v2/why?sec=${encodeURIComponent(sec)}`);
+    if (S.section !== sec) return;
+    S.why.d = d; const box = $("#whyBox"); if (box) box.innerHTML = whyText();
+  } catch (_) {}
 }
 /* ───── анимация подарка прямо в карточке (как гифка) ───── */
 S.animData = new Map();
