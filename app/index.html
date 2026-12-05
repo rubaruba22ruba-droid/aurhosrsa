@@ -1872,15 +1872,16 @@ function yarCap(plan) {
   if (!y) return "";
   const ms = y.models || [];
   return `<div class="yar-cap${ms.length ? " pk" : ""}"${ms.length ? ` onclick="yarModels('${esc(plan)}')"` : ""}>${icon("sparkle", 16)}<div><b>Нейросеть</b>: ${y.day} сообщ./день${y.img ? ` · ${y.img} картинок` : ""} · фото и файлы${y.ctx ? ` · помнит ${y.ctx} сообщ. диалога` : ""}
-    ${ms.length ? `<div style="margin-top:5px"><b>Модели</b>: ${ms.slice(0, 4).map(esc).join(", ")}${ms.length > 4 ? ` <span class="muted">и ещё ${ms.length - 4} ›</span>` : ""}</div>` : ""}</div></div>`;
+    ${ms.length ? `<div style="margin-top:5px"><b>Модели (${ms.length})</b>: ${y.all ? "все, в том числе " : ""}${ms.slice(0, 3).map(esc).join(", ")}${ms.length > 3 ? ` <span class="muted">и ещё ${ms.length - 3} ›</span>` : ""}</div>` : ""}</div></div>`;
 }
 function yarModels(plan) {
-  const y = (S.yarPlans || []).find((x) => x.plan === plan) || (S.yarPlans || [])[0]; if (!y) return;
-  const nw = new Set(y.new || []);
-  sheet(`<h3>Нейросети в подписке</h3>
-    <div class="small muted" style="margin:-4px 2px 10px">На любом тарифе открыты все модели. В чате Yar можно выбрать любую или оставить «Авто» — ответит лучшая рабочая.
-      Тарифы отличаются лимитом сообщений${y.img ? ", картинками" : ""} и памятью диалога.</div>
-    <div class="card" style="padding:4px 14px">${(y.models || []).map((n, i) => `<div class="list-i"><span class="small muted" style="width:20px">${i + 1}</span><div class="f b">${esc(n)}${nw.has(n) ? ` <span class="badge ok">новая</span>` : ""}</div></div>`).join("")}</div>`);
+  const y = (S.yarPlans || []).find((x) => x.plan === plan) || (S.yarPlans || []).find((x) => x.plan === "month"); if (!y) return;
+  const nw = new Set(y.adds || []);
+  sheet(`<h3>Нейросети · «${esc(y.title)}»</h3>
+    <div class="small muted" style="margin:-4px 2px 10px">Чем дороже тариф, тем мощнее модели. ${y.all ? "Здесь открыты все модели." : "Все модели, включая GPT-6.2 Sol и Claude Opus 5.5, — на 30 днях."}
+      Сильнейшие — сверху. В чате Yar можно выбрать любую из них или оставить «Авто».</div>
+    <div class="card" style="padding:4px 14px">${(y.models || []).map((n, i) => `<div class="list-i"><span class="small muted" style="width:20px">${i + 1}</span><div class="f b">${esc(n)}${nw.has(n) ? ` <span class="badge ok">с этого тарифа</span>` : ""}</div></div>`).join("")}</div>
+    ${y.all ? "" : `<button class="btn w" style="margin-top:10px" onclick="closeSheet();yarModels('month')">${icon("crown")}Что на 30 днях</button>`}`);
 }
 function refLink() { return S.botUsername ? `https://t.me/${S.botUsername}?start=ref${S.user.id}` : ""; }
 function refHtml() {
@@ -2425,7 +2426,12 @@ async function saveConfig(b) {
 const AI = { info: null, models: [], model: "", chat: 0, msgs: [], job: "", files: [], think: true, loading: false, ver: 0 };
 AI.model = "yar";
 try { AI.pick = localStorage.getItem("trAiPick") || ""; } catch (_) { AI.pick = ""; }
-const aiPickInfo = () => (AI.pick && AI.info ? (AI.info.chain || []).find((c) => c.id === AI.pick) : null) || null;
+const aiPickInfo = () => (AI.pick && AI.info ? (AI.info.chain || []).find((c) => c.id === AI.pick && !c.locked) : null) || null;
+function aiLocked(id) {
+  const c = ((AI.info || {}).chain || []).find((x) => x.id === id); if (!c) return;
+  hap("medium"); closeSheet();
+  setTimeout(() => upSheet(c.plan, `${c.name} — с тарифа «${c.plan_title}». Чем дороже тариф, тем мощнее модели; все модели — на 30 днях`), 260);
+}
 function aiPick(id) {
   AI.pick = id; hap("medium");
   try { id ? localStorage.setItem("trAiPick", id) : localStorage.removeItem("trAiPick"); } catch (_) {}
@@ -2635,14 +2641,17 @@ function aiEmpty() {
     : `<div class="ai-empty">${brain("big")}<div class="small muted">Загрузка…</div></div>`;
   if (!inf.access) return `<div class="ai-empty">${brain("big")}<h2>Нейросеть</h2>
     <div class="small muted" style="max-width:300px">Ответы, код, тексты, разбор фото и документов${(inf.plans || []).some((p) => p.img) ? ", рисование" : ""}. Доступна с любой подпиской.</div>
-    <div class="ai-sugg">${(inf.plans || []).map((p) => `<button onclick="go('me')">${icon("sparkle")}<span><b style="color:var(--tx)">${esc(p.title)}</b> — ${p.day} сообщ./день${p.img ? ` · ${p.img} картинок` : ""}</span></button>`).join("")}</div>
+    <div class="ai-sugg">${(inf.plans || []).filter((p) => p.plan !== "free").map((p) => `<button onclick="go('me')">${icon("sparkle")}<span><b style="color:var(--tx)">${esc(p.title)}</b> — ${p.day} сообщ./день${p.img ? ` · ${p.img} картинок` : ""}</span></button>`).join("")}</div>
     <button class="btn pri" style="margin-top:16px" onclick="go('me')">${icon("crown")}Выбрать тариф</button></div>`;
   if (!inf.enabled) return `<div class="ai-empty">${brain("big")}<h2>Скоро вернусь</h2><div class="small muted">Нейросети временно недоступны</div></div>`;
+  const freeBox = inf.free ? (() => { const fp = (inf.plans || []).find((p) => p.plan === "free") || {}, top = (inf.plans || []).find((p) => p.plan === "month") || {};
+    return `<div class="yar-cap pk" style="max-width:340px;text-align:left" onclick="goPlans()">${icon("crown", 16)}<div><b>Бесплатно</b>: ${(fp.models || []).map(esc).join(", ")} · ${fp.day} сообщ./день.
+      В подписке мощнее${(top.adds || []).length ? ` — до ${top.adds.slice(0, 2).map(esc).join(" и ")}` : ""} <span class="muted">›</span></div></div>`; })() : "";
   const sug = [["sparkle", "Придумай короткое сообщение продавцу NFT-подарка"], ["sparkle", "Объясни простыми словами, что такое флор"],
     ["file", "Как ускорить запрос в SQLite?"], ["img", "Разбери скриншот — прикреплю фото"]];
   if (inf.draw && (inf.limits || {}).img_day) sug.push(["img", "Нарисуй кота-самурая в неоновом Токио"]);
   return `<div class="ai-empty">${brain("big")}<h2>Чем помочь?</h2><div class="small muted">${aiPickInfo() ? `Отвечает ${esc(aiPickInfo().name)}` : m ? `Авто · сейчас отвечает ${esc(m.name)}` : ""}</div>
-    <div class="ai-sugg">${sug.map(([ic, t]) => `<button onclick="aiSugg(this)">${icon(ic)}<span>${esc(t)}</span></button>`).join("")}</div></div>`;
+    ${freeBox}<div class="ai-sugg">${sug.map(([ic, t]) => `<button onclick="aiSugg(this)">${icon(ic)}<span>${esc(t)}</span></button>`).join("")}</div></div>`;
 }
 function aiSugg(b) { const t = b.querySelector("span").textContent; $("#aiInp").value = t; aiGrow(); aiComp(); $("#aiInp").focus(); }
 function aiUserHtml(u) {
@@ -2871,13 +2880,17 @@ function upBars(h) { return `<span class="upb">${(h || []).slice(-24).map((v) =>
 function aiPicker() {
   const inf = AI.info; if (!inf) { aiLoad(); return; }
   const lm = inf.limits || {}, ch = inf.chain || [];
-  const first = ch.find((c) => c.ok !== false);
+  const first = ch.find((c) => c.ok !== false && !c.locked);
   const st = (c) => c.ok === false ? "не отвечает — пропускаем" : c.ok ? "работает" : "проверяется";
   const row = (c) => `<div class="list-i pk" onclick="aiPick('${esc(c.id)}')">
       <span class="sd ${c.ok === false ? "down" : c.ok ? "up" : "unknown"}" style="width:8px;height:8px;border-radius:50%;flex:none;margin:0 6px"></span>
       <div class="f"><div class="b">${esc(c.name)}${c.new ? ` <span class="badge ok">новая</span>` : ""}${c.photo ? ` <span class="badge">фото</span>` : ""}</div>
       <div class="small muted">${st(c)}</div></div><span class="rad ${AI.pick === c.id ? "on" : ""}"></span></div>`;
-  const up = ch.filter((c) => c.ok !== false || c.id === AI.pick), down = ch.filter((c) => c.ok === false && c.id !== AI.pick);
+  const open = ch.filter((c) => !c.locked);
+  const up = open.filter((c) => c.ok !== false || c.id === AI.pick), down = open.filter((c) => c.ok === false && c.id !== AI.pick);
+  const lockRow = (c) => `<div class="list-i pk" onclick="aiLocked('${esc(c.id)}')" style="opacity:.62">${icon("lock")}
+      <div class="f"><div class="b">${esc(c.name)}${c.new ? ` <span class="badge ok">новая</span>` : ""}${c.photo ? ` <span class="badge">фото</span>` : ""}</div></div></div>`;
+  const locked = [1, 2, 3, 4].map((t) => [t, ch.filter((c) => c.locked && c.tier === t && c.ok !== false)]).filter((x) => x[1].length);
   sheet(`<h3>Кто отвечает</h3>
     <div class="small muted" style="margin:-4px 2px 10px">«Авто» — отвечает лучшая рабочая модель, а если молчит — следующая. Или выбери модель сам: не ответит — подхватит следующая.</div>
     <div class="card" style="padding:4px 14px">
@@ -2886,9 +2899,12 @@ function aiPicker() {
       ${up.map(row).join("")}
       ${down.length ? `<div class="list-i pk" onclick="AI.showDown=!AI.showDown;aiPicker()"><div class="f small muted">${AI.showDown ? "Скрыть" : "Показать"} те, что сейчас не отвечают: ${down.length}</div><b class="muted">${AI.showDown ? "▴" : "▾"}</b></div>
         ${AI.showDown ? down.map(row).join("") : ""}` : ""}</div>
+    ${locked.map(([t, xs]) => `<div class="sec" style="margin-top:14px">С тарифа «${esc(xs[0].plan_title)}»</div>
+      <div class="card" style="padding:4px 14px">${xs.map(lockRow).join("")}</div>`).join("")}
     ${inf.access ? `<div class="lim"><div><b>${lm.used}/${lm.day}</b><span>сообщений сегодня</span></div><div><b>${lm.per_min}</b><span>в минуту</span></div>
       <div><b>${lm.img_day ? `${lm.img_used}/${lm.img_day}` : lm.ctx}</b><span>${lm.img_day ? "картинок" : "сообщ. в памяти чата"}</span></div></div>
-      <div class="small muted" style="margin:4px 2px 0">Тариф «${esc(inf.tier_title)}»${inf.draw && lm.img_day ? ". Чтобы нарисовать — начни с «Нарисуй…»" : ""}</div>`
+      <div class="small muted" style="margin:4px 2px 0">${inf.free ? "Без подписки — бесплатные модели" : `Тариф «${esc(inf.tier_title)}»`}${inf.draw && lm.img_day ? ". Чтобы нарисовать — начни с «Нарисуй…»" : ""}</div>
+      ${inf.tier < 4 ? `<button class="btn w" style="margin-top:8px" onclick="closeSheet();goPlans()">${icon("crown")}Мощнее модели — на тарифе выше</button>` : ""}`
       : `<button class="btn pri w" style="margin-top:8px" onclick="closeSheet();go('me')">${icon("crown")}Выбрать тариф</button>`}`);
 }
 
