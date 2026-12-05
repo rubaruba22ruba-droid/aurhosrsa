@@ -392,13 +392,33 @@ body.ai-on .hdr,body.ai-on .tabs,body.ai-on .fx .ring,body.ai-on .fx i{display:n
 @keyframes mIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .m-a{margin:14px 0 22px;animation:mIn .3s var(--ease)}
 .m-a .who{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;color:var(--tx2);margin-bottom:8px}
-.orb{width:24px;height:24px;border-radius:50%;flex:none;position:relative;background:conic-gradient(from 0deg,#ff2442,#ff8a3d,#ffd25a,#b26bff,#3cc8ff,#ff2442);box-shadow:0 0 12px -2px color-mix(in srgb,var(--accent) 70%,transparent)}
-.orb::after{content:"";position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffffcc,transparent 45%),var(--bg)}
-.run .orb,.orb.big{animation:orbS 2.4s linear infinite}
-.run .orb{box-shadow:0 0 18px 2px color-mix(in srgb,#b26bff 55%,transparent),0 0 30px 4px color-mix(in srgb,var(--accent) 35%,transparent)}
-@keyframes orbS{to{transform:rotate(360deg)}}
-.orb.big{width:68px;height:68px;margin:0 auto 18px;box-shadow:0 0 40px 4px color-mix(in srgb,var(--accent) 45%,transparent),0 0 70px 10px color-mix(in srgb,#b26bff 25%,transparent)}
-.orb.big::after{inset:6px}
+/* Yar: объёмный мозг */
+.yb{display:inline-block;width:26px;height:26px;perspective:220px;flex:none;position:relative}
+.yb svg{width:100%;height:100%;display:block;overflow:visible;transform-style:preserve-3d;filter:drop-shadow(0 2px 5px #ff4f9a55)}
+.yb.big{width:122px;height:122px;margin:0 auto 14px}
+.yb.big svg{filter:drop-shadow(0 6px 22px color-mix(in srgb,var(--accent) 45%,transparent)) drop-shadow(0 0 34px #b26bff40)}
+.yb.big svg,.m-a.run .yb svg{animation:ybSway 5.5s ease-in-out infinite}
+.m-a.run .yb svg{animation-duration:2.4s;filter:drop-shadow(0 0 6px #ff5aa8) drop-shadow(0 0 12px #b26bff99)}
+@keyframes ybSway{0%,100%{transform:rotateY(-18deg) rotateX(6deg) translateY(0)}50%{transform:rotateY(18deg) rotateX(-5deg) translateY(-3%)}}
+.yb .fold{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.yb .fd{stroke:#6e0a3caa;stroke-width:2.4}
+.yb .fl{stroke:#ffe3eea6;stroke-width:1.1;transform:translate(-.8px,-.9px)}
+.yb.big .par,.m-a.run .yb .par{animation:ybPar 5.5s ease-in-out infinite}
+.yb.big .glint,.m-a.run .yb .glint{animation:ybGl 5.5s ease-in-out infinite}
+.m-a.run .yb .par,.m-a.run .yb .glint{animation-duration:2.4s}
+@keyframes ybPar{0%,100%{transform:translateX(-1.6px)}50%{transform:translateX(1.6px)}}
+@keyframes ybGl{0%,100%{transform:translate(2px,0)}50%{transform:translate(-3px,1px)}}
+.yb .spark{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:5 120;stroke-dashoffset:125;opacity:0}
+.yb.big .spark,.m-a.run .yb .spark{animation:ybSp 3s linear infinite}
+.m-a.run .yb .spark{animation-duration:1.3s}
+.yb .spark:nth-of-type(2){animation-delay:-.8s}.yb .spark:nth-of-type(3){animation-delay:-1.6s}.yb .spark:nth-of-type(4){animation-delay:-2.3s}
+@keyframes ybSp{0%{stroke-dashoffset:125;opacity:0}12%{opacity:.95}80%{opacity:.95}100%{stroke-dashoffset:0;opacity:0}}
+.th-b:empty{display:none!important}
+.th-h .tsec{font-weight:600;color:var(--tx3);font-variant-numeric:tabular-nums;margin-left:2px}
+.ai-note{font-size:12.5px;color:var(--warn);margin:2px 0 4px 23px;line-height:1.4}
+.ai-note:empty{display:none}
+.m-a .who b{font-weight:800}
+.m-a .who .meta{font-weight:600;color:var(--tx3)}
 .think{margin:0 0 10px}
 .th-h{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--tx2);padding:3px 0;cursor:pointer;user-select:none}
 .th-h svg{width:16px;height:16px;transition:transform .25s}
@@ -413,7 +433,8 @@ body.ai-on .hdr,body.ai-on .tabs,body.ai-on .fx .ring,body.ai-on .fx i{display:n
 .dots i{width:7px;height:7px;border-radius:50%;background:var(--tx3);animation:dotB 1.2s infinite}
 .dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
 @keyframes dotB{0%,80%,100%{opacity:.3;transform:none}40%{opacity:1;transform:translateY(-3px)}}
-.m-a .err{color:var(--bad);font-size:14px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--bad) 10%,transparent);display:inline-block}
+.m-a .err{color:var(--bad);font-size:14px;padding:9px 12px;border-radius:13px;background:color-mix(in srgb,var(--bad) 10%,transparent);display:inline-flex;gap:7px;align-items:flex-start;line-height:1.4}
+.m-a .err svg{width:16px;height:16px;margin-top:1px}
 .m-a .acts2{display:flex;gap:2px;margin-top:6px;opacity:.75}
 .m-a .acts2 button{height:30px;padding:0 8px;border-radius:9px;color:var(--tx3);display:inline-flex;align-items:center;gap:5px;font-size:12px}
 .m-a .acts2 button svg{width:15px;height:15px}
@@ -478,6 +499,12 @@ body.ai-on .hdr,body.ai-on .tabs,body.ai-on .fx .ring,body.ai-on .fx i{display:n
 </style>
 </head>
 <body class="motion glow">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<radialGradient id="ybG" gradientUnits="userSpaceOnUse" cx="36" cy="22" r="78"><stop offset="0" stop-color="#fff"/><stop offset=".14" stop-color="#ffd3e4"/><stop offset=".45" stop-color="#ff6fa5"/><stop offset=".78" stop-color="#c22d72"/><stop offset="1" stop-color="#3d0630"/></radialGradient>
+<radialGradient id="ybC" gradientUnits="userSpaceOnUse" cx="68" cy="62" r="22"><stop offset="0" stop-color="#ffb3cf"/><stop offset=".6" stop-color="#b8286a"/><stop offset="1" stop-color="#2e0424"/></radialGradient>
+<linearGradient id="ybS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3245e"/><stop offset="1" stop-color="#2a0420"/></linearGradient>
+<radialGradient id="ybH" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+</defs></svg>
 <div class="fx"><div class="ring"></div><div class="ring r2"></div><i style="left:8%;top:70%;animation-delay:-1s"></i><i style="left:22%;top:40%;animation-delay:-4s"></i><i style="left:35%;top:85%;animation-delay:-7s"></i><i style="left:48%;top:55%;animation-delay:-2.5s"></i><i style="left:62%;top:78%;animation-delay:-5.5s"></i><i style="left:74%;top:35%;animation-delay:-3s"></i><i style="left:86%;top:68%;animation-delay:-6.5s"></i><i style="left:93%;top:45%;animation-delay:-8s"></i><i style="left:15%;top:25%;animation-delay:-6s"></i><i style="left:55%;top:20%;animation-delay:-3.8s"></i></div>
 <header class="hdr">
   <div class="logo" id="logo" aria-hidden="true"><img id="topAvaImg" alt="" decoding="async" referrerpolicy="no-referrer"></div>
@@ -591,7 +618,7 @@ const IC = {
   share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
   chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
   fire: '<path d="M12 22c4 0 7-3 7-7 0-3-2-5-3-7-1 2-2 3-4 3 1-3 0-6-3-9 0 4-4 6-4 11 0 5 3 9 7 9z"/>',
-  brain: '<path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h1V3z"/><path d="M15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h-1V3z"/>',
+  brain: '<path d="M12 5a3 3 0 1 0-6 .1 4 4 0 0 0-2.5 5.8 4 4 0 0 0 .6 6.6A4 4 0 1 0 12 18z"/><path d="M12 5a3 3 0 1 1 6 .1 4 4 0 0 1 2.5 5.8 4 4 0 0 1-.6 6.6A4 4 0 1 1 12 18z"/><path d="M15 13a4.5 4.5 0 0 1-3-4 4.5 4.5 0 0 1-3 4"/><path d="M6 18a4 4 0 0 1-2-.5M20 17.5a4 4 0 0 1-2 .5"/>',
   clip: '<path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>',
   up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
   stop: '<rect x="6" y="6" width="12" height="12" rx="2.5"/>',
@@ -2248,17 +2275,47 @@ function aiThinkToggle() { AI.think = !AI.think; try { localStorage.setItem("trA
 })();
 
 /* файлы: фото сжимаем до 1600px, документы как есть */
-function aiImg(file) {
+const AUTO_ORIENT = new Promise((ok) => { const i = new Image(); i.onload = () => ok(i.naturalWidth === 1 && i.naturalHeight === 2); i.onerror = () => ok(true);
+  i.src = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDAFA3PEY8MlBGQUZaVVBfeMiCeG5uePWvuZHI////////////////////////////////////////////////////2wBDAVVaWnhpeOuCguv/////////////////////////////////////////////////////////////////////////wAARCAABAAIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCKiiiszsP/2Q=="; });
+async function exifOrient(file) {
+  try {
+    const v = new DataView(await file.slice(0, 131072).arrayBuffer());
+    if (v.getUint16(0) !== 0xFFD8) return 1;
+    let o = 2;
+    while (o + 10 < v.byteLength) {
+      const mk = v.getUint16(o), len = v.getUint16(o + 2);
+      if (mk === 0xFFE1 && v.getUint32(o + 4) === 0x45786966) {
+        const t = o + 10, le = v.getUint16(t) === 0x4949, ifd = t + v.getUint32(t + 4, le), n = v.getUint16(ifd, le);
+        for (let k = 0; k < n; k++) { const e = ifd + 2 + k * 12; if (v.getUint16(e, le) === 0x0112) return v.getUint16(e + 8, le); }
+        return 1;
+      }
+      if ((mk & 0xFF00) !== 0xFF00) break;
+      o += 2 + len;
+    }
+  } catch (_) {}
+  return 1;
+}
+function drawOriented(im, ori, max) {
+  const rot = ori >= 5 && ori <= 8, sw = im.naturalWidth || im.width, sh = im.naturalHeight || im.height;
+  const W = rot ? sh : sw, H = rot ? sw : sh, k = Math.min(1, max / Math.max(W, H));
+  const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(H * k));
+  const x = c.getContext("2d"), cw = c.width, ch = c.height;
+  ({ 2: () => x.transform(-1, 0, 0, 1, cw, 0), 3: () => x.transform(-1, 0, 0, -1, cw, ch), 4: () => x.transform(1, 0, 0, -1, 0, ch),
+     5: () => x.transform(0, 1, 1, 0, 0, 0), 6: () => x.transform(0, 1, -1, 0, cw, 0), 7: () => x.transform(0, -1, -1, 0, cw, ch),
+     8: () => x.transform(0, -1, 1, 0, 0, ch) }[ori] || (() => {}))();
+  x.drawImage(im, 0, 0, rot ? ch : cw, rot ? cw : ch);
+  return c;
+}
+async function aiImg(file) {
+  const auto = await AUTO_ORIENT, ori = auto ? 1 : await exifOrient(file);
   return new Promise((ok) => {
     const url = URL.createObjectURL(file), im = new Image();
     im.onload = () => {
-      const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement("canvas");
-      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
-      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
-      const t = document.createElement("canvas"), tk = Math.min(1, 180 / Math.max(im.width, im.height));
-      t.width = Math.round(im.width * tk); t.height = Math.round(im.height * tk); t.getContext("2d").drawImage(im, 0, 0, t.width, t.height);
+      try {
+        const big = drawOriented(im, ori, 1280), th = drawOriented(im, ori, 220);
+        ok({ data: big.toDataURL("image/jpeg", 0.82), thumb: th.toDataURL("image/jpeg", 0.7) });
+      } catch (_) { ok(null); }
       URL.revokeObjectURL(url);
-      ok({ data: c.toDataURL("image/jpeg", 0.85), thumb: t.toDataURL("image/jpeg", 0.7) });
     };
     im.onerror = () => { URL.revokeObjectURL(url); ok(null); };
     im.src = url;
@@ -2347,17 +2404,17 @@ function aiCopyCode(b) { const c = b.closest("pre").querySelector("code"); copy(
 /* сообщения */
 function aiEmpty() {
   const inf = AI.info, m = aiCur();
-  if (!inf) return AI.err ? `<div class="ai-empty"><div class="orb big"></div><h2>Yar недоступен</h2><div class="small muted">${esc(AI.err)}</div><button class="btn pri" style="margin-top:16px" onclick="AI.err='';aiLoad();aiDraw()">${icon("refresh")}Повторить</button></div>`
-    : `<div class="ai-empty"><div class="orb big"></div><div class="small muted">Загрузка…</div></div>`;
-  if (!inf.access) return `<div class="ai-empty"><div class="orb big"></div><h2>Нейросеть Yar</h2>
+  if (!inf) return AI.err ? `<div class="ai-empty">${brain("big")}<h2>Yar недоступен</h2><div class="small muted">${esc(AI.err)}</div><button class="btn pri" style="margin-top:16px" onclick="AI.err='';aiLoad();aiDraw()">${icon("refresh")}Повторить</button></div>`
+    : `<div class="ai-empty">${brain("big")}<div class="small muted">Загрузка…</div></div>`;
+  if (!inf.access) return `<div class="ai-empty">${brain("big")}<h2>Нейросеть Yar</h2>
     <div class="small muted" style="max-width:300px">Свои модели: ответы, код, тексты, разбор фото и документов${(inf.plans || []).some((p) => p.img) ? ", рисование" : ""}. Доступна с любой подпиской.</div>
     <div class="ai-sugg">${(inf.plans || []).map((p) => `<button onclick="go('me')">${icon("sparkle")}<span><b style="color:var(--tx)">${esc(p.title)}</b> — ${p.plan === "forever" ? "все модели" : p.models.map(esc).join(", ")} · ${p.day}/день</span></button>`).join("")}</div>
     <button class="btn pri" style="margin-top:16px" onclick="go('me')">${icon("crown")}Выбрать тариф</button></div>`;
-  if (!inf.enabled) return `<div class="ai-empty"><div class="orb big"></div><h2>Скоро вернусь</h2><div class="small muted">Нейросети временно недоступны</div></div>`;
+  if (!inf.enabled) return `<div class="ai-empty">${brain("big")}<h2>Скоро вернусь</h2><div class="small muted">Нейросети временно недоступны</div></div>`;
   const sug = m && m.image ? [["img", "Нарисуй кота-самурая в неоновом Токио"], ["img", "Аватарка: красный лис в стиле аниме"], ["img", "Обложка для канала про NFT-подарки"]]
     : m && m.id === "code" ? [["file", "Напиши парсер JSON на Python с обработкой ошибок"], ["file", "Объясни, что делает этот код — прикреплю скрин"], ["file", "Как ускорить запрос в SQLite?"]]
     : [["sparkle", "Придумай короткое сообщение продавцу NFT-подарка"], ["sparkle", "Переведи на английский: «Подарок ещё продаётся?»"], ["sparkle", "Объясни простыми словами, что такое флор"], ["img", "Разбери скриншот — прикреплю фото"]];
-  return `<div class="ai-empty"><div class="orb big"></div><h2>Чем помочь?</h2><div class="small muted">${m ? `${esc(m.name)} · ${esc(m.tag)}` : ""}</div>
+  return `<div class="ai-empty">${brain("big")}<h2>Чем помочь?</h2><div class="small muted">${m ? `${esc(m.name)} · ${esc(m.tag)}` : ""}</div>
     <div class="ai-sugg">${sug.map(([ic, t]) => `<button onclick="aiSugg(this)">${icon(ic)}<span>${esc(t)}</span></button>`).join("")}</div></div>`;
 }
 function aiSugg(b) { const t = b.querySelector("span").textContent; $("#aiInp").value = t; aiGrow(); aiComp(); $("#aiInp").focus(); }
@@ -2365,112 +2422,205 @@ function aiUserHtml(u) {
   const ats = (u.f || []).map((f) => f.src ? `<img src="${f.src}">` : `<span>${icon(f.k === "img" ? "img" : "file", 15)}<span class="ell">${esc(f.n)}</span></span>`).join("");
   return `<div class="m-u">${ats ? `<div class="ats">${ats}</div>` : ""}${u.t ? `<div class="bub">${esc(u.t)}</div>` : ""}</div>`;
 }
-function aiThinkHtml(a) {
-  const live = a.run && !a.shown && a.phase !== "answer";
-  if (!a.th && !live) return "";
-  if (live && !a.th && !a.thinkOn) return "";
-  const secs = a.ts || (a.thEnd ? (a.thEnd - a.t0) / 1000 : 0);
-  const head = live ? `<span class="shim">Думает…</span>` : `<span>Думал ${secs >= 1 ? Math.round(secs) + " сек" : "пару секунд"}</span>${icon("chevd")}`;
-  return `<div class="think ${live ? "live" : ""} ${a.open ? "open" : ""}" ${live ? "" : `onclick="aiTh(this)"`}><div class="th-h">${live ? icon("sparkle") : icon("brain")}${head.replace('<svg class="i"', '<svg class="i cv"')}</div><div class="th-b">${esc(a.th || "")}</div></div>`;
+const BRAIN = `<svg viewBox="0 0 100 100" aria-hidden="true">
+<ellipse cx="52" cy="93" rx="28" ry="3.2" fill="#000" opacity=".4"/>
+<path d="M56 66c1 9 2 15 5 22 1 3 8 3 8 0-2-7-3-14-3-22z" fill="url(#ybS)"/>
+<g fill="url(#ybC)"><circle cx="70" cy="70" r="11"/><circle cx="79" cy="66" r="8"/></g>
+<g class="fold"><path class="fd" d="M62 72c5 2 11 2 17-2M64 77c5 1 9 0 13-3"/><path class="fl" d="M62 72c5 2 11 2 17-2M64 77c5 1 9 0 13-3"/></g>
+<g fill="url(#ybG)"><ellipse cx="52" cy="45" rx="35" ry="24"/>
+<circle cx="22" cy="44" r="12"/><circle cx="27" cy="30" r="13"/><circle cx="40" cy="21" r="14"/><circle cx="56" cy="18" r="14"/>
+<circle cx="71" cy="22" r="13.5"/><circle cx="83" cy="33" r="11.5"/><circle cx="87" cy="47" r="10"/><circle cx="79" cy="58" r="10.5"/>
+<circle cx="64" cy="63" r="11"/><circle cx="47" cy="63" r="11"/><circle cx="32" cy="57" r="11"/></g>
+<g class="par fold">
+<path class="fd" d="M27 56c8-7 18-3 25-9 7-6 15-3 22-8 4-3 9-3 13 0M48 9c-1 7 5 9 3 16-2 6 3 9 1 15M30 18c3 4 9 3 10 9M18 36c5 1 7 6 13 5M63 9c0 6 6 7 5 13M79 15c-3 5 1 10-3 14M93 38c-5-1-8 3-12 1M37 33c4-4 9-2 12 2M60 30c4-3 9 0 11 4M24 48c4 3 9 1 12 4M40 70c2-5 7-6 10-3M72 69c-1-5 3-8 8-7M88 54c-4-2-8 0-10 4"/>
+<path class="fl" d="M27 56c8-7 18-3 25-9 7-6 15-3 22-8 4-3 9-3 13 0M48 9c-1 7 5 9 3 16-2 6 3 9 1 15M30 18c3 4 9 3 10 9M18 36c5 1 7 6 13 5M63 9c0 6 6 7 5 13M79 15c-3 5 1 10-3 14M93 38c-5-1-8 3-12 1M37 33c4-4 9-2 12 2M60 30c4-3 9 0 11 4M24 48c4 3 9 1 12 4M40 70c2-5 7-6 10-3M72 69c-1-5 3-8 8-7M88 54c-4-2-8 0-10 4"/>
+<path class="spark" pathLength="120" d="M27 56c8-7 18-3 25-9 7-6 15-3 22-8 4-3 9-3 13 0"/>
+<path class="spark" pathLength="120" d="M48 9c-1 7 5 9 3 16-2 6 3 9 1 15"/>
+<path class="spark" pathLength="120" d="M18 36c5 1 7 6 13 5M37 33c4-4 9-2 12 2"/>
+<path class="spark" pathLength="120" d="M79 15c-3 5 1 10-3 14M60 30c4-3 9 0 11 4"/></g>
+<ellipse class="glint" cx="36" cy="20" rx="12" ry="6" fill="url(#ybH)" transform="rotate(-24 36 20)"/></svg>`;
+const brain = (cls = "") => `<span class="yb ${cls}">${BRAIN}</span>`;
+
+/* этапы ответа: что сейчас происходит и сколько уже ждём */
+function aiPhase(a) {
+  if (a.up != null) return a.up > 0 && a.up < 1 ? `Отправляю ${a.vis ? "фото" : "файл"} ${Math.round(a.up * 100)}%` : "Отправляю…";
+  if (a.image) return "Рисует";
+  if (a.th) return "Думает";
+  if (a.vis) return "Смотрит фото";
+  if (a.doc) return "Читает файл";
+  return a.thinkOn ? "Думает" : "Пишет ответ";
+}
+function aiThinkShell(a, key) {
+  if (key === "live") return `<div class="think live"><div class="th-h">${icon("sparkle")}<span class="shim lbl"></span><span class="tsec"></span></div><div class="ai-note"></div><div class="th-b"></div></div>`;
+  if (key === "done") {
+    const s = a.t0 && a.thEnd ? (a.thEnd - a.t0) / 1000 : a.ts || 0;
+    return `<div class="think ${a.open ? "open" : ""}" onclick="aiTh(this)"><div class="th-h">${icon("brain")}<span>${s >= 1 ? `Думал ${Math.round(s)} сек` : "Ход мыслей"}</span>${icon("chevd").replace('class="i"', 'class="i cv"')}</div><div class="th-b"></div></div>`;
+  }
+  return "";
 }
 function aiTh(el) { const i = +el.closest(".m-a").dataset.i, a = AI.msgs[i]; a.open = !a.open; el.classList.toggle("open", a.open); hap(); }
-function aiBody(a) {
+function aiTick(el, a) {
+  const lbl = el.querySelector(".s-th .lbl"); if (!lbl) return;
+  const secs = Math.max(0, Math.round((Date.now() - a.t0) / 1000));
+  const t = aiPhase(a); if (lbl.textContent !== t) lbl.textContent = t;
+  const sc = el.querySelector(".s-th .tsec"), st = a.up != null ? "" : `· ${secs} сек`; if (sc.textContent !== st) sc.textContent = st;
+  const note = a.note || (secs >= 100 ? "Модели сейчас загружены. Если ответа не будет за 3 минуты — напишу об этом здесь"
+    : secs >= 35 ? (a.image ? "Рисование занимает до минуты — ещё немного" : "Ответ ещё готовится — подожди немного") : "");
+  const nt = el.querySelector(".s-th .ai-note"); if (nt.textContent !== note) nt.textContent = note;
+}
+function aiBodyHtml(a) {
   if (a.image) {
     if (a.img && a.img.length) return `<div class="gen">${a.img.map((u) => `<img src="${API}${u}" alt="">`).join("")}</div>`;
-    if (a.run) return `<div class="think live"><div class="th-h">${icon("sparkle")}<span class="shim">Рисует…</span></div></div><div class="gen"><div class="ph2"></div></div>`;
+    return a.run ? `<div class="gen"><div class="ph2"></div></div>` : "";
   }
-  const txt = a.full ? a.full.slice(0, a.shown) : "";
+  let txt = a.full ? a.full.slice(0, a.shown) : "";
+  if (a.run && txt && (txt.match(/\*\*/g) || []).length % 2) txt = txt.replace(/\*\*(?![\s\S]*\*\*)/, "");   // незакрытый **жирный** — без звёздочек
   let h = txt ? mdRender(txt) : "";
   if (a.run && txt) h = /<\/p>$/.test(h) ? h.replace(/<\/p>$/, '<span class="cur"></span></p>') : h + '<span class="cur"></span>';
-  if (a.run && !txt && !(a.th || a.thinkOn)) h = `<div class="dots"><i></i><i></i><i></i></div>`;
-  return `<div class="md">${h}</div>`;
+  return h;
 }
-function aiAsstHtml(a, i) {
-  const done = !a.run;
-  return `<div class="m-a ${a.run ? "run" : ""}" data-i="${i}"><div class="who"><span class="orb"></span>${esc(a.m || "Yar")}</div>
-    ${a.image ? "" : aiThinkHtml(a)}${aiBody(a)}
-    ${a.err ? `<div class="err">${esc(a.err)}</div>` : ""}
-    ${done && a.stop ? `<div class="small muted" style="margin-top:6px">Остановлено</div>` : ""}
-    ${done && a.image && (a.img || []).length ? `<div class="acts2"><button onclick="openLink(API + '${esc(a.img[0])}')">${icon("down")}Открыть</button></div>` : ""}
-    ${done && a.full && !a.image ? `<div class="acts2"><button onclick="aiCopyMsg(${i})">${icon("copy")}Копировать</button>${i === AI.msgs.length - 1 && !a.image ? `<button onclick="aiRetry()">${icon("refresh")}Ещё раз</button>` : ""}</div>` : ""}</div>`;
+function aiTail(a, i) {
+  if (a.run) return "";
+  let h = a.err ? `<div class="err">${icon("x")}<span>${esc(a.err)}</span></div>` : "";
+  if (a.stop) h += `<div class="small muted" style="margin-top:6px">Остановлено</div>`;
+  const b = [];
+  if (a.image && (a.img || []).length) b.push(`<button onclick="openLink(API + '${esc(a.img[0])}')">${icon("down")}Открыть</button>`);
+  if (a.full && !a.image) b.push(`<button onclick="aiCopyMsg(${i})">${icon("copy")}Копировать</button>`);
+  if (i === AI.msgs.length - 1) b.push(`<button onclick="aiRetry()">${icon("refresh")}${a.err ? "Повторить" : "Ещё раз"}</button>`);
+  return h + (b.length ? `<div class="acts2">${b.join("")}</div>` : "");
 }
+const aiShell = (a, i) => `<div class="m-a ${a.run ? "run" : ""}" data-i="${i}"><div class="who">${brain()}<b>${esc(a.m || "Yar")}</b><span class="meta"></span></div><div class="s-th"></div><div class="md"></div><div class="s-tl"></div></div>`;
+function setSlot(el, html) { if (el && el._h !== html) { el._h = html; el.innerHTML = html; } }
 function aiDraw() {
   const box = $("#aiMsgs");
-  box.innerHTML = AI.msgs.length ? AI.msgs.map((x, i) => x.r === "u" ? aiUserHtml(x) : aiAsstHtml(x, i)).join("") : aiEmpty();
+  if (!AI.msgs.length) { box.innerHTML = aiEmpty(); return; }
+  box.innerHTML = AI.msgs.map((x, i) => x.r === "u" ? aiUserHtml(x) : aiShell(x, i)).join("");
+  AI.msgs.forEach((x, i) => { if (x.r === "a") aiPaint(i, true); });
   aiScroll(true);
 }
-function aiPaint(i) {
-  const el = $(`#aiMsgs .m-a[data-i="${i}"]`); if (!el) return aiDraw();
-  const stick = aiNearBottom();
-  el.outerHTML = aiAsstHtml(AI.msgs[i], i);
-  const tb = $(`#aiMsgs .m-a[data-i="${i}"] .think.live .th-b`); if (tb) { tb.scrollTop = tb.scrollHeight; tb.classList.toggle("ovf", tb.scrollHeight > tb.clientHeight + 2); }
+function aiAdd(i) {
+  const box = $("#aiMsgs"), x = AI.msgs[i];
+  if (box.querySelector(".ai-empty")) box.innerHTML = "";
+  box.insertAdjacentHTML("beforeend", x.r === "u" ? aiUserHtml(x) : aiShell(x, i));
+  if (x.r === "a") aiPaint(i, true);
+  aiScroll(true);
+}
+function aiPaint(i, noScroll) {
+  const a = AI.msgs[i], el = $(`#aiMsgs .m-a[data-i="${i}"]`); if (!a || !el) return;
+  const stick = !noScroll && aiNearBottom();
+  el.classList.toggle("run", !!a.run);
+  const nm = el.querySelector(".who b"); if (nm.textContent !== (a.m || "Yar")) nm.textContent = a.m || "Yar";
+  const live = a.run && !a.shown && !(a.img && a.img.length);
+  const key = live ? "live" : !a.image && a.th ? "done" : "";
+  const ts = el.querySelector(".s-th");
+  if (ts._k !== key) { ts._k = key; ts.innerHTML = aiThinkShell(a, key); ts._t = null; }
+  if (key === "live") aiTick(el, a);
+  const tb = ts.querySelector(".th-b");
+  if (tb && ts._t !== a.th) {
+    ts._t = a.th; tb.textContent = a.th || "";
+    if (key === "live") { tb.scrollTop = tb.scrollHeight; tb.classList.toggle("ovf", tb.scrollHeight > tb.clientHeight + 2); }
+  }
+  setSlot(el.querySelector(".md"), aiBodyHtml(a));
+  setSlot(el.querySelector(".s-tl"), aiTail(a, i));
+  const mt = el.querySelector(".who .meta"), mv = !a.run && a.dur ? `· ${a.dur} сек` : "";
+  if (mt.textContent !== mv) mt.textContent = mv;
   if (stick) aiScroll(true);
 }
 const aiNearBottom = () => { const b = $("#aiMsgs"); return b.scrollHeight - b.scrollTop - b.clientHeight < 140; };
 function aiScroll(force) { const b = $("#aiMsgs"); if (force || aiNearBottom()) b.scrollTop = b.scrollHeight; }
 function aiCopyMsg(i) { copy(AI.msgs[i].full || ""); toast("Скопировано", "ok"); hap(); }
+// секундомер у отвечающего сообщения
+setInterval(() => {
+  if (S.page !== "ai") return;
+  AI.msgs.forEach((a, i) => { if (a.run && !a.shown) { const el = $(`#aiMsgs .m-a[data-i="${i}"]`); if (el) aiTick(el, a); } });
+}, 1000);
 
-/* печать по буквам: показываем текст плавно, даже если пришёл кусками */
+/* печать по буквам: текст плавно догоняет пришедшее, перерисовка — только если что-то поменялось */
 function aiType(i) {
-  const a = AI.msgs[i]; let last = 0;
+  const a = AI.msgs[i]; let last = 0, sig = "";
   const step = (ts) => {
     if (AI.msgs[i] !== a) return;
-    const back = (a.full || "").length - a.shown;
-    if (back > 0) a.shown += Math.max(1, Math.ceil(back / (a.run ? 14 : 5)));
-    if (ts - last > 45 || (!a.run && back <= 0)) { last = ts; if (S.page === "ai") aiPaint(i); }
-    if (a.run || a.shown < (a.full || "").length) requestAnimationFrame(step);
-    else if (S.page === "ai") aiPaint(i);
+    const total = (a.full || "").length, back = total - a.shown;
+    if (back > 0) a.shown += Math.max(1, Math.ceil(back / (a.run ? 16 : 6)));
+    const gap = total > 6000 ? 160 : total > 2500 ? 90 : 50;
+    const sg = `${a.shown}|${(a.th || "").length}|${a.run}|${a.note || ""}|${(a.img || []).length}|${a.err || ""}|${a.up}|${a.m}`;
+    if (sg !== sig && (ts - last > gap || !a.run)) { last = ts; sig = sg; if (S.page === "ai") aiPaint(i); }
+    if (a.run || a.shown < (a.full || "").length || sg !== sig) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
 
-/* отправка */
+/* отправка: файлы — с полосой загрузки */
+function aiPost(path, body, onUp) {
+  return new Promise((ok, bad) => {
+    const x = new XMLHttpRequest();
+    x.open("POST", API + path);
+    x.setRequestHeader("Content-Type", "application/json"); x.setRequestHeader("X-Telegram-Init-Data", INIT);
+    x.timeout = 180000;
+    x.upload.onprogress = (e) => { if (e.lengthComputable) onUp(e.loaded / e.total); };
+    x.onload = () => {
+      let j = {}; try { j = JSON.parse(x.responseText); } catch (_) {}
+      if (x.status >= 300 || j.ok === false) bad(new ApiErr(j.error || (x.status === 413 ? "Файлы слишком большие" : GATEWAY.has(x.status) ? "Сервер не ответил — попробуй ещё раз" : `Ошибка ${x.status}`), x.status));
+      else ok(j);
+    };
+    x.onerror = () => bad(new ApiErr("Нет связи — файл не отправился, попробуй ещё раз", 0));
+    x.ontimeout = () => bad(new ApiErr("Файл грузится слишком долго — попробуй ещё раз", 0));
+    x.send(JSON.stringify(body));
+  });
+}
 function aiSendOrStop() { if (AI.job) aiStop(); else aiSend(); }
 async function aiSend(again) {
   const m = aiCur(); if (!m || !AI.info) return;
   if (m.locked) { toast(`${m.name} — с тарифа «${m.plan_title}»`); aiPicker(); return; }
   const text = again ? again.t : $("#aiInp").value.trim();
-  const files = again ? [] : AI.files.slice();
+  const files = again ? (again._files || []) : AI.files.slice();
   if (!text && !files.length) return;
   if (m.image && !text) { toast("Опиши словами, что нарисовать"); return; }
-  const u = again || { r: "u", t: text, f: files.map((f) => ({ n: f.name, k: f.kind, src: f.thumb })) };
-  if (!again) AI.msgs.push(u);
-  const a = { r: "a", m: m.name, run: true, t0: Date.now(), full: "", shown: 0, th: "", image: !!m.image, thinkOn: AI.think && m.think, phase: "wait" };
+  if (!again) {
+    AI.msgs.push({ r: "u", t: text, f: files.map((f) => ({ n: f.name, k: f.kind, src: f.thumb })), _files: files });
+    aiAdd(AI.msgs.length - 1);
+    $("#aiInp").value = ""; AI.files = []; aiFilesDraw(); aiGrow();
+  }
+  const a = { r: "a", m: m.name, run: true, t0: Date.now(), full: "", shown: 0, th: "", image: !!m.image, thinkOn: AI.think && m.think,
+    vis: !m.image && files.some((f) => f.kind === "img"), doc: !m.image && files.some((f) => f.kind === "doc"), up: files.length && !m.image ? 0 : null, note: "" };
   AI.msgs.push(a); const i = AI.msgs.length - 1;
-  if (!again) { $("#aiInp").value = ""; AI.files = []; aiFilesDraw(); aiGrow(); }
-  AI.job = "…"; aiComp(); aiDraw(); hap("medium");
+  aiAdd(i); AI.job = "…"; aiComp(); hap("medium"); aiType(i);
+  const body = { text, model: m.id, chat_id: AI.chat, think: a.thinkOn, files: m.image ? [] : files.map((f) => ({ name: f.name, type: f.type, data: f.data })) };
   let r;
   try {
-    r = await api("/api/v2/ai/send", { body: { text, model: m.id, chat_id: AI.chat, think: a.thinkOn, files: files.map((f) => ({ name: f.name, type: f.type, data: f.data })) } });
+    r = body.files.length ? await aiPost("/api/v2/ai/send", body, (p) => { a.up = p; }) : await api("/api/v2/ai/send", { body });
+    a.up = null;
   } catch (e) {
-    a.run = false; a.err = e.status === 413 ? "Файлы слишком большие" : e.message; AI.job = "";
-    if (!again && !files.length && text && /минуту|подожди|Дождись/.test(e.message)) { AI.msgs.splice(i - 1, 2); $("#aiInp").value = text; aiGrow(); toast(e.message, "bad"); aiDraw(); }
-    else aiPaint(i);
-    aiComp(); aiLimits(); return;
+    a.up = null; a.run = false; AI.job = ""; aiComp();
+    if (!again && !files.length && text && /минуту|подожди|Дождись/.test(e.message)) {
+      AI.msgs.splice(i - 1, 2); $("#aiInp").value = text; aiGrow(); aiComp(); toast(e.message, "bad"); aiDraw(); return;
+    }
+    a.err = e.status === 413 ? "Файлы слишком большие" : e.message; a.dur = 0;
+    aiPaint(i); aiLimits(); return;
   }
-  AI.job = r.job; aiComp(); aiType(i);
+  AI.job = r.job; aiComp();
   let A = "", T = "", fails = 0;
   while (AI.job === r.job) {
     let j;
     try { j = await api(`/api/v2/ai/job/${r.job}?a=${A.length}&t=${T.length}`); fails = 0; }
     catch (e) {
-      if (e.status === 200 || e.status === 404 || ++fails > 6) { a.err = e.message || "Связь потерялась"; break; }
-      await pause(1200); continue;
+      if (e.status === 200 || e.status === 404 || ++fails > 6) { a.err = e.message || "Связь потерялась — попробуй ещё раз"; break; }
+      a.note = "Связь с сервером прервалась — переподключаюсь…"; await pause(1500); continue;
     }
-    if (j.reset) { A = ""; T = ""; a.shown = 0; }
+    if (j.reset) { A = ""; T = ""; a.shown = 0; a.thEnd = 0; }
     A += j.a || ""; T += j.t || "";
-    a.full = A; a.th = T; a.phase = j.phase; if (j.ts) a.ts = j.ts;
+    a.full = A; a.th = T; if (j.ts) a.ts = j.ts;
+    a.note = j.note && j.try ? (j.try > 1 ? `Модели не ответили (${j.try}) — пробую следующую` : j.note) : "";
     if (A && !a.thEnd) a.thEnd = Date.now();
     if (j.st !== "run") {
       a.stop = j.st === "stop"; a.img = j.img || []; if (j.model) a.m = j.model;
       if (j.chat_id) AI.chat = j.chat_id;
       break;
     }
-    if (a.th && !A) aiPaint(i);
   }
-  a.run = false; AI.job = ""; aiComp();
-  if (!a.full && !a.err && !(a.img && a.img.length) && !a.stop) a.err = "Пустой ответ — попробуй ещё раз";
-  if (a.err) hap("error"); else hap("success");
+  a.run = false; a.note = ""; a.dur = Math.round((Date.now() - a.t0) / 1000); AI.job = ""; aiComp();
+  if (!a.full && !a.err && !(a.img && a.img.length) && !a.stop) a.err = "Модель вернула пустой ответ — нажми «Повторить»";
+  hap(a.err ? "error" : "success");
   aiPaint(i); aiLimits();
 }
 async function aiStop() {
@@ -2481,8 +2631,8 @@ function aiRetry() {
   if (AI.job) return;
   const k = AI.msgs.length - 1; if (k < 1 || AI.msgs[k].r !== "a") return;
   const u = AI.msgs[k - 1]; if (!u || u.r !== "u") return;
-  if ((u.f || []).length) { toast("Отправь файл ещё раз"); return; }
-  AI.msgs.splice(k, 1); aiSend(u);
+  if ((u.f || []).length && !(u._files || []).length) { toast("Прикрепи файл ещё раз"); return; }
+  AI.msgs.splice(k, 1); $(`#aiMsgs .m-a[data-i="${k}"]`)?.remove(); aiSend(u);
 }
 async function aiLimits() { try { const j = await api("/api/v2/ai/models"); AI.info = j; AI.models = j.models; aiTop(); } catch (_) {} }
 
