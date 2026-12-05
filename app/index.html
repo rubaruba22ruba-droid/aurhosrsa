@@ -526,6 +526,34 @@ body.ai-on .hdr,body.ai-on .tabs,body.ai-on .fx .ring,body.ai-on .fx i{display:n
 .chl .t1{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .chl .t2{font-size:11.5px;color:var(--tx3)}
 [data-theme=platinum] .fx{background:var(--bg)}[data-theme=platinum] .fx i,[data-theme=platinum] .fx .ring{display:none}
+/* ───── профиль: карточка + меню ───── */
+.me-head{display:flex;align-items:center;gap:12px;margin:2px 2px 12px}
+.me-head .ava{width:52px;height:52px;border-radius:16px;font-size:20px}
+.mcard{border-radius:24px;padding:16px;margin-bottom:12px;background:linear-gradient(180deg,color-mix(in srgb,var(--card) 92%,#fff 2%),var(--card));
+  border:1px solid color-mix(in srgb,var(--accent) 38%,var(--line));box-shadow:0 0 40px -24px var(--accent)}
+.mbig{font-size:42px;font-weight:850;letter-spacing:-1.5px;line-height:1;margin:16px 0 2px;font-variant-numeric:tabular-nums}
+.mbig small{font-size:15px;font-weight:700;color:var(--tx2);letter-spacing:0;margin:0 10px 0 4px}
+.mbar{height:6px;border-radius:6px;background:var(--card2);overflow:hidden;margin:14px 0 2px}
+.mbar i{display:block;height:100%;border-radius:6px;background:var(--accent);box-shadow:0 0 10px var(--accent);transition:width .6s var(--ease)}
+.mlines{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;display:flex;flex-direction:column;gap:7px;font-size:14.5px;color:var(--tx2)}
+.mlines b{color:var(--tx);font-weight:750;font-variant-numeric:tabular-nums}
+.mgroup{background:var(--card);border:1px solid var(--line);border-radius:22px;margin-bottom:12px;overflow:hidden}
+.mrow{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;position:relative;transition:background .15s}
+.mrow+.mrow::before{content:"";position:absolute;left:66px;right:0;top:0;height:1px;background:var(--line)}
+.mrow:active{background:var(--card2)}
+.mrow .mi{width:40px;height:40px;border-radius:12px;flex:none;display:grid;place-items:center;background:var(--card2);color:var(--tx2);border:1px solid var(--line)}
+.mrow .mi.ac{background:color-mix(in srgb,var(--accent) 18%,transparent);color:var(--accent);border-color:color-mix(in srgb,var(--accent) 35%,transparent)}
+.mrow .mt{flex:1;min-width:0}
+.mrow .mt b{display:block;font-size:15.5px;font-weight:750}
+.mrow .mt span{display:block;font-size:12.5px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.mrow>svg:last-child{color:var(--tx3);flex:none;width:18px;height:18px}
+.mrow .lv-tag{flex:none}
+.mdet{margin:0 0 10px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.mdet summary{list-style:none;padding:14px 16px;font-weight:700;font-size:14.5px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.mdet summary::-webkit-details-marker{display:none}
+.mdet summary::before{content:"";width:0;height:0;border-left:7px solid var(--tx2);border-top:5px solid transparent;border-bottom:5px solid transparent;transition:transform .2s}
+.mdet[open] summary::before{transform:rotate(90deg)}
+.mdet .in{padding:0 16px 14px;font-size:13.5px;color:var(--tx2);line-height:1.5}
 </style>
 </head>
 <body class="motion glow">
@@ -839,7 +867,7 @@ function renderFeedTop() {
   if (a.trial.active) {
     box.innerHTML = `<div class="card row" style="gap:12px"><div class="ava" style="background:var(--card2);color:var(--accent)">${icon("bolt")}</div>
       <div style="flex:1"><div class="b">Пробный период</div><div class="small muted">Осталось ${a.trial.limit - a.trial.used} из ${a.trial.limit} лотов · ${fmtLeft(a.trial.left)}</div></div>
-      <button class="btn sm pri" onclick="go('me')">Купить</button></div>`;
+      <button class="btn sm pri" onclick="goPlans()">Купить</button></div>`;
     return;
   }
   const used = a.trial.started;
@@ -847,7 +875,7 @@ function renderFeedTop() {
     <div class="muted" style="margin:6px 0 14px">${used ? "Оформи подписку — лента продолжит работать." : `${a.trial.limit} лотов за ${a.trial.minutes} минут. Кто первый взял лот — тому и контакт продавца.`}</div>
     ${S.teaser ? `<div class="badge ac" style="margin-bottom:12px">${icon("radar", 14)} Сейчас ${S.teaser} ${plural(S.teaser, "лот", "лота", "лотов")} под твои фильтры</div>` : ""}
     <div class="row">${used ? "" : `<button class="btn pri" style="flex:1" onclick="startTrial(this)">${icon("bolt")}Начать пробный</button>`}
-    <button class="btn ${used ? "pri" : ""}" style="flex:1" onclick="go('me')">${icon("crown")}Тарифы</button></div>
+    <button class="btn ${used ? "pri" : ""}" style="flex:1" onclick="goPlans()">${icon("crown")}Тарифы</button></div>
     <button class="btn w" style="margin-top:8px" onclick="go('luck')">🎰 Лудка — подписка с шансом от 1%</button></div>`;
 }
 async function checkChannel(b) {
@@ -1800,69 +1828,149 @@ const PH = ["gift", "num", "price", "floor", "model", "backdrop", "pattern", "na
 function sampleItem() { return [...S.items.values()][0] || { gift_name: "Plush Pepe", gift_num: 1234, price_ton: 12.5, floor_ton: 14, model: "Gold", backdrop: "Black", pattern: "Stars", seller_name: "Аня", seller_username: "anya", nft_url: "https://t.me/nft/PlushPepe-1234" }; }
 function uiTgl(key, title, sub) { const ui = S.settings.ui; return `<div class="tg"><div class="t"><div>${title}</div>${sub ? `<div>${sub}</div>` : ""}</div><button class="sw-t ${ui[key] !== false && ui[key] ? "on" : ""}" onclick="setUi({${key}:${!ui[key]}})"></button></div>`; }
 function setUi(p) { saveSettings({ ui: p }, true); renderMe(); hap(); }
+/* ───── профиль: карточка подписки + компактное меню, разделы открываются отдельно ───── */
+const ME_SUB = { plans: "Тарифы", ref: "Рефералы", promo: "Промокод", tpl: "Шаблон сообщения", look: "Оформление", mirrors: "Зеркала" };
+function meOpen(k) { S.meSub = k; hap(); renderMe(); window.scrollTo({ top: 0 }); try { tg.BackButton.show(); } catch (_) {} }
+function meBack() { S.meSub = null; hap(); renderMe(); window.scrollTo({ top: 0 }); }
+const mrow = (ic, title, sub, on, right = "", cls = "", id = "") => `<div class="mrow" ${id ? `id="${id}"` : ""} onclick="${on}"><div class="mi ${cls}">${icon(ic)}</div>
+  <div class="mt"><b>${title}</b><span>${sub}</span></div>${right}${icon("chev")}</div>`;
+function mePlanName(a) {
+  if (a.admin) return "Админ-доступ";
+  if (String(a.expires_at).startsWith("9999") || a.plan === "forever") return "Навсегда";
+  const p = (S.plans || []).find((x) => x.id === a.plan);
+  return p ? p.title : a.subscribed ? "Подписка" : "";
+}
+function meBig(sec) {
+  const d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60);
+  if (d > 999) return `∞<small>без срока</small>`;
+  if (d) return `${d}<small>${plural(d, "день", "дня", "дней")}</small>${h}<small>ч</small>`;
+  if (h) return `${h}<small>ч</small>${m}<small>мин</small>`;
+  return `${Math.max(0, m)}<small>мин</small>`;
+}
+function meCard() {
+  const a = S.access, t = a.trial || {}, st = S.meSt;
+  const forever = a.admin || String(a.expires_at).startsWith("9999");
+  let badge, sub, big, bar = 0, acts;
+  if (a.subscribed) {
+    const p = (S.plans || []).find((x) => x.id === a.plan), len = p && p.days ? p.days * 86400 : 30 * 86400;
+    badge = `<span class="badge ok">Активна</span>`;
+    sub = `Тариф: ${esc(mePlanName(a))}${forever ? "" : ` · до ${esc(fmtDate(a.expires_at))}`}`;
+    big = forever ? `∞<small>без срока</small>` : meBig(a.sub_left || 0);
+    bar = forever ? 100 : Math.min(100, Math.max(3, (a.sub_left || 0) / len * 100));
+    acts = forever ? `<button class="btn w" onclick="openStats('me')">${icon("chart")}Моя статистика</button>`
+      : `<div class="grid2"><button class="btn pri" onclick="meOpen('plans')">${icon("crown")}Продлить</button><button class="btn" onclick="openStats('me')">${icon("chart")}Статистика</button></div>`;
+  } else if (t.active) {
+    badge = `<span class="badge ac">Пробный</span>`;
+    sub = `Осталось лотов: ${Math.max(0, t.limit - t.used)} из ${t.limit}`;
+    big = meBig(t.left || 0);
+    bar = Math.min(100, Math.max(3, (t.left || 0) / ((t.minutes || 30) * 60) * 100));
+    acts = `<button class="btn pri w" onclick="meOpen('plans')">${icon("crown")}Купить подписку</button>`;
+  } else {
+    badge = `<span class="badge bad">Нет подписки</span>`;
+    sub = t.started ? "Пробный период закончился" : `Пробный: ${t.minutes || 30} минут бесплатно`;
+    big = `0<small>дней</small>`;
+    acts = t.started ? `<button class="btn pri w" onclick="meOpen('plans')">${icon("crown")}Купить подписку</button>`
+      : `<div class="grid2"><button class="btn pri" onclick="startTrial(this)">${icon("bolt")}Пробный</button><button class="btn" onclick="meOpen('plans')">${icon("crown")}Тарифы</button></div>`;
+  }
+  const line = (n, v) => `<div>${n} — <b>${v == null ? "…" : fmtN(v)}</b> ${v == null ? "" : plural(v, "лот", "лота", "лотов")}</div>`;
+  return `<div class="mcard"><div class="row between"><div class="b" style="font-size:18px">Моя подписка</div>${badge}</div>
+    <div class="small muted" style="margin-top:3px">${sub}</div>
+    <div class="mbig">${big}</div>
+    <div class="mbar"><i style="width:${bar}%"></i></div>
+    <div class="mlines">${line("Сегодня", st && st.today)}${line("7 дней", st && st.week)}${line("30 дней", st && st.month)}</div>
+    <div style="margin-top:14px">${acts}</div>
+    <div class="small muted" style="margin-top:12px">${a.discount ? `Твоя скидка на тарифы: <b style="color:var(--accent)">${a.discount}%</b>. ` : ""}Взятые лоты: сегодня — с 00:00 по твоему времени, дальше последние 7 и 30 дней.</div></div>`;
+}
+async function meStatsLoad() {
+  if (S.meSt && Date.now() - S.meSt.at < 60000) return;
+  try {
+    const s = await api(`/api/v2/mystats?tz=${new Date().getTimezoneOffset()}`);
+    S.meSt = { today: s.today, week: s.week, month: s.month, at: Date.now() };
+    if (S.page === "me" && !S.meSub) { const c = $("#meCard"); if (c) c.innerHTML = meCard(); }
+  } catch (_) {}
+}
+function meRefSub() {
+  const r = S.ref;
+  return r ? `${num(r.percent)}% с оплат друзей · баланс ${num(r.balance)} TON` : "Ссылка для друзей · % с их оплат";
+}
 function renderMe() {
   if (!S.settings) return;
-  const a = S.access, u = S.user, ui = S.settings.ui;
-  const status = a.admin ? "Админ-доступ" : a.subscribed ? (String(a.expires_at).startsWith("9999") ? "Подписка навсегда" : `Подписка до ${fmtDate(a.expires_at)}`)
-    : a.trial.active ? `Пробный: ${a.trial.limit - a.trial.used} лотов, ${fmtLeft(a.trial.left)}` : "Нет подписки";
-  const pay = S.pay || {}, pm = planMath();
+  if (S.meSub && ME_SUB[S.meSub]) return meSubRender(S.meSub);
+  const a = S.access, u = S.user, pay = S.pay || {}, pm = planMath();
+  const cheapest = (S.plans || []).reduce((m, p) => (m == null || disc(p.ton) < m ? disc(p.ton) : m), null);
+  const sup = esc(pay.support_username || "ufter");
   $("#meBox").innerHTML = `
-  <div class="hero row" style="gap:14px"><div class="ava" style="width:56px;height:56px;font-size:22px">${esc((u.first_name || "?")[0])}${u.photo_url ? `<img src="${esc(u.photo_url)}">` : ""}</div>
-    <div style="flex:1;min-width:0"><h2 class="ell">${esc(u.first_name || "Профиль")}</h2><div class="small muted">ID ${u.id}${u.username ? " · @" + esc(u.username) : ""}</div>
-    <div class="badge ${a.locked ? "bad" : "ok"}" style="margin-top:6px">${status}</div>${a.discount ? ` <div class="badge ac" style="margin-top:6px">скидка ${a.discount}%</div>` : ""}</div></div>
-
-  <div class="sec" id="plansSec">Тарифы</div>
-  ${(S.plans || []).map((p, i) => `<div class="plate ${p.id === pm.best ? "best" : ""}">
+  <div class="me-head"><div class="ava">${esc((u.first_name || "?")[0])}${u.photo_url ? `<img src="${esc(u.photo_url)}">` : ""}</div>
+    <div style="flex:1;min-width:0"><div class="b ell" style="font-size:19px">${esc(u.first_name || "Профиль")}</div>
+      <div class="small muted ell">ID ${u.id}${u.username ? " · @" + esc(u.username) : ""}</div></div>
+    ${a.discount ? `<span class="badge ac">−${a.discount}%</span>` : ""}</div>
+  <div id="meCard">${meCard()}</div>
+  <div class="mgroup">
+    ${mrow("crown", "Тарифы", `${pm.best ? "Выгоднее всего — " + esc(((S.plans || []).find((p) => p.id === pm.best) || {}).title || "") : "Трекер и ИИ"}${cheapest != null ? ` · от ${num(cheapest)} TON` : ""}`, "meOpen('plans')", "", "ac")}
+    ${mrow("dice", "Лудка", "Шанс 1–80% выиграть подписку", "go('luck')")}
+    ${mrow("users", "Рефералы", meRefSub(), "meOpen('ref')", "", "", "mrRef")}
+    ${mrow("ticket", "Промокод", "Скидка или дни подписки", "meOpen('promo')")}
+  </div>
+  <div class="mgroup">
+    ${mrow("radar", "Статистика трекера", "Что находит трекер прямо сейчас", "openLive('me')", `<span class="lv-tag"><i></i>LIVE</span>`)}
+    ${mrow("chart", "Моя статистика", "Взятые лоты, серия, место в рейтинге", "openStats('me')")}
+    ${mrow("ban", "Мой ЧС", "Скрытые продавцы и коллекции", "blList()")}
+  </div>
+  <div class="mgroup">
+    ${mrow("edit", "Шаблон сообщения", "Текст продавцу в один тап", "meOpen('tpl')")}
+    ${mrow("palette", "Оформление", "Тема, акцент, анимации, звук", "meOpen('look')")}
+    ${mrow("mirror", "Зеркала", "Свой бот с трекером · % с оплат", "meOpen('mirrors')")}
+  </div>
+  <div class="mgroup">
+    ${mrow("msg", "Поддержка", `@${sup} · оплата, вопрос, ошибка`, `openLink('https://t.me/${sup}')`)}
+    ${S.botUsername ? mrow("send", "Бот", "@" + esc(S.botUsername), `openLink('https://t.me/${esc(S.botUsername)}')`) : ""}
+  </div>`;
+  meStatsLoad();
+  if (!S.ref) refLoad();
+}
+function meSubRender(k) {
+  const a = S.access, ui = S.settings.ui, pm = planMath();
+  const head = `<div class="secbar"><button class="btn sm" onclick="meBack()">‹ Профиль</button><div class="t">${ME_SUB[k]}</div></div>`;
+  let body = "";
+  if (k === "plans") body = `${(S.plans || []).map((p) => `<div class="plate ${p.id === pm.best ? "best" : ""}">
     <div class="row between"><div><div class="b" style="font-size:17px">${esc(p.title)}</div><div class="small muted">${p.days >= 7 || !p.days ? "Трекер + ИИ-поиск" : "Трекер"}${p.days ? ` · ≈ ${num(disc(pm.per(p)))} TON в сутки` : ""}</div></div>
     ${p.id === pm.best ? `<span class="badge ac">🔥 выгодно${pm.save(p) >= 5 ? ` −${pm.save(p)}%` : ""}</span>` : pm.save(p) >= 5 ? `<span class="badge ok">−${pm.save(p)}%</span>` : ""}</div>
     <div class="pr"><span>💎 ${num(disc(p.ton))} TON</span><span>⭐ ${Math.ceil(disc(p.stars))}</span><span>₽ ${Math.round(disc(p.rub))}</span></div>
     ${yarCap(p.id)}
     <button class="btn pri w" style="margin-top:12px" onclick="paySheet('${p.id}')">${icon("card")}Купить</button></div>`).join("")}
-  <div class="small muted" style="margin:0 4px">Можно взять трекер за звёзды или рубли — сумма подставится сама.</div>
-  <div class="lk-entry" style="margin-top:12px" onclick="go('luck')"><div class="ic">🎰</div><div style="flex:1;min-width:0"><div class="b">Лудка</div>
-    <div class="small muted">Плати часть цены за шанс 1–80% — выиграй подписку</div></div>${icon("chev")}</div>
-
-  <div class="sec">Моё</div>
-  <div class="card" style="padding:4px 14px">
-    <div class="list-i" style="cursor:pointer" onclick="openLive('me')">${icon("radar")}<div class="f">Статистика трекера</div><span class="lv-tag"><i></i>LIVE</span>${icon("chev")}</div>
-    <div class="list-i" style="cursor:pointer" onclick="openStats('me')">${icon("chart")}<div class="f">Моя статистика</div>${icon("chev")}</div>
-    <div class="list-i" style="cursor:pointer" onclick="blList()">${icon("ban")}<div class="f">Мой ЧС</div><span class="small muted">скрытые продавцы и коллекции</span></div></div>
-
-  <div class="sec">Рефералка</div>
-  <div class="card" id="refBox">${refHtml()}</div>
-
-  <div class="sec">Промокод</div>
-  <div class="card row"><input class="inp" id="promoInp" placeholder="Введи промокод" style="text-transform:uppercase"><button class="btn pri" onclick="usePromo(this)">${icon("ticket")}</button></div>
-
-  <div class="sec">Шаблон сообщения</div>
-  <div class="card">
+    ${a.discount ? `<div class="small" style="margin:0 4px 8px;color:var(--accent)">Цены уже со скидкой ${a.discount}%</div>` : ""}
+    <details class="mdet"><summary>Как оплатить</summary><div class="in">CryptoBot, xRocket и TON — доступ включится сам через пару секунд после оплаты.
+      Звёзды и рубли — откроется чат с менеджером, текст с суммой уже набран. Продление добавляет дни к текущей подписке.</div></details>
+    <details class="mdet"><summary>Что входит</summary><div class="in">Все тарифы — трекер свежих NFT-лотов с владельцем, фильтры, ветки, уведомления
+      и нейросеть Yar: чем длиннее тариф, тем больше сообщений и сильнее модели. От 7 дней — ещё ИИ-поиск продавцов по описанию.</div></details>
+    <div class="lk-entry" style="margin-top:12px" onclick="go('luck')"><div class="ic">🎰</div><div style="flex:1;min-width:0"><div class="b">Лудка</div>
+      <div class="small muted">Плати часть цены за шанс 1–80% — выиграй подписку</div></div>${icon("chev")}</div>`;
+  if (k === "ref") body = `<div class="card" id="refBox">${refHtml()}</div>
+    <details class="mdet"><summary>Как это работает</summary><div class="in">Друг открывает бота по твоей ссылке и оплачивает любой тариф — ${S.ref ? num(S.ref.percent) : 25}% суммы падает тебе на баланс.
+      Вывод в TON от ${S.ref ? num(S.ref.min) : 1} TON через поддержку.</div></details>`;
+  if (k === "promo") body = `<div class="card"><div class="small muted" style="margin-bottom:10px">Введи код — скидка на тариф или дни подписки начислятся сразу.</div>
+    <div class="row"><input class="inp" id="promoInp" placeholder="Промокод" style="text-transform:uppercase"><button class="btn pri" onclick="usePromo(this)">${icon("ticket")}</button></div></div>`;
+  if (k === "tpl") body = `<div class="card">
     <textarea class="inp" id="tplInp" maxlength="1000" oninput="tplPrev()">${esc(S.settings.template.text)}</textarea>
-    <div class="ph">${PH.map((k) => `<button class="chip" onclick="insPh('${k}')">{${k}}</button>`).join("")}</div>
+    <div class="ph">${PH.map((x) => `<button class="chip" onclick="insPh('${x}')">{${x}}</button>`).join("")}</div>
     <div class="small muted" style="margin-top:10px">Так увидит продавец:</div><div class="prev" id="tplPrev"></div>
-    <button class="btn pri w" style="margin-top:12px" onclick="saveTpl()">Сохранить шаблон</button>
-  </div>
-
-  <div class="sec">Оформление</div>
-  <div class="card"><div class="themes">${THEMES.map(([k, n, bg, ac]) => `<button class="th ${ui.theme === k ? "on" : ""}" style="background:linear-gradient(135deg,${bg} 55%,${ac})" onclick="setUi({theme:'${k}'${k === "tracker" || k === "classic" ? `,accent:'${ac}'` : ""}})"><span>${n}</span></button>`).join("")}</div>
+    <button class="btn pri w" style="margin-top:12px" onclick="saveTpl()">Сохранить шаблон</button></div>
+    <div class="card" style="padding:2px 14px">${uiTgl("autoCopy", "Копировать шаблон при «Взять»", "")}</div>`;
+  if (k === "look") body = `<div class="card"><div class="themes">${THEMES.map(([t, n, bg, ac]) => `<button class="th ${ui.theme === t ? "on" : ""}" style="background:linear-gradient(135deg,${bg} 55%,${ac})" onclick="setUi({theme:'${t}'${t === "tracker" || t === "classic" ? `,accent:'${ac}'` : ""}})"><span>${n}</span></button>`).join("")}</div>
     <div class="small muted" style="margin:14px 0 8px">Акцент</div>
     <div class="accents">${ACCENTS.map((c) => `<button class="acc ${ui.accent === c ? "on" : ""}" style="background:${c}" onclick="setUi({accent:'${c}'})"></button>`).join("")}</div>
     <div class="small muted" style="margin:14px 0 6px">Размер текста · ${ui.fontScale}%</div>
-    <input type="range" min="85" max="125" step="5" value="${ui.fontScale}" style="width:100%;accent-color:var(--accent)" onchange="setUi({fontScale:+this.value})">
-  </div>
-  <div class="card" style="padding:2px 14px">
+    <input type="range" min="85" max="125" step="5" value="${ui.fontScale}" style="width:100%;accent-color:var(--accent)" onchange="setUi({fontScale:+this.value})"></div>
+    <div class="card" style="padding:2px 14px">
     ${uiTgl("motion", "Анимации", "Плавные переходы")}${uiTgl("glow", "Подсветка новых", "")}${uiTgl("sound", "Звук нового лота", "")}
-    ${uiTgl("haptics", "Вибрация", "")}${uiTgl("compact", "Компактные карточки", "")}${uiTgl("autoCopy", "Копировать шаблон при «Взять»", "")}${uiTgl("newOnTop", "Новые сверху", "")}
-  </div>
-
-  <div class="sec">Зеркала</div>
-  <div class="card" id="mirBox"><div class="skel" style="height:60px;margin:0"></div></div>
-
-  <div class="sec">Помощь</div>
-  <div class="card" style="padding:4px 14px">
-    <div class="list-i" onclick="openLink('https://t.me/${esc(pay.support_username || "ufter")}')" style="cursor:pointer">${icon("msg")}<div class="f">Поддержка</div><span class="small muted">@${esc(pay.support_username || "ufter")}</span></div>
-    ${S.botUsername ? `<div class="list-i" onclick="openLink('https://t.me/${esc(S.botUsername)}')" style="cursor:pointer">${icon("send")}<div class="f">Бот @${esc(S.botUsername)}</div></div>` : ""}
-  </div>`;
-  tplPrev(); loadMirrors(); refLoad();
+    ${uiTgl("haptics", "Вибрация", "")}${uiTgl("compact", "Компактные карточки", "")}${uiTgl("newOnTop", "Новые сверху", "")}</div>`;
+  if (k === "mirrors") body = `<div class="card" id="mirBox"><div class="skel" style="height:60px;margin:0"></div></div>
+    <details class="mdet"><summary>Как подключить</summary><div class="in">Создай бота в @BotFather, скопируй токен и вставь сюда. Бот сразу начнёт открывать этот трекер,
+      а с каждой оплаты через него тебе начисляется процент.</div></details>`;
+  $("#meBox").innerHTML = head + body;
+  if (k === "tpl") tplPrev();
+  if (k === "mirrors") loadMirrors();
+  if (k === "ref") refLoad();
 }
 const disc = (v) => (Number(v) || 0) * (1 - (S.access.discount || 0) / 100);
 function yarCap(plan) {
@@ -1910,7 +2018,8 @@ async function refWithdraw(b) {
   } catch (e) { toast(e.message, "bad"); hap("error"); b.disabled = false; }
 }
 async function refLoad() {
-  try { const j = await api("/api/v2/ref"); S.ref = j.ref; const box = $("#refBox"); if (box) box.innerHTML = refHtml(); } catch (_) {}
+  try { const j = await api("/api/v2/ref"); S.ref = j.ref; const box = $("#refBox"); if (box) box.innerHTML = refHtml();
+    const row = $("#mrRef .mt span"); if (row) row.textContent = meRefSub(); } catch (_) {}
 }
 function insPh(k) { const t = $("#tplInp"); const p = t.selectionStart ?? t.value.length; t.value = t.value.slice(0, p) + `{${k}}` + t.value.slice(t.selectionEnd ?? p); t.focus(); tplPrev(); }
 function tplPrev() { const t = $("#tplInp"); if (!t) return; const old = S.settings.template.text; S.settings.template.text = t.value; $("#tplPrev").textContent = fillTpl(sampleItem()); S.settings.template.text = old; }
@@ -1951,7 +2060,7 @@ function upSheet(plan, msg) {
     ${yarCap(p.id)}<button class="btn pri w" style="margin-top:12px" onclick="paySheet('${p.id}')">${icon("card")}Взять «${esc(p.title)}»</button></div>
     <button class="btn w" onclick="closeSheet();goPlans()">Все тарифы</button>`);
 }
-function goPlans() { go("me"); setTimeout(() => { const el = $("#plansSec"); el && el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 120); }
+function goPlans() { S.meSub = "plans"; go("me"); }
 function paySheet(plan) {
   const p = S.plans.find((x) => x.id === plan), pay = S.pay || {};
   if (!p) return;
@@ -2735,8 +2844,8 @@ function aiEmpty() {
     : `<div class="ai-empty">${yarMark("big")}<div class="small muted">Загрузка…</div></div>`;
   if (!inf.access) return `<div class="ai-empty">${yarMark("big")}<h2>Нейросеть</h2>
     <div class="small muted" style="max-width:300px">Ответы, код, тексты, разбор фото и документов${(inf.plans || []).some((p) => p.img) ? ", рисование" : ""}. Доступна с любой подпиской.</div>
-    <div class="ai-sugg">${(inf.plans || []).filter((p) => p.plan !== "free").map((p) => `<button onclick="go('me')">${icon("yar")}<span><b style="color:var(--tx)">${esc(p.title)}</b> — ${p.day} сообщ./день${p.img ? ` · ${p.img} картинок` : ""}</span></button>`).join("")}</div>
-    <button class="btn pri" style="margin-top:16px" onclick="go('me')">${icon("crown")}Выбрать тариф</button></div>`;
+    <div class="ai-sugg">${(inf.plans || []).filter((p) => p.plan !== "free").map((p) => `<button onclick="goPlans()">${icon("yar")}<span><b style="color:var(--tx)">${esc(p.title)}</b> — ${p.day} сообщ./день${p.img ? ` · ${p.img} картинок` : ""}</span></button>`).join("")}</div>
+    <button class="btn pri" style="margin-top:16px" onclick="goPlans()">${icon("crown")}Выбрать тариф</button></div>`;
   if (!inf.enabled) return `<div class="ai-empty">${yarMark("big")}<h2>Скоро вернусь</h2><div class="small muted">Нейросети временно недоступны</div></div>`;
   const freeBox = inf.free ? (() => { const fp = (inf.plans || []).find((p) => p.plan === "free") || {}, top = (inf.plans || []).find((p) => p.plan === "month") || {};
     return `<div class="yar-cap pk" style="max-width:340px;text-align:left" onclick="goPlans()">${icon("crown", 16)}<div><b>Бесплатно</b>: ${(fp.models || []).map(esc).join(", ")} · ${fp.day} сообщ./день.
@@ -2895,7 +3004,7 @@ function aiPost(path, body, onUp) {
 function aiSendOrStop() { if (AI.job) aiStop(); else aiSend(); }
 async function aiSend(again) {
   const m = aiCur(); if (!m || !AI.info) return;
-  if (m.locked) { toast("Нейросеть — с любой подпиской"); go("me"); return; }
+  if (m.locked) { toast("Нейросеть — с любой подпиской"); goPlans(); return; }
   const text = again ? again.t : $("#aiInp").value.trim();
   const files = again ? (again._files || []) : AI.files.slice();
   if (!text && !files.length) return;
@@ -2998,7 +3107,7 @@ function aiPicker() {
       <div><b>${lm.img_day ? `${lm.img_used}/${lm.img_day}` : lm.ctx}</b><span>${lm.img_day ? "картинок" : "сообщ. в памяти чата"}</span></div></div>
       <div class="small muted" style="margin:4px 2px 0">${inf.free ? "Без подписки — бесплатные модели" : `Тариф «${esc(inf.tier_title)}»`}${inf.draw && lm.img_day ? ". Чтобы нарисовать — начни с «Нарисуй…»" : ""}</div>
       ${inf.tier < 4 ? `<button class="btn w" style="margin-top:8px" onclick="closeSheet();goPlans()">${icon("crown")}Мощнее модели — на тарифе выше</button>` : ""}`
-      : `<button class="btn pri w" style="margin-top:8px" onclick="closeSheet();go('me')">${icon("crown")}Выбрать тариф</button>`}`);
+      : `<button class="btn pri w" style="margin-top:8px" onclick="closeSheet();goPlans()">${icon("crown")}Выбрать тариф</button>`}`);
 }
 
 /* чаты */
@@ -3063,8 +3172,8 @@ function go(p) {
   document.body.classList.toggle("ai-on", p === "ai");
   try { p === "feed" && !S.section ? tg.BackButton.hide() : tg.BackButton.show(); } catch (_) {}
 }
-$$(".tab").forEach((t) => t.onclick = () => go(t.dataset.p));
-try { tg.BackButton.onClick(() => { if ($("#sheet").classList.contains("on")) closeSheet(); else if (S.page === "feed" && S.section) leaveSection(); else if (S.page === "stats") go(S.statsFrom || "mine"); else if (S.page === "live") go(S.liveFrom || "feed"); else go(S.page === "luck" ? "me" : "feed"); }); } catch (_) {}
+$$(".tab").forEach((t) => t.onclick = () => { if (t.dataset.p === "me") S.meSub = null; go(t.dataset.p); });
+try { tg.BackButton.onClick(() => { if ($("#sheet").classList.contains("on")) closeSheet(); else if (S.page === "me" && S.meSub) meBack(); else if (S.page === "feed" && S.section) leaveSection(); else if (S.page === "stats") go(S.statsFrom || "mine"); else if (S.page === "live") go(S.liveFrom || "feed"); else go(S.page === "luck" ? "me" : "feed"); }); } catch (_) {}
 async function refreshBoot() {
   const j = await api("/api/v2/boot");
   S.user = j.user; S.access = j.access; S.settings = j.settings; S.plans = j.plans; S.pay = j.pay; S.botUsername = j.bot_username; S.freshMin = j.fresh_minutes;
