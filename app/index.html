@@ -360,6 +360,12 @@ text-shadow:0 0 24px color-mix(in srgb,var(--accent) 55%,transparent)}
 .lv-strip{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:10px;cursor:pointer}
 .lv-strip:active{transform:scale(.985)}
 .lv-strip b{font-variant-numeric:tabular-nums}
+.rad{width:20px;height:20px;border-radius:50%;border:2px solid var(--line);flex:none;transition:all .2s}
+.rad.on{border-color:var(--accent);background:radial-gradient(circle,var(--accent) 42%,transparent 47%)}
+.pk{cursor:pointer}.pk:active{opacity:.7}
+.lv-hrs{display:flex;align-items:flex-end;gap:3px;height:90px;margin-top:10px}
+.lv-hrs i{flex:1;border-radius:4px 4px 1px 1px;background:var(--accent);opacity:.75;min-height:2px}
+.lv-hrs i:last-child{opacity:1}
 .ups{display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;margin-bottom:12px;
 background:color-mix(in srgb,var(--accent) 12%,var(--card));border:1px dashed color-mix(in srgb,var(--accent) 60%,transparent)}
 .hrs i{height:26px;border-radius:4px;background:var(--accent)}
@@ -1619,7 +1625,7 @@ async function renderStats() {
 }
 
 /* ───── общая статистика трекера · LIVE (для всех) ───── */
-const LV = { d: null, t: 0, busy: false, seen: new Set(), heavy: "" };
+const LV = { d: null, t: 0, tk: 0, at: 0, busy: false, seen: new Set(), heavy: "" };
 const fmtN = (n) => Math.round(Number(n) || 0).toLocaleString("ru-RU");
 const agoS = (s) => s < 60 ? `${Math.max(1, s)} сек` : s < 3600 ? `${Math.floor(s / 60)} мин` : `${Math.floor(s / 3600)} ч`;
 const dmy = (k) => { const p = String(k || "").split("-"); return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : ""; };
@@ -1641,7 +1647,7 @@ function countTo(el, to) {
 async function lvFetch() {
   if (LV.busy) return LV.d;
   LV.busy = true;
-  try { LV.d = await api("/api/v2/stats/live", {}, true, 3); } catch (_) {} finally { LV.busy = false; }
+  try { const t0 = Date.now(); LV.d = await api("/api/v2/stats/live", {}, true, 3); LV.at = (t0 + Date.now()) / 2; } catch (_) {} finally { LV.busy = false; }
   return LV.d;
 }
 function renderLive() {
@@ -1660,14 +1666,22 @@ function renderLive() {
   LV.seen = new Set(); LV.heavy = "";
   if (LV.d) lvPaint(LV.d, true);
   lvTick(true);
-  clearInterval(LV.t);
-  LV.t = setInterval(() => { if (S.page === "live" && !document.hidden) lvTick(); }, 3000);
+  clearInterval(LV.t); clearInterval(LV.tk);
+  LV.t = setInterval(() => { if (S.page === "live" && !document.hidden) lvTick(); }, 2000);
+  LV.tk = setInterval(lvClock, 1000);           // «N сек назад» идёт каждую секунду, а не скачками
+}
+function lvClock() {
+  if (S.page !== "live") { clearInterval(LV.tk); return; }
+  const d = LV.d; if (!d) return;
+  const dt = Math.max(0, (Date.now() - LV.at) / 1000), ago = new Map((d.recent || []).map((r) => [String(r.id), r.ago]));
+  $$("#lvFeed .lv-row").forEach((el) => { const a = ago.get(el.dataset.id); if (a != null) el.querySelector(".lv-ago").textContent = agoS(Math.floor(a + dt)); });
+  const u = $("#lvUpd"); if (u && d.last_ago != null) u.textContent = `последний лот ${agoS(Math.floor(d.last_ago + dt))} назад`;
 }
 async function lvTick(first) { const d = await lvFetch(); if (d && S.page === "live") lvPaint(d, first); }
 const lvRow = (r, fresh) => `<div class="lv-row${fresh ? " new" : ""}" data-id="${r.id}">
   <span class="lv-g" style="${r.c ? `background:radial-gradient(circle at 50% 40%,${esc(r.c)},${esc(r.e || r.c)})` : ""}">${esc((r.gift || "?").trim()[0] || "?")}</span>
   <div style="flex:1;min-width:0"><div class="b ell">${esc(r.gift)}${r.hot ? " 🔥" : ""}</div><div class="small muted">${LV_CAT[r.cat] || "лот"}${r.girl ? " · девушка" : ""}</div></div>
-  <div style="text-align:right;flex:none"><div class="b">${num(r.price)} TON</div><div class="small muted lv-ago">${agoS(r.ago)}</div></div></div>`;
+  <div style="text-align:right;flex:none"><div class="b">${num(r.price)} TON</div><div class="small muted lv-ago">${agoS(Math.floor(r.ago))}</div></div></div>`;
 function lvPaint(d, first) {
   const tag = $("#lvTag"); if (!tag) return;
   tag.classList.toggle("off", !d.live); tag.innerHTML = `<i></i>${d.live ? "LIVE" : "ПАУЗА"}`;
@@ -1675,14 +1689,14 @@ function lvPaint(d, first) {
   if (first && !tot.dataset.v) tot.dataset.v = Math.floor(d.total * 0.94);
   countTo(tot, d.total);
   $("#lvSince").textContent = `${plural(d.total, "лот нашёл", "лота нашёл", "лотов нашёл")} трекер за всё время${d.since ? " · с " + dmy(d.since) : ""}`;
-  $("#lvUpd").textContent = d.last_ago != null ? `последний лот ${agoS(d.last_ago)} назад` : "лотов пока не было";
+  $("#lvUpd").textContent = d.last_ago != null ? `последний лот ${agoS(Math.floor(d.last_ago))} назад` : "лотов пока не было";
   $("#lvKpi").innerHTML = kpi("За час", fmtN(d.hour), `за 10 мин: ${fmtN(d.min10)}`)
-    + kpi("За сутки", fmtN(d.day), d.avg ? `средняя цена ${num(d.avg)} TON` : "")
+    + kpi("За сутки", fmtN(d.day), d.median ? `обычная цена ~${num(d.median)} TON` : "")
     + kpi("Сейчас в трекере", fmtN(d.online), plural(d.online, "человек смотрит ленту", "человека смотрят ленту", "человек смотрят ленту"))
     + kpi("Рекорд за день", fmtN(d.record), d.record_day ? dmy(d.record_day) : "");
   const ms = d.minutes || [], mx = Math.max(1, ...ms);
   $$("#lvMins i").forEach((el, i) => { el.style.height = Math.max(2, (ms[i] || 0) / mx * 100) + "%"; });
-  $("#lvRate").textContent = `~${num((d.min10 || 0) / 10, 1)} в минуту`;
+  $("#lvRate").textContent = `~${num((d.min10 || 0) / 10, 1)} в минуту · за 60 сек: ${ms[59] || 0}`;
   const feed = $("#lvFeed"), rows = d.recent || [], fresh = rows.filter((r) => !LV.seen.has(r.id));
   if (!rows.length) feed.innerHTML = `<div class="small muted" style="padding:12px 0">Лотов пока не было</div>`;
   else if (feed.querySelector(".skel") || !feed.querySelector(".lv-row") || fresh.length >= rows.length) feed.innerHTML = rows.map((r) => lvRow(r, false)).join("");
@@ -1691,23 +1705,26 @@ function lvPaint(d, first) {
     while (feed.children.length > rows.length) feed.lastElementChild.remove();
   }
   rows.forEach((r) => LV.seen.add(r.id));
-  const ago = new Map(rows.map((r) => [String(r.id), r.ago]));
-  feed.querySelectorAll(".lv-row").forEach((el) => { const a = ago.get(el.dataset.id); if (a != null) el.querySelector(".lv-ago").textContent = agoS(a); });
-  const hk = JSON.stringify([d.cats, d.top, d.days, d.max]);
+  lvClock();
+  const hk = JSON.stringify([d.cats, d.top, d.days, d.max, d.hours]);
   if (hk !== LV.heavy) { LV.heavy = hk; $("#lvHeavy").innerHTML = lvHeavy(d); }
 }
 function lvHeavy(d) {
   const c = d.cats || {}, ctot = Math.max(1, (c.cheap || 0) + (c.medium || 0) + (c.expensive || 0));
   const top = d.top || [], tmax = Math.max(1, ...top.map((t) => t[1]));
-  const days = d.days || [], dmax = Math.max(1, ...days.map((x) => x[1]));
+  const hrs = d.hours || [], hmax = Math.max(1, ...hrs), days = d.days || [], dmax = Math.max(1, ...days.map((x) => x[1]));
   const dd = (k) => { const p = k.split("-"); return `${p[2]}.${p[1]}`; };
-  return `<div class="card"><div class="b" style="margin-bottom:4px">За сутки по веткам</div>
+  const hh = (i) => { const t = new Date(Date.now() - (23 - i) * 3600e3); return String(t.getHours()).padStart(2, "0") + ":00"; };
+  return `<div class="card"><div class="row between"><div class="b">За сутки по веткам</div><span class="small muted">ветка — по флору коллекции</span></div>
     ${[["cheap", "Ширп"], ["medium", "Средние"], ["expensive", "Дорогие"], ["girls", "Девушки"]].map(([k, n]) => `<div class="hbar"><span class="l">${n}</span><span class="t"><i style="width:${Math.min(100, (c[k] || 0) / ctot * 100)}%"></i></span><b>${fmtN(c[k] || 0)}</b></div>`).join("")}</div>
   ${top.length ? `<div class="card"><div class="b" style="margin-bottom:4px">Топ коллекций за сутки</div>
     ${top.map((t) => `<div class="hbar"><span class="l ell">${esc(t[0])}</span><span class="t"><i style="width:${t[1] / tmax * 100}%"></i></span><b>${t[1]}</b></div>`).join("")}</div>` : ""}
-  <div class="card"><div class="row between"><div class="b">30 дней</div>${d.max ? `<span class="small muted">самый дорогой за сутки: ${num(d.max)} TON</span>` : ""}</div>
+  <div class="card"><div class="row between"><div class="b">Сутки по часам</div>${d.max ? `<span class="small muted">самый дорогой: ${num(d.max)} TON</span>` : ""}</div>
+    <div class="lv-hrs">${hrs.map((v, i) => `<i style="height:${Math.max(2, v / hmax * 100)}%" title="${hh(i)}: ${v}"></i>`).join("")}</div>
+    <div class="bars-l"><span style="text-align:left">${hh(0)}</span><span>${hh(12)}</span><span style="text-align:right">сейчас</span></div></div>
+  ${days.length >= 3 ? `<div class="card"><div class="row between"><div class="b">По дням</div><span class="small muted">с ${dd(days[0][0])}</span></div>
     <div class="bars" style="gap:2px">${days.map((x) => `<div style="height:${Math.max(3, x[1] / dmax * 100)}%" title="${dd(x[0])}: ${x[1]}"></div>`).join("")}</div>
-    <div class="bars-l" style="gap:2px">${days.map((x, i) => `<span>${i % 6 ? "" : dd(x[0])}</span>`).join("")}</div></div>`;
+    <div class="bars-l" style="gap:2px">${days.map((x, i) => `<span>${i % Math.max(1, Math.ceil(days.length / 6)) ? "" : dd(x[0])}</span>`).join("")}</div></div>` : ""}`;
 }
 /* полоса LIVE на главной */
 function lsPaint() {
@@ -2395,6 +2412,16 @@ async function saveConfig(b) {
 /* ───── Yar: ИИ-чат ───── */
 const AI = { info: null, models: [], model: "", chat: 0, msgs: [], job: "", files: [], think: true, loading: false, ver: 0 };
 AI.model = "yar";
+try { AI.pick = localStorage.getItem("trAiPick") || ""; } catch (_) { AI.pick = ""; }
+const aiPickInfo = () => (AI.pick && AI.info ? (AI.info.chain || []).find((c) => c.id === AI.pick) : null) || null;
+function aiPick(id) {
+  AI.pick = id; hap("medium");
+  try { id ? localStorage.setItem("trAiPick", id) : localStorage.removeItem("trAiPick"); } catch (_) {}
+  aiTop(); aiPicker();
+  const p = aiPickInfo();
+  toast(p ? `Теперь отвечает ${p.name}` : "Авто: отвечает лучшая рабочая модель", "ok");
+  setTimeout(() => { closeSheet(); if (!AI.msgs.length) aiDraw(); }, 280);
+}
 try { AI.think = localStorage.getItem("trAiThink") !== "0"; } catch (_) {}
 const aiCur = () => AI.models.find((m) => m.id === AI.model) || null;
 const aiFine = matchMedia("(pointer:fine)").matches;
@@ -2413,8 +2440,10 @@ async function aiLoad() {
 }
 function aiTop() {
   const m = aiCur();
-  $("#aiModelName").textContent = m ? m.name : "Yar";
-  $("#aiModelDot").className = "sd " + (m ? m.st : "unknown");
+  if (AI.pick && AI.info && !aiPickInfo()) { AI.pick = ""; try { localStorage.removeItem("trAiPick"); } catch (_) {} }
+  const p = aiPickInfo();
+  $("#aiModelName").textContent = p ? p.name : m ? `Авто · ${m.name}` : "Авто";
+  $("#aiModelDot").className = "sd " + (p ? (p.ok === false ? "down" : p.ok ? "up" : "unknown") : m ? m.st : "unknown");
 }
 function aiComp() {
   const m = aiCur(), busy = !!AI.job;
@@ -2600,7 +2629,7 @@ function aiEmpty() {
   const sug = [["sparkle", "Придумай короткое сообщение продавцу NFT-подарка"], ["sparkle", "Объясни простыми словами, что такое флор"],
     ["file", "Как ускорить запрос в SQLite?"], ["img", "Разбери скриншот — прикреплю фото"]];
   if (inf.draw && (inf.limits || {}).img_day) sug.push(["img", "Нарисуй кота-самурая в неоновом Токио"]);
-  return `<div class="ai-empty">${brain("big")}<h2>Чем помочь?</h2><div class="small muted">${m ? `Отвечает ${esc(m.name)}` : ""}</div>
+  return `<div class="ai-empty">${brain("big")}<h2>Чем помочь?</h2><div class="small muted">${aiPickInfo() ? `Отвечает ${esc(aiPickInfo().name)}` : m ? `Авто · сейчас отвечает ${esc(m.name)}` : ""}</div>
     <div class="ai-sugg">${sug.map(([ic, t]) => `<button onclick="aiSugg(this)">${icon(ic)}<span>${esc(t)}</span></button>`).join("")}</div></div>`;
 }
 function aiSugg(b) { const t = b.querySelector("span").textContent; $("#aiInp").value = t; aiGrow(); aiComp(); $("#aiInp").focus(); }
@@ -2766,11 +2795,11 @@ async function aiSend(again) {
     aiAdd(AI.msgs.length - 1);
     $("#aiInp").value = ""; AI.files = []; aiFilesDraw(); aiGrow();
   }
-  const a = { r: "a", m: m.name, run: true, t0: Date.now(), full: "", shown: 0, th: "", image: false, thinkOn: AI.think,
+  const a = { r: "a", m: (aiPickInfo() || m).name, run: true, t0: Date.now(), full: "", shown: 0, th: "", image: false, thinkOn: AI.think,
     vis: files.some((f) => f.kind === "img"), doc: files.some((f) => f.kind === "doc"), up: files.length ? 0 : null, note: "" };
   AI.msgs.push(a); const i = AI.msgs.length - 1;
   aiAdd(i); AI.job = "…"; aiComp(); hap("medium"); aiType(i);
-  const body = { text, model: "yar", chat_id: AI.chat, think: a.thinkOn, files: files.map((f) => ({ name: f.name, type: f.type, data: f.data })) };
+  const body = { text, model: "yar", pick: AI.pick || "", chat_id: AI.chat, think: a.thinkOn, files: files.map((f) => ({ name: f.name, type: f.type, data: f.data })) };
   let r;
   try {
     r = body.files.length ? await aiPost("/api/v2/ai/send", body, (p) => { a.up = p; }) : await api("/api/v2/ai/send", { body });
@@ -2830,13 +2859,17 @@ function upBars(h) { return `<span class="upb">${(h || []).slice(-24).map((v) =>
 function aiPicker() {
   const inf = AI.info; if (!inf) { aiLoad(); return; }
   const lm = inf.limits || {}, ch = inf.chain || [];
-  const first = ch.findIndex((c) => c.ok !== false);
+  const first = ch.find((c) => c.ok !== false);
+  const st = (c) => c.ok === false ? "не отвечает — пропускаем" : c.ok ? "работает" : "проверяется";
   sheet(`<h3>Кто отвечает</h3>
-    <div class="small muted" style="margin:-4px 2px 10px">Отвечает первая рабочая модель по списку. Если она молчит или упала — сразу следующая. С фото — те, что видят картинки.</div>
-    <div class="card" style="padding:4px 14px">${ch.map((c, i) => `<div class="list-i"><span class="b" style="width:20px;color:var(--tx3)">${i + 1}</span>
-      <span class="sd ${c.ok === false ? "down" : c.ok ? "up" : "unknown"}" style="width:8px;height:8px;border-radius:50%;flex:none"></span>
-      <div class="f"><div class="b">${esc(c.name)}${i === first ? ` <span class="badge ok">отвечает</span>` : ""}${c.photo ? ` <span class="badge">фото</span>` : ""}</div>
-      <div class="small muted">${c.ok === false ? "не отвечает — пропускаем" : c.ok ? "работает" : "проверяется"}</div></div></div>`).join("") || `<div class="small muted" style="padding:12px 0">Список пуст</div>`}</div>
+    <div class="small muted" style="margin:-4px 2px 10px">«Авто» — отвечает лучшая рабочая модель, а если молчит — следующая. Или выбери модель сам: не ответит — подхватит следующая.</div>
+    <div class="card" style="padding:4px 14px">
+      <div class="list-i pk" onclick="aiPick('')">${icon("sparkle")}<div class="f"><div class="b">Авто <span class="badge ok">лучше всего</span></div>
+        <div class="small muted">${first ? `сейчас отвечает ${esc(first.name)}` : "выбирает сама"}</div></div><span class="rad ${AI.pick ? "" : "on"}"></span></div>
+      ${ch.map((c) => `<div class="list-i pk" onclick="aiPick('${esc(c.id)}')">
+      <span class="sd ${c.ok === false ? "down" : c.ok ? "up" : "unknown"}" style="width:8px;height:8px;border-radius:50%;flex:none;margin:0 6px"></span>
+      <div class="f"><div class="b">${esc(c.name)}${c.photo ? ` <span class="badge">фото</span>` : ""}</div>
+      <div class="small muted">${st(c)}</div></div><span class="rad ${AI.pick === c.id ? "on" : ""}"></span></div>`).join("")}</div>
     ${inf.access ? `<div class="lim"><div><b>${lm.used}/${lm.day}</b><span>сообщений сегодня</span></div><div><b>${lm.per_min}</b><span>в минуту</span></div>
       <div><b>${lm.img_day ? `${lm.img_used}/${lm.img_day}` : lm.ctx}</b><span>${lm.img_day ? "картинок" : "сообщ. в памяти чата"}</span></div></div>
       <div class="small muted" style="margin:4px 2px 0">Тариф «${esc(inf.tier_title)}»${inf.draw && lm.img_day ? ". Чтобы нарисовать — начни с «Нарисуй…»" : ""}</div>`
@@ -2900,7 +2933,7 @@ function go(p) {
   if (p === "admin") renderAdmin();
   if (p === "luck") renderLuck();
   if (p === "stats") renderStats();
-  if (p === "live") renderLive(); else clearInterval(LV.t);
+  if (p === "live") renderLive(); else { clearInterval(LV.t); clearInterval(LV.tk); }
   if (p === "ai") renderAi();
   document.body.classList.toggle("ai-on", p === "ai");
   try { p === "feed" && !S.section ? tg.BackButton.hide() : tg.BackButton.show(); } catch (_) {}
