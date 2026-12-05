@@ -339,6 +339,29 @@ background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--accent) 
 .st-rank{margin-left:auto;text-align:center;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--bg) 50%,transparent);border:1px solid var(--line)}
 .st-rank b{display:block;font-size:22px}
 .hrs{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:10px}
+/* общая статистика · LIVE */
+.lv-hero{padding:16px;border-radius:24px;margin-bottom:10px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);
+background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 60%),var(--card)}
+.lv-tag{display:inline-flex;align-items:center;gap:6px;font-size:10.5px;font-weight:900;letter-spacing:.12em;padding:4px 8px;border-radius:8px;flex:none;
+background:color-mix(in srgb,#ff3b30 18%,transparent);color:#ff5a4f}
+.lv-tag i{width:7px;height:7px;border-radius:50%;background:#ff3b30;animation:lvP 1.4s infinite}
+.lv-tag.off{background:var(--card2);color:var(--tx3)}.lv-tag.off i{background:var(--tx3);animation:none}
+@keyframes lvP{0%{box-shadow:0 0 0 0 #ff3b30aa}100%{box-shadow:0 0 0 8px transparent}}
+.lv-n{font-size:46px;font-weight:900;letter-spacing:-1.5px;line-height:1.05;margin-top:14px;font-variant-numeric:tabular-nums;
+text-shadow:0 0 24px color-mix(in srgb,var(--accent) 55%,transparent)}
+.lv-mins{display:flex;align-items:flex-end;gap:2px;height:84px;margin-top:10px}
+.lv-mins i{flex:1;border-radius:3px 3px 1px 1px;background:var(--accent);opacity:.5;min-height:2px;transition:height .6s var(--ease)}
+.lv-mins i:last-child{opacity:1;box-shadow:0 0 10px -2px var(--accent)}
+.lv-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+.lv-row:first-child{border-top:0}
+.lv-row.new{animation:lvIn .7s var(--ease)}
+@keyframes lvIn{from{opacity:0;transform:translateY(-10px)}to{opacity:1;transform:none}}
+.lv-g{width:32px;height:32px;border-radius:10px;flex:none;display:grid;place-items:center;font-weight:900;font-size:13px;color:#fff;background:var(--card2);text-shadow:0 1px 2px #0006}
+.lv-strip{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:18px;background:var(--card);border:1px solid var(--line);margin-bottom:10px;cursor:pointer}
+.lv-strip:active{transform:scale(.985)}
+.lv-strip b{font-variant-numeric:tabular-nums}
+.ups{display:flex;align-items:center;gap:10px;padding:12px;border-radius:16px;margin-bottom:12px;
+background:color-mix(in srgb,var(--accent) 12%,var(--card));border:1px dashed color-mix(in srgb,var(--accent) 60%,transparent)}
 .hrs i{height:26px;border-radius:4px;background:var(--accent)}
 .hbar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}
 .hbar .l{width:78px;flex:none;color:var(--tx2)}
@@ -514,6 +537,7 @@ body.ai-on .hdr,body.ai-on .tabs,body.ai-on .fx .ring,body.ai-on .fx i{display:n
 
 <section class="page on" id="p-feed">
   <div id="feedTop"></div>
+  <div id="liveStrip"></div>
   <div id="secPick"></div>
   <div id="secView" style="display:none">
     <div class="secbar"><button class="btn sm" id="secBack" onclick="leaveSection()">‹ Ветки</button><div class="t" id="secTitle"></div><button class="btn sm" id="pauseBtn"></button></div>
@@ -527,6 +551,7 @@ body.ai-on .hdr,body.ai-on .tabs,body.ai-on .fx .ring,body.ai-on .fx i{display:n
 <section class="page" id="p-luck"><div id="luckBox"></div></section>
 <section class="page" id="p-admin"><div id="adminBox"></div></section>
 <section class="page" id="p-stats"><div id="statsBox"></div></section>
+<section class="page" id="p-live"><div id="liveBox"></div></section>
 <section class="page" id="p-ai">
   <div class="ai-top">
     <button class="ai-ib" onclick="go('feed')" aria-label="Назад"><span data-ic="back"></span></button>
@@ -662,7 +687,7 @@ async function discoverApi() {
   } catch (_) {}
   return "";
 }
-class ApiErr extends Error { constructor(m, s) { super(m); this.status = s; } }
+class ApiErr extends Error { constructor(m, s, d) { super(m); this.status = s; this.data = d || {}; } }
 // сбои на пути до сервера (Cloudflare 52x, 502–504, обрыв сети): повторяем запрос сам, пользователь их не видит
 const GATEWAY = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 527, 530]);
 const NO_RETRY = /\/api\/v2\/(pay|ref\/withdraw|luck\/create|ai\/send)/;
@@ -689,7 +714,7 @@ async function api(path, opt = {}, retry = true, tries = 0) {
   }
   let j = {};
   try { j = await r.json(); } catch (_) {}
-  if (!r.ok || j.ok === false) throw new ApiErr(j.error || `Ошибка ${r.status}`, r.status);
+  if (!r.ok || j.ok === false) throw new ApiErr(j.error || `Ошибка ${r.status}`, r.status, j);
   return j;
 }
 const img = (slug) => `https://nft.fragment.com/gift/${String(slug).toLowerCase()}.medium.jpg`;
@@ -795,7 +820,18 @@ function renderFeedTop() {
       <button class="btn" style="flex:1" onclick="checkChannel(this)">${icon("check")}Я подписался</button></div></div>`;
     return;
   }
-  if (a.subscribed || a.admin) { box.innerHTML = ""; return; }
+  if (a.subscribed || a.admin) {
+    const lim = { half: 6, day: 8, week: 36, month: 72, custom: 12 }, left = Number(a.sub_left) || 0;
+    if (!a.admin && left > 0 && left < (lim[a.plan] || 12) * 3600) {
+      const pm = planMath(), best = (S.plans || []).find((p) => p.id === pm.best);
+      box.innerHTML = `<div class="card row" style="gap:12px"><div class="ava" style="background:var(--card2);color:var(--accent)">${icon("clock")}</div>
+        <div style="flex:1;min-width:0"><div class="b">Подписка кончится через ${fmtLeft(left)}</div>
+        <div class="small muted">${best && best.id !== a.plan ? `Продли выгоднее: ${esc(best.title)} — ≈ ${num(disc(pm.per(best)))} TON в сутки` : "Продли заранее — лента не прервётся"}</div></div>
+        <button class="btn sm pri" onclick="goPlans()">Продлить</button></div>`;
+      return;
+    }
+    box.innerHTML = ""; return;
+  }
   if (a.trial.active) {
     box.innerHTML = `<div class="card row" style="gap:12px"><div class="ava" style="background:var(--card2);color:var(--accent)">${icon("bolt")}</div>
       <div style="flex:1"><div class="b">Пробный период</div><div class="small muted">Осталось ${a.trial.limit - a.trial.used} из ${a.trial.limit} лотов · ${fmtLeft(a.trial.left)}</div></div>
@@ -1026,8 +1062,9 @@ function renderHome() {
   const pick = $("#secPick"), view = $("#secView");
   try { S.page === "feed" && S.section ? tg.BackButton.show() : S.page === "feed" && tg.BackButton.hide(); } catch (_) {}
   if (S.section && S.section.startsWith("b:") && S.settings && !myBranches().some((b) => "b:" + b.id === S.section)) S.section = null;
+  $("#liveStrip").style.display = S.section ? "none" : "";
   if (!S.section) {
-    view.style.display = "none"; pick.style.display = "";
+    view.style.display = "none"; pick.style.display = ""; lsPaint();
     const cnt = (k) => availFor(k).length;
     pick.innerHTML = `<div class="h-title">Выбери ветку</div>`
       + SECS.map(([k, n, sub]) => { const c = cnt(k); return `<button class="branch" onclick="enterSection('${k}')"><div><div class="bn2">${n}</div><div class="small muted">${sub}</div></div><span class="cnt">${c ? c + " " + plural(c, "лот", "лота", "лотов") : ""}</span>${icon("chev")}</button>`; }).join("")
@@ -1581,6 +1618,113 @@ async function renderStats() {
   } catch (e) { box.querySelector(".skel") && (box.innerHTML += `<div class="empty">${esc(e.message)}</div>`); }
 }
 
+/* ───── общая статистика трекера · LIVE (для всех) ───── */
+const LV = { d: null, t: 0, busy: false, seen: new Set(), heavy: "" };
+const fmtN = (n) => Math.round(Number(n) || 0).toLocaleString("ru-RU");
+const agoS = (s) => s < 60 ? `${Math.max(1, s)} сек` : s < 3600 ? `${Math.floor(s / 60)} мин` : `${Math.floor(s / 3600)} ч`;
+const dmy = (k) => { const p = String(k || "").split("-"); return p.length === 3 ? `${p[2]}.${p[1]}.${p[0]}` : ""; };
+const LV_CAT = { cheap: "ширп", medium: "средний", expensive: "дорогой" };
+function openLive(from) { S.liveFrom = from || S.page; go("live"); }
+function countTo(el, to) {
+  if (!el) return;
+  const from = Number(el.dataset.v || 0); el.dataset.v = to;
+  if (!from || from === to || from > to) { el.textContent = fmtN(to); return; }
+  const t0 = performance.now(), dur = 900;
+  const step = (t) => {
+    if (Number(el.dataset.v) !== to) return;
+    const k = Math.min(1, (t - t0) / dur);
+    el.textContent = fmtN(from + (to - from) * (1 - Math.pow(1 - k, 3)));
+    if (k < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+async function lvFetch() {
+  if (LV.busy) return LV.d;
+  LV.busy = true;
+  try { LV.d = await api("/api/v2/stats/live", {}, true, 3); } catch (_) {} finally { LV.busy = false; }
+  return LV.d;
+}
+function renderLive() {
+  const acc = S.access || {}, paid = acc.subscribed || acc.admin;
+  $("#liveBox").innerHTML = `<div class="secbar"><button class="btn sm" onclick="go(S.liveFrom || 'feed')">‹ Назад</button><div class="t">Статистика трекера</div></div>
+  <div class="lv-hero"><div class="row between"><span class="lv-tag off" id="lvTag"><i></i>LIVE</span><span class="small muted" id="lvUpd">подключаюсь…</span></div>
+    <div class="lv-n" id="lvTotal">—</div><div class="small muted" style="margin-top:4px" id="lvSince">лотов нашёл трекер за всё время</div></div>
+  <div class="grid2" id="lvKpi">${kpi("За час", "—", "")}${kpi("За сутки", "—", "")}${kpi("Сейчас в трекере", "—", "")}${kpi("Рекорд за день", "—", "")}</div>
+  <div class="card" style="margin-top:10px"><div class="row between"><div class="b">Последний час · по минутам</div><span class="small muted" id="lvRate"></span></div>
+    <div class="lv-mins" id="lvMins">${"<i></i>".repeat(60)}</div><div class="bars-l"><span style="text-align:left">60 мин назад</span><span>30</span><span style="text-align:right">сейчас</span></div></div>
+  <div class="card"><div class="row between"><div class="b">Только что</div><span class="small muted">обновляется само</span></div><div id="lvFeed"><div class="skel"></div></div></div>
+  ${paid ? "" : `<div class="plate best"><div class="b" style="font-size:17px">Каждый из этих лотов мог быть твоим</div>
+    <div class="small muted" style="margin-top:4px">С подпиской лоты приходят сразу — кто первый взял, тому и контакт продавца.</div>
+    <button class="btn pri w" style="margin-top:12px" onclick="goPlans()">${icon("crown")}Выбрать тариф</button></div>`}
+  <div id="lvHeavy"></div>`;
+  LV.seen = new Set(); LV.heavy = "";
+  if (LV.d) lvPaint(LV.d, true);
+  lvTick(true);
+  clearInterval(LV.t);
+  LV.t = setInterval(() => { if (S.page === "live" && !document.hidden) lvTick(); }, 3000);
+}
+async function lvTick(first) { const d = await lvFetch(); if (d && S.page === "live") lvPaint(d, first); }
+const lvRow = (r, fresh) => `<div class="lv-row${fresh ? " new" : ""}" data-id="${r.id}">
+  <span class="lv-g" style="${r.c ? `background:radial-gradient(circle at 50% 40%,${esc(r.c)},${esc(r.e || r.c)})` : ""}">${esc((r.gift || "?").trim()[0] || "?")}</span>
+  <div style="flex:1;min-width:0"><div class="b ell">${esc(r.gift)}${r.hot ? " 🔥" : ""}</div><div class="small muted">${LV_CAT[r.cat] || "лот"}${r.girl ? " · девушка" : ""}</div></div>
+  <div style="text-align:right;flex:none"><div class="b">${num(r.price)} TON</div><div class="small muted lv-ago">${agoS(r.ago)}</div></div></div>`;
+function lvPaint(d, first) {
+  const tag = $("#lvTag"); if (!tag) return;
+  tag.classList.toggle("off", !d.live); tag.innerHTML = `<i></i>${d.live ? "LIVE" : "ПАУЗА"}`;
+  const tot = $("#lvTotal");
+  if (first && !tot.dataset.v) tot.dataset.v = Math.floor(d.total * 0.94);
+  countTo(tot, d.total);
+  $("#lvSince").textContent = `${plural(d.total, "лот нашёл", "лота нашёл", "лотов нашёл")} трекер за всё время${d.since ? " · с " + dmy(d.since) : ""}`;
+  $("#lvUpd").textContent = d.last_ago != null ? `последний лот ${agoS(d.last_ago)} назад` : "лотов пока не было";
+  $("#lvKpi").innerHTML = kpi("За час", fmtN(d.hour), `за 10 мин: ${fmtN(d.min10)}`)
+    + kpi("За сутки", fmtN(d.day), d.avg ? `средняя цена ${num(d.avg)} TON` : "")
+    + kpi("Сейчас в трекере", fmtN(d.online), plural(d.online, "человек смотрит ленту", "человека смотрят ленту", "человек смотрят ленту"))
+    + kpi("Рекорд за день", fmtN(d.record), d.record_day ? dmy(d.record_day) : "");
+  const ms = d.minutes || [], mx = Math.max(1, ...ms);
+  $$("#lvMins i").forEach((el, i) => { el.style.height = Math.max(2, (ms[i] || 0) / mx * 100) + "%"; });
+  $("#lvRate").textContent = `~${num((d.min10 || 0) / 10, 1)} в минуту`;
+  const feed = $("#lvFeed"), rows = d.recent || [], fresh = rows.filter((r) => !LV.seen.has(r.id));
+  if (!rows.length) feed.innerHTML = `<div class="small muted" style="padding:12px 0">Лотов пока не было</div>`;
+  else if (feed.querySelector(".skel") || !feed.querySelector(".lv-row") || fresh.length >= rows.length) feed.innerHTML = rows.map((r) => lvRow(r, false)).join("");
+  else if (fresh.length) {
+    feed.insertAdjacentHTML("afterbegin", fresh.map((r) => lvRow(r, true)).join(""));
+    while (feed.children.length > rows.length) feed.lastElementChild.remove();
+  }
+  rows.forEach((r) => LV.seen.add(r.id));
+  const ago = new Map(rows.map((r) => [String(r.id), r.ago]));
+  feed.querySelectorAll(".lv-row").forEach((el) => { const a = ago.get(el.dataset.id); if (a != null) el.querySelector(".lv-ago").textContent = agoS(a); });
+  const hk = JSON.stringify([d.cats, d.top, d.days, d.max]);
+  if (hk !== LV.heavy) { LV.heavy = hk; $("#lvHeavy").innerHTML = lvHeavy(d); }
+}
+function lvHeavy(d) {
+  const c = d.cats || {}, ctot = Math.max(1, (c.cheap || 0) + (c.medium || 0) + (c.expensive || 0));
+  const top = d.top || [], tmax = Math.max(1, ...top.map((t) => t[1]));
+  const days = d.days || [], dmax = Math.max(1, ...days.map((x) => x[1]));
+  const dd = (k) => { const p = k.split("-"); return `${p[2]}.${p[1]}`; };
+  return `<div class="card"><div class="b" style="margin-bottom:4px">За сутки по веткам</div>
+    ${[["cheap", "Ширп"], ["medium", "Средние"], ["expensive", "Дорогие"], ["girls", "Девушки"]].map(([k, n]) => `<div class="hbar"><span class="l">${n}</span><span class="t"><i style="width:${Math.min(100, (c[k] || 0) / ctot * 100)}%"></i></span><b>${fmtN(c[k] || 0)}</b></div>`).join("")}</div>
+  ${top.length ? `<div class="card"><div class="b" style="margin-bottom:4px">Топ коллекций за сутки</div>
+    ${top.map((t) => `<div class="hbar"><span class="l ell">${esc(t[0])}</span><span class="t"><i style="width:${t[1] / tmax * 100}%"></i></span><b>${t[1]}</b></div>`).join("")}</div>` : ""}
+  <div class="card"><div class="row between"><div class="b">30 дней</div>${d.max ? `<span class="small muted">самый дорогой за сутки: ${num(d.max)} TON</span>` : ""}</div>
+    <div class="bars" style="gap:2px">${days.map((x) => `<div style="height:${Math.max(3, x[1] / dmax * 100)}%" title="${dd(x[0])}: ${x[1]}"></div>`).join("")}</div>
+    <div class="bars-l" style="gap:2px">${days.map((x, i) => `<span>${i % 6 ? "" : dd(x[0])}</span>`).join("")}</div></div>`;
+}
+/* полоса LIVE на главной */
+function lsPaint() {
+  const el = $("#liveStrip"), d = LV.d;
+  if (!el || !d || S.section) return;
+  if (!el.firstElementChild) el.innerHTML = `<div class="lv-strip" onclick="openLive('feed')"><span class="lv-tag" id="lsTag"><i></i>LIVE</span>
+    <div style="flex:1;min-width:0"><div class="ell"><b id="lsTotal"></b> <span class="small muted" id="lsWord">лотов нашёл трекер</span></div><div class="small muted ell" id="lsSub"></div></div>${icon("chev")}</div>`;
+  $("#lsTag").classList.toggle("off", !d.live);
+  countTo($("#lsTotal"), d.total);
+  $("#lsWord").textContent = `${plural(d.total, "лот нашёл", "лота нашёл", "лотов нашёл")} трекер`;
+  $("#lsSub").textContent = `за час ${fmtN(d.hour)} · за сутки ${fmtN(d.day)} · сейчас тут ${fmtN(d.online)}`;
+}
+function lsStart() {
+  lvFetch().then(lsPaint);
+  setInterval(() => { if (!document.hidden && S.page === "feed" && !S.section) lvFetch().then(lsPaint); }, 7000);
+}
+
 /* ───── поделиться веткой ───── */
 async function brShare(id, b) {
   b && (b.disabled = true);
@@ -1646,16 +1790,16 @@ function renderMe() {
   const a = S.access, u = S.user, ui = S.settings.ui;
   const status = a.admin ? "Админ-доступ" : a.subscribed ? (String(a.expires_at).startsWith("9999") ? "Подписка навсегда" : `Подписка до ${fmtDate(a.expires_at)}`)
     : a.trial.active ? `Пробный: ${a.trial.limit - a.trial.used} лотов, ${fmtLeft(a.trial.left)}` : "Нет подписки";
-  const pay = S.pay || {};
+  const pay = S.pay || {}, pm = planMath();
   $("#meBox").innerHTML = `
   <div class="hero row" style="gap:14px"><div class="ava" style="width:56px;height:56px;font-size:22px">${esc((u.first_name || "?")[0])}${u.photo_url ? `<img src="${esc(u.photo_url)}">` : ""}</div>
     <div style="flex:1;min-width:0"><h2 class="ell">${esc(u.first_name || "Профиль")}</h2><div class="small muted">ID ${u.id}${u.username ? " · @" + esc(u.username) : ""}</div>
     <div class="badge ${a.locked ? "bad" : "ok"}" style="margin-top:6px">${status}</div>${a.discount ? ` <div class="badge ac" style="margin-top:6px">скидка ${a.discount}%</div>` : ""}</div></div>
 
-  <div class="sec">Тарифы</div>
-  ${(S.plans || []).map((p, i) => `<div class="plate ${p.id === "month" ? "best" : ""}">
-    <div class="row between"><div><div class="b" style="font-size:17px">${esc(p.title)}</div><div class="small muted">${p.days >= 7 || !p.days ? "Трекер + ИИ-поиск" : "Трекер"}</div></div>
-    ${p.id === "month" ? `<span class="badge ac">${icon("crown", 13)} выгодно</span>` : ""}</div>
+  <div class="sec" id="plansSec">Тарифы</div>
+  ${(S.plans || []).map((p, i) => `<div class="plate ${p.id === pm.best ? "best" : ""}">
+    <div class="row between"><div><div class="b" style="font-size:17px">${esc(p.title)}</div><div class="small muted">${p.days >= 7 || !p.days ? "Трекер + ИИ-поиск" : "Трекер"}${p.days ? ` · ≈ ${num(disc(pm.per(p)))} TON в сутки` : ""}</div></div>
+    ${p.id === pm.best ? `<span class="badge ac">🔥 выгодно${pm.save(p) >= 5 ? ` −${pm.save(p)}%` : ""}</span>` : pm.save(p) >= 5 ? `<span class="badge ok">−${pm.save(p)}%</span>` : ""}</div>
     <div class="pr"><span>💎 ${num(disc(p.ton))} TON</span><span>⭐ ${Math.ceil(disc(p.stars))}</span><span>₽ ${Math.round(disc(p.rub))}</span></div>
     ${yarCap(p.id)}
     <button class="btn pri w" style="margin-top:12px" onclick="paySheet('${p.id}')">${icon("card")}Купить</button></div>`).join("")}
@@ -1665,6 +1809,7 @@ function renderMe() {
 
   <div class="sec">Моё</div>
   <div class="card" style="padding:4px 14px">
+    <div class="list-i" style="cursor:pointer" onclick="openLive('me')">${icon("radar")}<div class="f">Статистика трекера</div><span class="lv-tag"><i></i>LIVE</span>${icon("chev")}</div>
     <div class="list-i" style="cursor:pointer" onclick="openStats('me')">${icon("chart")}<div class="f">Моя статистика</div>${icon("chev")}</div>
     <div class="list-i" style="cursor:pointer" onclick="blList()">${icon("ban")}<div class="f">Мой ЧС</div><span class="small muted">скрытые продавцы и коллекции</span></div></div>
 
@@ -1754,11 +1899,41 @@ async function usePromo(b) {
   try { const j = await api("/api/v2/promo", { body: { code } }); S.access = j.access; toast(j.message, "ok"); hap("success"); renderAccess(); renderMe(); }
   catch (e) { toast(e.message, "bad"); hap("error"); } finally { b.disabled = false; }
 }
+/* ───── выгода тарифов и предложение тарифа выше ───── */
+function planMath() {
+  const ps = S.plans || [], day = ps.find((p) => p.id === "day");
+  const per = (p) => p && p.days ? p.ton / p.days : Infinity;
+  const base = day ? per(day) : 0;
+  const best = ps.reduce((b, p) => (!b || per(p) < per(b) ? p : b), null);
+  return { per, best: best ? best.id : "", save: (p) => base && p.days && per(p) < base ? Math.round((1 - per(p) / base) * 100) : 0 };
+}
+function upsellBox(plan) {
+  const ps = S.plans || [], pm = planMath(), i = ps.findIndex((x) => x.id === plan), p = ps[i];
+  if (!p) return "";
+  const u = ps.slice(i + 1).find((x) => pm.per(x) < pm.per(p) * 0.85);
+  if (!u) return "";
+  const k = Math.round((1 - pm.per(u) / pm.per(p)) * 100);
+  return `<div class="small muted" style="margin:0 4px 6px">Выгоднее взять подольше:</div>
+    <div class="ups"><div style="flex:1;min-width:0"><div class="b">${esc(u.title)} — ${num(disc(u.ton))} TON</div>
+    <div class="small muted">≈ ${num(disc(pm.per(u)))} TON в сутки — на ${k}% дешевле</div></div>
+    <button class="btn sm pri" onclick="hap();paySheet('${u.id}')">Взять</button></div>`;
+}
+function upSheet(plan, msg) {
+  const p = (S.plans || []).find((x) => x.id === plan); if (!p) return;
+  sheet(`<h3>${icon("sparkle", 20)} Нужно больше?</h3><div class="small muted" style="margin:-4px 2px 12px">${esc(msg || "")}</div>
+    <div class="plate best"><div class="row between"><div class="b" style="font-size:17px">${esc(p.title)}</div><span class="badge ac">${num(disc(p.ton))} TON</span></div>
+    ${yarCap(p.id)}<button class="btn pri w" style="margin-top:12px" onclick="paySheet('${p.id}')">${icon("card")}Взять «${esc(p.title)}»</button></div>
+    <button class="btn w" onclick="closeSheet();goPlans()">Все тарифы</button>`);
+}
+function goPlans() { go("me"); setTimeout(() => { const el = $("#plansSec"); el && el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 120); }
 function paySheet(plan) {
   const p = S.plans.find((x) => x.id === plan), pay = S.pay || {};
+  if (!p) return;
   S.payPlan = plan;
+  const up = upsellBox(plan);
   sheet(`<h3>${esc(p.title)}</h3>
-    <div class="plate" style="margin-bottom:14px"><div class="pr" style="margin:0"><span>💎 ${num(disc(p.ton))} TON</span><span>⭐ ${Math.ceil(disc(p.stars))}</span><span>₽ ${Math.round(disc(p.rub))}</span></div></div>
+    <div class="plate" style="margin-bottom:${up ? 10 : 14}px"><div class="pr" style="margin:0"><span>💎 ${num(disc(p.ton))} TON</span><span>⭐ ${Math.ceil(disc(p.stars))}</span><span>₽ ${Math.round(disc(p.rub))}</span></div></div>
+    ${up}
     ${pay.cryptobot ? `<button class="btn pri w" style="margin-bottom:8px" onclick="payGo('cryptobot',this)">${icon("card")}CryptoBot — любая крипта</button>` : ""}
     ${pay.xrocket ? `<button class="btn w" style="margin-bottom:8px" onclick="payGo('xrocket',this)">${icon("bolt")}xRocket — TON</button>` : ""}
     ${pay.ton_wallet ? `<button class="btn w" style="margin-bottom:8px" onclick="payGo('ton',this)">💎 TON-кошелёк (Tonkeeper)</button>` : ""}
@@ -1819,7 +1994,7 @@ const lkTitle = (id) => ((S.plans || []).find((p) => p.id === id) || {}).title |
 function lkPriceOf(plan, c) { const p = (S.plans || []).find((x) => x.id === plan) || {}; return { full: Number(p.ton) || 0, price: Math.max(0.05, Math.round((Number(p.ton) || 0) * c) / 100) }; }
 function renderLuck() {
   const plans = S.plans || [], pay = S.pay || {};
-  if (!plans.some((p) => p.id === S.lk.plan)) S.lk.plan = (plans.find((p) => p.id === "forever") || plans[plans.length - 1] || {}).id || "";
+  if (!plans.some((p) => p.id === S.lk.plan)) S.lk.plan = (plans.find((p) => p.id === "month") || plans[plans.length - 1] || {}).id || "";
   const prov = [pay.cryptobot && ["cryptobot", "CryptoBot", "pri"], pay.xrocket && ["xrocket", "xRocket", ""], pay.ton_wallet && ["ton", "TON-кошелёк", ""]].filter(Boolean);
   $("#luckBox").innerHTML = `
   <div class="secbar"><button class="btn sm" onclick="go('me')">‹ Профиль</button><div class="t">🎰 Лудка</div></div>
@@ -2571,7 +2746,7 @@ function aiPost(path, body, onUp) {
     x.upload.onprogress = (e) => { if (e.lengthComputable) onUp(e.loaded / e.total); };
     x.onload = () => {
       let j = {}; try { j = JSON.parse(x.responseText); } catch (_) {}
-      if (x.status >= 300 || j.ok === false) bad(new ApiErr(j.error || (x.status === 413 ? "Файлы слишком большие" : GATEWAY.has(x.status) ? "Сервер не ответил — попробуй ещё раз" : `Ошибка ${x.status}`), x.status));
+      if (x.status >= 300 || j.ok === false) bad(new ApiErr(j.error || (x.status === 413 ? "Файлы слишком большие" : GATEWAY.has(x.status) ? "Сервер не ответил — попробуй ещё раз" : `Ошибка ${x.status}`), x.status, j));
       else ok(j);
     };
     x.onerror = () => bad(new ApiErr("Нет связи — файл не отправился, попробуй ещё раз", 0));
@@ -2606,7 +2781,9 @@ async function aiSend(again) {
       AI.msgs.splice(i - 1, 2); $("#aiInp").value = text; aiGrow(); aiComp(); toast(e.message, "bad"); aiDraw(); return;
     }
     a.err = e.status === 413 ? "Файлы слишком большие" : e.message; a.dur = 0;
-    aiPaint(i); aiLimits(); return;
+    aiPaint(i); aiLimits();
+    if (e.data && e.data.need_plan) setTimeout(() => upSheet(e.data.need_plan, e.message), 350);
+    return;
   }
   AI.job = r.job; if (r.model) a.m = r.model; if (r.draw) a.image = true; aiComp();
   let A = "", T = "", fails = 0;
@@ -2723,12 +2900,13 @@ function go(p) {
   if (p === "admin") renderAdmin();
   if (p === "luck") renderLuck();
   if (p === "stats") renderStats();
+  if (p === "live") renderLive(); else clearInterval(LV.t);
   if (p === "ai") renderAi();
   document.body.classList.toggle("ai-on", p === "ai");
   try { p === "feed" && !S.section ? tg.BackButton.hide() : tg.BackButton.show(); } catch (_) {}
 }
 $$(".tab").forEach((t) => t.onclick = () => go(t.dataset.p));
-try { tg.BackButton.onClick(() => { if ($("#sheet").classList.contains("on")) closeSheet(); else if (S.page === "feed" && S.section) leaveSection(); else if (S.page === "stats") go(S.statsFrom || "mine"); else go(S.page === "luck" ? "me" : "feed"); }); } catch (_) {}
+try { tg.BackButton.onClick(() => { if ($("#sheet").classList.contains("on")) closeSheet(); else if (S.page === "feed" && S.section) leaveSection(); else if (S.page === "stats") go(S.statsFrom || "mine"); else if (S.page === "live") go(S.liveFrom || "feed"); else go(S.page === "luck" ? "me" : "feed"); }); } catch (_) {}
 async function refreshBoot() {
   const j = await api("/api/v2/boot");
   S.user = j.user; S.access = j.access; S.settings = j.settings; S.plans = j.plans; S.pay = j.pay; S.botUsername = j.bot_username; S.freshMin = j.fresh_minutes;
@@ -2765,7 +2943,10 @@ async function boot() {
   }
   $("#feedList").innerHTML = ""; $("#feedList").dataset.sk = "";
   renderHome();
-  pollNow(); lkResume();
+  pollNow(); lkResume(); lsStart();
+  let to = "";
+  try { to = (new URLSearchParams(location.search).get("go") || (tg.initDataUnsafe || {}).start_param || "").toLowerCase(); } catch (_) {}
+  if (to === "plans") goPlans(); else if (to === "live" || to === "stats") openLive("feed");
 }
 // кнопки пачки стоят ровно над нижним меню — берём его реальную высоту
 function syncTabH() { const t = document.querySelector(".tabs"); if (t && t.offsetHeight) document.documentElement.style.setProperty("--tabh", t.offsetHeight + "px"); }
