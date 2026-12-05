@@ -2438,7 +2438,7 @@ async function saveConfig(b) {
 
 
 /* ───── Yar: ИИ-чат ───── */
-const AI = { info: null, models: [], model: "", chat: 0, msgs: [], job: "", files: [], think: true, loading: false, ver: 0 };
+const AI = { info: null, models: [], model: "", chat: 0, msgs: [], job: "", files: [], think: false, loading: false, ver: 0 };
 AI.model = "yar";
 try { AI.pick = localStorage.getItem("trAiPick") || ""; } catch (_) { AI.pick = ""; }
 const aiPickInfo = () => (AI.pick && AI.info ? (AI.info.chain || []).find((c) => c.id === AI.pick && !c.locked) : null) || null;
@@ -2455,7 +2455,7 @@ function aiPick(id) {
   toast(p ? `Теперь отвечает ${p.name}` : "Авто: отвечает лучшая рабочая модель", "ok");
   setTimeout(() => { closeSheet(); if (!AI.msgs.length) aiDraw(); }, 280);
 }
-try { AI.think = localStorage.getItem("trAiThink") !== "0"; } catch (_) {}
+try { AI.think = localStorage.getItem("trAiThink") === "1"; } catch (_) {}   // по умолчанию выкл: отвечает самая умная (GPT думает молча)
 const aiCur = () => AI.models.find((m) => m.id === AI.model) || null;
 const aiFine = matchMedia("(pointer:fine)").matches;
 function renderAi() {
@@ -2488,7 +2488,7 @@ function aiComp() {
   b.innerHTML = icon(busy ? "stop" : "up", busy ? 15 : 20);
   b.disabled = !busy && (!AI.info || !AI.info.access || !($("#aiInp").value.trim() || AI.files.length));
 }
-function aiThinkToggle() { AI.think = !AI.think; try { localStorage.setItem("trAiThink", AI.think ? "1" : "0"); } catch (_) {} hap(); aiComp(); toast(AI.think ? "Модель подумает перед ответом" : "Размышления выключены — ответ быстрее"); }
+function aiThinkToggle() { AI.think = !AI.think; try { localStorage.setItem("trAiThink", AI.think ? "1" : "0"); } catch (_) {} hap(); aiComp(); toast(AI.think ? "Модель подумает вслух — ход мыслей видно" : "Размышления выключены — отвечает самая умная модель"); }
 
 /* поле ввода */
 (() => {
