@@ -1870,7 +1870,17 @@ const disc = (v) => (Number(v) || 0) * (1 - (S.access.discount || 0) / 100);
 function yarCap(plan) {
   const y = (S.yarPlans || []).find((x) => x.plan === plan) || (plan === "week" ? (S.yarPlans || []).find((x) => x.plan === "day") : null);
   if (!y) return "";
-  return `<div class="yar-cap">${icon("sparkle", 16)}<div><b>Нейросеть</b>: ${y.day} сообщ./день${y.img ? ` · ${y.img} картинок` : ""} · фото и файлы${y.ctx ? ` · помнит ${y.ctx} сообщ. диалога` : ""}</div></div>`;
+  const ms = y.models || [];
+  return `<div class="yar-cap${ms.length ? " pk" : ""}"${ms.length ? ` onclick="yarModels('${esc(plan)}')"` : ""}>${icon("sparkle", 16)}<div><b>Нейросеть</b>: ${y.day} сообщ./день${y.img ? ` · ${y.img} картинок` : ""} · фото и файлы${y.ctx ? ` · помнит ${y.ctx} сообщ. диалога` : ""}
+    ${ms.length ? `<div style="margin-top:5px"><b>Модели</b>: ${ms.slice(0, 4).map(esc).join(", ")}${ms.length > 4 ? ` <span class="muted">и ещё ${ms.length - 4} ›</span>` : ""}</div>` : ""}</div></div>`;
+}
+function yarModels(plan) {
+  const y = (S.yarPlans || []).find((x) => x.plan === plan) || (S.yarPlans || [])[0]; if (!y) return;
+  const nw = new Set(y.new || []);
+  sheet(`<h3>Нейросети в подписке</h3>
+    <div class="small muted" style="margin:-4px 2px 10px">На любом тарифе открыты все модели. В чате Yar можно выбрать любую или оставить «Авто» — ответит лучшая рабочая.
+      Тарифы отличаются лимитом сообщений${y.img ? ", картинками" : ""} и памятью диалога.</div>
+    <div class="card" style="padding:4px 14px">${(y.models || []).map((n, i) => `<div class="list-i"><span class="small muted" style="width:20px">${i + 1}</span><div class="f b">${esc(n)}${nw.has(n) ? ` <span class="badge ok">новая</span>` : ""}</div></div>`).join("")}</div>`);
 }
 function refLink() { return S.botUsername ? `https://t.me/${S.botUsername}?start=ref${S.user.id}` : ""; }
 function refHtml() {
@@ -2209,15 +2219,16 @@ async function admOverview() {
       <div class="card"><table class="tbl">
         <tr><td>Сессии</td><td class="b">${sys.sessions_ok ?? "—"} из ${sys.sessions_all ?? "—"}</td></tr>
         <tr><td>Опросов рынка</td><td>${sys.polls ?? "—"}${sys.tg_timeouts ? ` · таймаутов Telegram ${sys.tg_timeouts}` : ""}</td></tr>
-        <tr><td>Новых лотов найдено</td><td>${sys.found ?? 0} · из see.tg ${sys.see_new ?? 0}</td></tr>
-        <tr><td>Ушло в ленту</td><td class="b">${sys.published ?? 0}</td></tr>
+        <tr><td>Новых лотов${sys.started ? ` с ${esc(sys.started)}` : " с запуска"}</td><td>${sys.found ?? 0} · из see.tg ${sys.see_new ?? 0}</td></tr>
+        <tr><td>Ушло в ленту${sys.started ? ` с ${esc(sys.started)}` : " с запуска"}</td><td class="b">${sys.published ?? 0}</td></tr>
+        <tr><td>Проверка продавцов</td><td>из памяти ${sys.seller_cache ?? 0} · без проверки ${sys.unverified_pub ?? 0}${sys.prof_limited ? ` · <b>лимит Telegram на профили у ${sys.prof_limited} сессий</b>` : ""}</td></tr>
         <tr><td>Без владельца (пропущено)</td><td>${sys.no_owner ?? 0}</td></tr>
         <tr><td>@GiftTracerBot</td><td>запросов ${sys.owner_sent ?? 0} · найден ${sys.owner_found ?? 0} · скрыт ${sys.owner_hidden ?? 0} · молчит ${sys.owner_silent ?? 0}${sys.owner_limit ? ` · отказ ${sys.owner_limit}` : ""}</td></tr>
         <tr><td>Скорость</td><td>~${sys.detect_ms ?? 0} мс от листинга до ленты</td></tr>
         <tr><td>Зеркал</td><td>${sys.mirrors ?? 0}</td></tr>
         <tr><td>Уведомления в бот</td><td>${o.notify_users} польз.</td></tr>
         <tr><td>Активных промокодов</td><td>${o.promo_active}</td></tr></table></div>
-      ${sys.branches ? `<div class="sec">Ветки · с запуска</div>
+      ${sys.branches ? `<div class="sec">Ветки · с запуска${sys.started ? " " + esc(sys.started) : ""}</div>
       <div class="card"><table class="tbl">${[["cheap", "Ширп"], ["medium", "Средние"], ["expensive", "Дорогие"]].map(([k, n]) => { const b = sys.branches[k] || {}; const dr = Object.entries(b.drop || {}).sort((x, y) => y[1] - x[1]).slice(0, 4);
         return `<tr><td>${n}</td><td><b>${b.in || 0}</b> найдено → <b>${b.pub || 0}</b> в ленту${dr.length ? `<div class="small muted">отсев: ${dr.map(([r, v]) => esc(r) + " " + v).join(" · ")}</div>` : ""}</td></tr>`; }).join("")}
         <tr><td>Девушки</td><td><b>${sys.branches.girls || 0}</b> в ленту</td></tr></table></div>` : ""}
@@ -2227,14 +2238,15 @@ async function admOverview() {
         <div class="grid2"><button class="btn pri" onclick="admExport('sqlite',this)">${icon("down")}SQLite</button><button class="btn" onclick="admExport('csv',this)">${icon("down")}CSV (Excel)</button></div>
         <div id="expRes" class="small" style="margin-top:8px"></div></div>
       <div class="grid2">${kpi("NFT в базе", db.nft_total ?? 0, `+${db.nft_1h ?? 0} за час · +${db.nft_24h ?? 0} за сутки`)}${kpi("Владельцев", db.owners_total ?? 0, `+${db.owners_1h ?? 0} за час · +${db.owners_24h ?? 0} за сутки`)}
-      ${kpi("С ником", db.nft_with_user ?? 0, db.nft_total ? `${Math.round((db.nft_with_user || 0) / db.nft_total * 100)}% NFT` : "")}${kpi("Размер базы", (db.size_mb ?? 0) + " МБ", `ключей лотов ${(sys.seen_keys ?? 0).toLocaleString("ru-RU")} · очередь ${db.queue ?? 0}`)}</div>
+      ${kpi("Релейеры", db.relayers ?? 0, "скрыты из ленты")}${kpi("Размер базы", (db.size_mb ?? 0) + " МБ", `ключей лотов ${(sys.seen_keys ?? 0).toLocaleString("ru-RU")} · очередь ${db.queue ?? 0}`)}</div>
       <div class="card" style="margin-top:10px"><table class="tbl">
         <tr><td>Лотов в ленте</td><td class="b">${db.lots_1h ?? 0} за час · ${db.lots_24h ?? 0} за сутки · всего ${db.lots_total ?? 0}</td></tr>
         <tr><td>По веткам за сутки</td><td>Ширп ${bc.cheap || 0} · Средние ${bc.medium || 0} · Дорогие ${bc.expensive || 0}</td></tr>
         <tr><td>Взято лотов</td><td>${db.taken_total ?? 0}</td></tr>
         <tr><td>Премиум / платные ЛС</td><td>${db.premium ?? 0} / ${db.paid_dm ?? 0}</td></tr>
-        <tr><td>Продают повторно</td><td>${db.repeat ?? 0}</td></tr>
-        ${(db.top || []).length ? `<tr><td>Чаще всех продают</td><td>${db.top.map((t) => "@" + esc(t[0]) + " (" + t[1] + ")").join(", ")}</td></tr>` : ""}
+        <tr><td>Продают больше 1 NFT</td><td>${db.repeat ?? 0} владельцев</td></tr>
+        ${(db.top || []).length ? `<tr><td>Чаще всех продают</td><td>${db.top.map((t) => "@" + esc(t[0]) + " (" + t[1] + " NFT)").join(", ")}<div class="small muted">без релейеров · считаются разные NFT, повторы не в счёт</div></td></tr>` : ""}
+        ${(db.relayer_top || []).length ? `<tr><td>Релейеры</td><td class="muted">${db.relayer_top.map((t) => "@" + esc(t[0]) + " (" + t[1] + ")").join(", ")}</td></tr>` : ""}
         ${(db.cats || []).length ? `<tr><td>Коллекции</td><td>${db.cats.map((t) => esc(t[0]) + " " + t[1]).join(" · ")}</td></tr>` : ""}
       </table>${db.error ? `<div class="small muted">${esc(db.error)}</div>` : ""}</div>
       <div class="sec">Нейросети · проверка раз в 10 минут</div>
