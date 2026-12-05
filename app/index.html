@@ -2364,7 +2364,7 @@ async function admOverview() {
         <tr><td>Ушло в ленту${sys.started ? ` с ${esc(sys.started)}` : " с запуска"}</td><td class="b">${sys.published ?? 0}</td></tr>
         <tr><td>Проверка продавцов</td><td>из памяти ${sys.seller_cache ?? 0} · без проверки ${sys.unverified_pub ?? 0}${sys.prof_limited ? ` · <b>лимит Telegram на профили у ${sys.prof_limited} сессий</b>` : ""}${sys.nick_budget != null ? ` · могут искать ники: ${sys.nick_budget}` : ""}</td></tr>
         <tr><td>Без владельца (пропущено)</td><td>${sys.no_owner ?? 0}</td></tr>
-        <tr><td>@GiftTracerBot</td><td>запросов ${sys.owner_sent ?? 0} · найден ${sys.owner_found ?? 0} · скрыт ${sys.owner_hidden ?? 0} · молчит ${sys.owner_silent ?? 0}${sys.owner_limit ? ` · отказ ${sys.owner_limit}` : ""}</td></tr>
+        <tr><td>Поиск владельца</td><td>запросов ${sys.owner_sent ?? 0} · найден ${sys.owner_found ?? 0} · скрыт ${sys.owner_hidden ?? 0} · молчит ${sys.owner_silent ?? 0}${sys.owner_limit ? ` · отказ ${sys.owner_limit}` : ""}</td></tr>
         <tr><td>Скорость</td><td>~${sys.detect_ms ?? 0} мс от листинга до ленты</td></tr>
         <tr><td>Зеркал</td><td>${sys.mirrors ?? 0}</td></tr>
         <tr><td>Уведомления в бот</td><td>${o.notify_users} польз.</td></tr>
