@@ -328,6 +328,152 @@ background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,#000),colo
 .pgwait{text-align:center;padding:34px 18px 30px;color:var(--tx2);border:1px dashed color-mix(in srgb,var(--accent) 30%,var(--line));border-radius:24px;margin-bottom:10px}
 .pgwait .ld{width:50px;height:50px;margin:0 auto 16px;border-radius:50%;border:3px solid color-mix(in srgb,var(--accent) 22%,transparent);border-top-color:var(--accent);animation:spin 1s linear infinite;box-shadow:0 0 24px -6px var(--accent)}
 .pgwait h2{color:var(--tx);font-size:19px;font-weight:850;margin-bottom:6px}
+/* HOT, ЧС, статистика */
+.badge.hot{background:linear-gradient(135deg,#ffb020,#ff5a1f 45%,#ff2442);color:#fff;text-shadow:0 1px 2px #0005;animation:hotP 1.8s ease-in-out infinite}
+@keyframes hotP{0%,100%{box-shadow:0 0 8px -3px #ff5a1f}50%{box-shadow:0 0 16px 0 #ff5a1fbb}}
+.blb{width:32px;height:32px;border-radius:11px;display:grid;place-items:center;flex:none;color:var(--tx3);background:var(--card2);border:1px solid var(--line)}
+.blb:active{transform:scale(.92)}
+.st-hero{display:flex;align-items:center;gap:14px;padding:16px;border-radius:24px;margin-bottom:10px;border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);
+background:radial-gradient(120% 140% at 100% 0%,color-mix(in srgb,var(--accent) 30%,transparent),transparent 60%),var(--card)}
+.st-hero .n{font-size:44px;font-weight:900;letter-spacing:-1.5px;line-height:1;text-shadow:0 0 24px color-mix(in srgb,var(--accent) 60%,transparent)}
+.st-rank{margin-left:auto;text-align:center;padding:10px 12px;border-radius:16px;background:color-mix(in srgb,var(--bg) 50%,transparent);border:1px solid var(--line)}
+.st-rank b{display:block;font-size:22px}
+.hrs{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:10px}
+.hrs i{height:26px;border-radius:4px;background:var(--accent)}
+.hbar{display:flex;align-items:center;gap:10px;margin:8px 0;font-size:13px}
+.hbar .l{width:78px;flex:none;color:var(--tx2)}
+.hbar .t{flex:1;height:10px;border-radius:6px;background:var(--card2);overflow:hidden}
+.hbar .t i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 50%,transparent),var(--accent))}
+.hbar b{min-width:28px;text-align:right}
+.yar-cap{margin-top:10px;padding:9px 11px;border-radius:13px;background:color-mix(in srgb,var(--accent) 8%,var(--card2));border:1px solid var(--line);font-size:12.5px;color:var(--tx2);display:flex;gap:8px;align-items:flex-start}
+.yar-cap svg{color:var(--accent);margin-top:1px}
+.yar-cap b{color:var(--tx)}
+/* ───── Yar: ИИ-чат на весь экран ───── */
+body.ai-on{padding-bottom:0;overflow:hidden;height:var(--tg-viewport-height,100dvh)}
+body.ai-on .hdr,body.ai-on .tabs,body.ai-on .fx .ring,body.ai-on .fx i{display:none}
+#p-ai{padding:0;height:var(--tg-viewport-height,100dvh);flex-direction:column;animation:none}
+#p-ai.on{display:flex}
+.ai-top{display:flex;align-items:center;gap:4px;padding:8px 10px 6px;flex:none;position:relative;z-index:2}
+.ai-ib{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;color:var(--tx2);flex:none}
+.ai-ib:active{background:var(--card2);transform:scale(.94)}
+.ai-model{margin:0 auto;display:flex;align-items:center;gap:6px;font-weight:850;font-size:16.5px;padding:8px 12px;border-radius:14px;max-width:60vw}
+.ai-model:active{background:var(--card2)}
+.ai-model .sd{width:7px;height:7px;border-radius:50%;flex:none}
+.ai-msgs{flex:1;overflow-y:auto;padding:4px 16px 18px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.ai-comp{flex:none;padding:6px 10px calc(10px + env(safe-area-inset-bottom))}
+.ai-box{background:color-mix(in srgb,var(--card) 92%,#fff 3%);border:1px solid var(--line);border-radius:26px;padding:10px 8px 8px 14px;box-shadow:0 14px 34px -16px #000;transition:border-color .2s}
+.ai-box:focus-within{border-color:color-mix(in srgb,var(--accent) 40%,var(--line))}
+#aiInp{display:block;width:100%;background:none;border:0;outline:none;resize:none;max-height:168px;line-height:1.45;font-size:16px;padding:4px 4px 2px 2px;color:var(--tx)}
+#aiInp::placeholder{color:var(--tx3)}
+.ai-row{display:flex;align-items:center;gap:6px;margin-top:6px}
+.ai-chip{height:34px;padding:0 12px;border-radius:999px;border:1px solid var(--line);font-size:13px;font-weight:700;color:var(--tx2);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.ai-chip svg{width:16px;height:16px}
+.ai-chip.on{color:var(--tx);border-color:color-mix(in srgb,var(--accent) 55%,transparent);background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.ai-plus{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--tx2);flex:none}
+.ai-send{width:38px;height:38px;border-radius:50%;background:var(--tx);color:var(--bg);display:grid;place-items:center;margin-left:auto;flex:none;transition:transform .15s,opacity .2s}
+.ai-send svg{stroke-width:2.6}
+.ai-send:active{transform:scale(.9)}
+.ai-send[disabled]{opacity:.25}
+.ai-send.stop svg{fill:currentColor;stroke:none;width:15px;height:15px}
+.ai-files{display:flex;gap:8px;overflow-x:auto;padding:0 2px 8px;scrollbar-width:none}
+.ai-files:empty{display:none}
+.ai-f{position:relative;flex:none;height:56px;min-width:56px;max-width:180px;border-radius:14px;background:var(--card2);border:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 10px;font-size:12px;overflow:hidden}
+.ai-f img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ai-f .x{position:absolute;top:3px;right:3px;width:20px;height:20px;border-radius:50%;background:#000a;color:#fff;display:grid;place-items:center;z-index:1}
+.ai-f .x svg{width:12px;height:12px}
+.ai-f.img{width:56px;padding:0}
+.ai-hint{text-align:center;font-size:11px;color:var(--tx3);margin-top:7px}
+/* сообщения */
+.m-u{display:flex;flex-direction:column;align-items:flex-end;margin:16px 0 6px;animation:mIn .28s var(--ease)}
+.m-u .bub{max-width:84%;background:var(--card2);border:1px solid var(--line);padding:10px 14px;border-radius:22px 22px 6px 22px;white-space:pre-wrap;word-break:break-word;font-size:15px;line-height:1.45}
+.m-u .ats{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end;margin-bottom:6px;max-width:84%}
+.m-u .ats img{width:92px;height:92px;object-fit:cover;border-radius:16px;border:1px solid var(--line)}
+.m-u .ats span{display:inline-flex;align-items:center;gap:6px;padding:8px 11px;border-radius:14px;background:var(--card2);border:1px solid var(--line);font-size:12.5px;max-width:200px}
+@keyframes mIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.m-a{margin:14px 0 22px;animation:mIn .3s var(--ease)}
+.m-a .who{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;color:var(--tx2);margin-bottom:8px}
+.orb{width:24px;height:24px;border-radius:50%;flex:none;position:relative;background:conic-gradient(from 0deg,#ff2442,#ff8a3d,#ffd25a,#b26bff,#3cc8ff,#ff2442);box-shadow:0 0 12px -2px color-mix(in srgb,var(--accent) 70%,transparent)}
+.orb::after{content:"";position:absolute;inset:3px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffffcc,transparent 45%),var(--bg)}
+.run .orb,.orb.big{animation:orbS 2.4s linear infinite}
+.run .orb{box-shadow:0 0 18px 2px color-mix(in srgb,#b26bff 55%,transparent),0 0 30px 4px color-mix(in srgb,var(--accent) 35%,transparent)}
+@keyframes orbS{to{transform:rotate(360deg)}}
+.orb.big{width:68px;height:68px;margin:0 auto 18px;box-shadow:0 0 40px 4px color-mix(in srgb,var(--accent) 45%,transparent),0 0 70px 10px color-mix(in srgb,#b26bff 25%,transparent)}
+.orb.big::after{inset:6px}
+.think{margin:0 0 10px}
+.th-h{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--tx2);padding:3px 0;cursor:pointer;user-select:none}
+.th-h svg{width:16px;height:16px;transition:transform .25s}
+.think.open .th-h .cv{transform:rotate(180deg)}
+.shim{background:linear-gradient(100deg,var(--tx3) 20%,var(--tx) 40%,#d9b8ff 50%,var(--tx) 60%,var(--tx3) 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimA 1.8s linear infinite}
+@keyframes shimA{from{background-position:150% 0}to{background-position:-100% 0}}
+.th-b{display:none;border-left:2px solid color-mix(in srgb,var(--accent) 35%,var(--line));padding:2px 0 2px 12px;margin:6px 0 4px 2px;font-size:13.5px;line-height:1.5;color:var(--tx3);white-space:pre-wrap;word-break:break-word}
+.think.open .th-b{display:block}
+.think.live .th-b{display:block;max-height:7.6em;overflow:hidden;color:var(--tx2)}
+.think.live .th-b.ovf{-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}
+.dots{display:inline-flex;gap:4px;padding:6px 0}
+.dots i{width:7px;height:7px;border-radius:50%;background:var(--tx3);animation:dotB 1.2s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dotB{0%,80%,100%{opacity:.3;transform:none}40%{opacity:1;transform:translateY(-3px)}}
+.m-a .err{color:var(--bad);font-size:14px;padding:8px 12px;border-radius:12px;background:color-mix(in srgb,var(--bad) 10%,transparent);display:inline-block}
+.m-a .acts2{display:flex;gap:2px;margin-top:6px;opacity:.75}
+.m-a .acts2 button{height:30px;padding:0 8px;border-radius:9px;color:var(--tx3);display:inline-flex;align-items:center;gap:5px;font-size:12px}
+.m-a .acts2 button svg{width:15px;height:15px}
+.m-a .acts2 button:active{background:var(--card2)}
+.gen img{display:block;width:100%;max-width:380px;border-radius:20px;border:1px solid var(--line);cursor:pointer}
+.gen .ph2{width:100%;max-width:380px;aspect-ratio:1;border-radius:20px;background:linear-gradient(110deg,var(--card) 25%,color-mix(in srgb,#b26bff 18%,var(--card2)) 45%,color-mix(in srgb,var(--accent) 18%,var(--card2)) 55%,var(--card) 75%);background-size:300% 100%;animation:sh 1.6s infinite;border:1px solid var(--line)}
+/* markdown */
+.md{font-size:15.5px;line-height:1.62;word-break:break-word;color:var(--tx)}
+.md>*:last-child{margin-bottom:0}
+.md p{margin:0 0 11px}
+.md h1,.md h2,.md h3{font-size:17px;line-height:1.35;margin:16px 0 8px;font-weight:850}
+.md h1{font-size:19px}
+.md ul,.md ol{margin:0 0 11px;padding-left:22px}
+.md li{margin:4px 0}
+.md li::marker{color:var(--tx3)}
+.md strong{font-weight:800;color:var(--tx)}
+.md code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:.86em;background:var(--card2);padding:2px 6px;border-radius:7px;border:1px solid var(--line)}
+.md pre{background:color-mix(in srgb,#000 55%,var(--card));border:1px solid var(--line);border-radius:16px;margin:8px 0 13px;overflow:hidden}
+.md pre .ph{display:flex;justify-content:space-between;align-items:center;padding:7px 8px 7px 13px;font-size:12px;color:var(--tx3);border-bottom:1px solid var(--line);font-family:inherit}
+.md pre .ph button{display:inline-flex;align-items:center;gap:5px;color:var(--tx2);font-size:12px;font-weight:700;padding:3px 7px;border-radius:8px}
+.md pre .ph button svg{width:14px;height:14px}
+.md pre code{display:block;padding:12px 13px;overflow-x:auto;background:none;border:0;white-space:pre;font-size:12.8px;line-height:1.55;border-radius:0}
+.md .tw{overflow-x:auto;margin:6px 0 13px;border:1px solid var(--line);border-radius:14px}
+.md table{border-collapse:collapse;font-size:13.5px;min-width:100%}
+.md th,.md td{border-bottom:1px solid var(--line);padding:8px 11px;text-align:left;vertical-align:top}
+.md tr:last-child td{border-bottom:0}
+.md th{background:var(--card2);font-weight:800;white-space:nowrap}
+.md a{color:var(--accent);text-decoration:none;font-weight:600}
+.md blockquote{border-left:3px solid var(--accent);padding:2px 0 2px 12px;color:var(--tx2);margin:0 0 11px}
+.md hr{border:0;border-top:1px solid var(--line);margin:14px 0}
+.md .cur{display:inline-block;width:9px;height:9px;border-radius:50%;margin-left:4px;background:var(--tx);vertical-align:1px;animation:curP 1s ease-in-out infinite}
+@keyframes curP{50%{opacity:.25;transform:scale(.7)}}
+/* пусто и замок */
+.ai-empty{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:20px 6px 10px}
+.ai-empty h2{font-size:25px;font-weight:850;letter-spacing:-.4px;margin-bottom:6px}
+.ai-sugg{display:flex;flex-direction:column;gap:8px;margin-top:22px;width:100%;max-width:420px}
+.ai-sugg button{text-align:left;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:14px;color:var(--tx2);display:flex;gap:10px;align-items:center}
+.ai-sugg button svg{color:var(--accent);flex:none}
+.ai-sugg button:active{transform:scale(.98)}
+/* выбор модели */
+.mdl{display:flex;gap:12px;align-items:flex-start;padding:12px;border-radius:18px;border:1px solid transparent;margin-bottom:6px;cursor:pointer;position:relative}
+.mdl.on{background:color-mix(in srgb,var(--accent) 10%,var(--card));border-color:color-mix(in srgb,var(--accent) 40%,transparent)}
+.mdl.lock{opacity:.62}
+.mdl .mi{width:40px;height:40px;border-radius:13px;display:grid;place-items:center;flex:none;color:#fff;background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 60%,#b26bff),color-mix(in srgb,var(--accent) 25%,#000))}
+.mdl .nm{font-weight:850;font-size:15.5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.mdl .tg2{font-size:11px;font-weight:750;padding:2px 7px;border-radius:7px;background:var(--card2);color:var(--tx2)}
+.mdl .ds{font-size:12.5px;color:var(--tx2);margin-top:3px;line-height:1.4}
+.mdl .up{display:flex;align-items:center;gap:7px;margin-top:7px;font-size:11.5px;color:var(--tx3);white-space:nowrap}
+.mdl .up .upb{margin-left:auto}
+.upb{display:flex;gap:1.5px;align-items:flex-end;height:12px}
+.upb i{width:3px;height:12px;border-radius:2px;background:var(--card2)}
+.sd.up,.upb i.up{background:var(--ok)}.sd.unstable,.upb i.mid{background:var(--warn)}.sd.down,.upb i.dn{background:var(--bad)}.sd.unknown{background:var(--tx3)}
+.lim{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 4px}
+.lim div{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:9px;text-align:center}
+.lim b{display:block;font-size:16px}.lim span{font-size:11px;color:var(--tx2)}
+.chl{display:flex;align-items:center;gap:10px;padding:11px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.chl:last-child{border-bottom:0}
+.chl.on .t1{color:var(--accent)}
+.chl .t1{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chl .t2{font-size:11.5px;color:var(--tx3)}
 [data-theme=platinum] .fx{background:var(--bg)}[data-theme=platinum] .fx i,[data-theme=platinum] .fx .ring{display:none}
 </style>
 </head>
@@ -353,11 +499,36 @@ background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,#000),colo
 <section class="page" id="p-me"><div id="meBox"></div></section>
 <section class="page" id="p-luck"><div id="luckBox"></div></section>
 <section class="page" id="p-admin"><div id="adminBox"></div></section>
+<section class="page" id="p-stats"><div id="statsBox"></div></section>
+<section class="page" id="p-ai">
+  <div class="ai-top">
+    <button class="ai-ib" onclick="go('feed')" aria-label="Назад"><span data-ic="back"></span></button>
+    <button class="ai-ib" onclick="aiChats()" aria-label="Чаты"><span data-ic="menu"></span></button>
+    <button class="ai-model" id="aiModelBtn" onclick="aiPicker()"><span class="sd unknown" id="aiModelDot"></span><span class="ell" id="aiModelName">Yar</span><span data-ic="chevd"></span></button>
+    <button class="ai-ib" onclick="aiMemory()" aria-label="Память"><span data-ic="brain"></span></button>
+    <button class="ai-ib" onclick="aiNew()" aria-label="Новый чат"><span data-ic="edit"></span></button>
+  </div>
+  <div class="ai-msgs" id="aiMsgs"></div>
+  <div class="ai-comp">
+    <div class="ai-files" id="aiFiles"></div>
+    <div class="ai-box">
+      <textarea id="aiInp" rows="1" placeholder="Спроси Yar…" maxlength="12000"></textarea>
+      <div class="ai-row">
+        <button class="ai-plus" id="aiPlus" onclick="$('#aiFile').click()" aria-label="Файл"><span data-ic="plus"></span></button>
+        <button class="ai-chip" id="aiThink" onclick="aiThinkToggle()"><span data-ic="brain"></span>Думать</button>
+        <button class="ai-send" id="aiSend" onclick="aiSendOrStop()" disabled aria-label="Отправить"><span data-ic="up"></span></button>
+      </div>
+    </div>
+    <div class="ai-hint" id="aiHint">Yar может ошибаться — проверяй важное</div>
+    <input type="file" id="aiFile" multiple hidden accept="image/*,.pdf,.docx,.xlsx,.pptx,.txt,.md,.csv,.tsv,.json,.log,.py,.js,.ts,.html,.css,.xml,.yml,.yaml,.sql,.sh,.java,.kt,.c,.cpp,.cs,.go,.rs,.php,.rb,.swift,.lua,.toml,.ini,.srt">
+  </div>
+</section>
 
 <nav class="tabs" id="tabs">
   <button class="tab on" data-p="feed"><span data-ic="home"></span>Главная<span class="bd" id="bdFeed"></span></button>
   <button class="tab" data-p="filters"><span data-ic="sliders"></span>Фильтры</button>
   <button class="tab" data-p="mine"><span data-ic="bookmark"></span>Мои</button>
+  <button class="tab" data-p="ai"><span data-ic="sparkle"></span>Yar</button>
   <button class="tab" data-p="me"><span data-ic="user"></span>Профиль</button>
   <button class="tab" data-p="admin" id="admTab" style="display:none"><span data-ic="shield"></span>Админ</button>
 </nav>
@@ -416,6 +587,20 @@ const IC = {
   home: '<path d="M3 11 12 3l9 8"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/>',
   bookmark: '<path d="M6 3h12v18l-6-4-6 4z"/>',
   chev: '<path d="m9 6 6 6-6 6"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
+  share: '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/>',
+  chart: '<path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/>',
+  fire: '<path d="M12 22c4 0 7-3 7-7 0-3-2-5-3-7-1 2-2 3-4 3 1-3 0-6-3-9 0 4-4 6-4 11 0 5 3 9 7 9z"/>',
+  brain: '<path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 3 3h1V3z"/><path d="M15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-3 3h-1V3z"/>',
+  clip: '<path d="m21 11-8.5 8.5a5 5 0 0 1-7-7L14 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L15 7"/>',
+  up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
+  stop: '<rect x="6" y="6" width="12" height="12" rx="2.5"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h10"/>',
+  trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
+  img: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
+  file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>',
+  chevd: '<path d="m6 9 6 6 6-6"/>',
+  back: '<path d="m15 6-6 6 6 6"/>',
 };
 const icon = (n, s) => `<svg class="i" viewBox="0 0 24 24" ${s ? `style="width:${s}px;height:${s}px"` : ""}>${IC[n] || ""}</svg>`;
 $$("[data-ic]").forEach((e) => { e.outerHTML = icon(e.dataset.ic); });
@@ -453,7 +638,7 @@ async function discoverApi() {
 class ApiErr extends Error { constructor(m, s) { super(m); this.status = s; } }
 // сбои на пути до сервера (Cloudflare 52x, 502–504, обрыв сети): повторяем запрос сам, пользователь их не видит
 const GATEWAY = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 527, 530]);
-const NO_RETRY = /\/api\/v2\/(pay|ref\/withdraw|luck\/create)/;
+const NO_RETRY = /\/api\/v2\/(pay|ref\/withdraw|luck\/create|ai\/send)/;
 const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 async function api(path, opt = {}, retry = true, tries = 0) {
   if (!API) { const d = await discoverApi(); if (d) API = d; }
@@ -695,13 +880,14 @@ function lotHtml(it, opts = {}) {
         <div class="price"><b>${num(it.price_ton)}</b><span class="ton">TON</span>
           ${drop ? `<span class="badge bad">${icon("down", 12)} было ${num(it.drop_from)}</span>` : ""}
           ${disc ? `<span class="badge ok">−${num(it.discount_pct, 0)}% флор</span>` : ""}</div>
-        <div class="meta">${mine && !opts.pager ? `<span class="badge ok">${icon("check", 12)} Твой</span>` : ""}${it.old ? `<span class="badge">${icon("clock", 12)} старый лот</span>` : ""}<span ${it._at ? `data-at="${it._at}"` : ""}>${ago(it._at ? ageNow(it) : it.age || 0)}</span></div>
+        <div class="meta">${it.hot ? `<span class="badge hot">🔥 HOT</span>` : ""}${mine && !opts.pager ? `<span class="badge ok">${icon("check", 12)} Твой</span>` : ""}${it.old ? `<span class="badge">${icon("clock", 12)} старый лот</span>` : ""}<span ${it._at ? `data-at="${it._at}"` : ""}>${ago(it._at ? ageNow(it) : it.age || 0)}</span></div>
       </div></div>
     <div class="traits">${trait("Модель", it.model, it.model_rarity)}${trait("Фон", it.backdrop, it.backdrop_rarity)}${trait("Узор", it.pattern, it.pattern_rarity)}</div>
     <div class="seller"><div class="ava">${esc((name[0] || "?").toUpperCase())}${ava}</div>
       <div style="flex:1;min-width:0"><div class="b ell">${who}${it.seller_premium ? ` <span style="color:#a78bfa">${icon("star", 13)}</span>` : ""}</div>
         <div class="small muted">NFT в профиле: ${it.seller_nft || 0}${it.seller_female ? " · девушка" : ""}${it.seller_paid_dm ? ` · <span style="color:var(--warn)">ЛС платные${it.seller_paid_stars ? ` ${it.seller_paid_stars}⭐` : ""}</span>` : ""}${Number(it.seller_usernames) > 1 ? ` · юзов: ${it.seller_usernames}` : ""}</div>
         ${bio ? `<div class="small" style="margin-top:4px;color:var(--tx2);white-space:pre-line;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical">${esc(bio)}</div>` : ""}</div>
+      ${mine || opts.history ? "" : `<button class="blb" title="В ЧС" onclick="blAsk(${it.id})">${icon("ban", 16)}</button>`}
     </div>
     ${pins ? `<div class="pins">${pins}</div>` : ""}
     ${opts.pager ? (mine ? `<div class="acts">
@@ -734,14 +920,16 @@ function fillTpl(it) {
   return t.replace(/\{(\w+)\}/g, (m, k) => (k in map ? String(map[k] ?? "") : m));
 }
 function findItem(id) { return S.items.get(id) || (S.hist || []).find((x) => x.id === id); }
-async function writeSeller(id) {
-  const it = findItem(id); if (!it) return;
+function writeSeller(id) {
+  const it = findItem(id) || (S.pg && S.pg.snap.get(id)); if (!it) return;
   const text = fillTpl(it).trim();
-  if (text && S.settings.ui.autoCopy !== false) copy(text);
+  if (text) copy(text);                     // шаблон в буфер — вставишь в чат одним касанием
   hap("medium");
-  if (it.seller_username) openLink(`https://t.me/${it.seller_username}${text ? `?text=${encodeURIComponent(text)}` : ""}`);
-  else if (it.owner_url) openLink(it.owner_url);
-  else toast(text ? "У продавца нет юзернейма — шаблон скопирован" : "У продавца нет юзернейма");
+  const url = it.seller_username ? `https://t.me/${it.seller_username}` : it.owner_url;
+  if (!url) { toast(text ? "У продавца нет юзернейма — шаблон скопирован" : "У продавца нет юзернейма"); return; }
+  if (text) toast("Шаблон скопирован — вставь его в чат", "ok");
+  // чистая ссылка на профиль: с ?text= Telegram на iPhone висел на вечной загрузке
+  setTimeout(() => openLink(url), text ? 350 : 0);
 }
 async function copyTpl(id) { const it = findItem(id); if (!it) return; const t = fillTpl(it).trim(); if (!t) { toast("Шаблон пустой — задай его в Профиле"); return; } if (await copy(t)) { toast("Шаблон скопирован", "ok"); hap(); } }
 
@@ -1202,7 +1390,7 @@ function renderFilters() {
   <div class="sec">Свои ветки</div>
   <div class="card">
     ${brs.length ? brs.map((b) => `<div class="row" style="gap:8px;margin-bottom:8px"><div style="flex:1;min-width:0"><div class="b ell">${esc(b.name)}</div><div class="small muted ell">${esc(brSummary(b.tr))}</div></div>
-      <button class="btn sm" onclick="brEdit('${esc(b.id)}')">${icon("edit")}</button><button class="btn sm bad" onclick="brDelete('${esc(b.id)}')">${icon("x")}</button></div>`).join("") : `<div class="small muted" style="margin-bottom:8px">Настрой фильтры ниже и сохрани их как отдельную ветку — она появится на Главной рядом с Ширпом и Дорогими.</div>`}
+      <button class="btn sm" title="Поделиться" onclick="brShare('${esc(b.id)}',this)">${icon("share")}</button><button class="btn sm" onclick="brEdit('${esc(b.id)}')">${icon("edit")}</button><button class="btn sm bad" onclick="brDelete('${esc(b.id)}')">${icon("x")}</button></div>`).join("") : `<div class="small muted" style="margin-bottom:8px">Настрой фильтры ниже и сохрани их как отдельную ветку — она появится на Главной рядом с Ширпом и Дорогими.</div>`}
     ${editing ? `<div class="small" style="margin:4px 0 8px;color:var(--accent)">Меняешь ветку «${esc(editing.name)}» — поправь фильтры ниже и сохрани.</div>` : ""}
     <input class="inp" id="brName" maxlength="24" placeholder="Название ветки, например «Дешёвые девушки»" value="${esc(editing ? editing.name : "")}" style="margin-bottom:8px">
     <div class="row" style="gap:8px"><button class="btn pri" style="flex:1" onclick="brSave(this)">${icon("plus")}${editing ? "Сохранить ветку" : "Создать ветку из этих фильтров"}</button>
@@ -1297,9 +1485,110 @@ function applyPick() { setTr({ [S.pick.key]: [...S.pick.sel] }); closeSheet(); }
 /* ───── Мои лоты ───── */
 S.histKind = "taken";
 if (S.histKind === "fav") S.histKind = "taken";
+/* ───── личный ЧС ───── */
+function blAsk(id) {
+  const it = findItem(id) || (S.pg && S.pg.snap.get(id)); if (!it) return;
+  hap();
+  sheet(`<h3>${icon("ban", 20)} Скрыть из ленты</h3>
+    <button class="btn w" style="margin-bottom:8px;justify-content:flex-start" onclick="blAdd(${id},'seller',this)">${icon("user")}<span class="ell">Продавца ${esc(it.seller_name || "")}${it.seller_username ? " @" + esc(it.seller_username) : ""}</span></button>
+    <button class="btn w" style="justify-content:flex-start" onclick="blAdd(${id},'gift',this)">${icon("gift")}<span class="ell">Всю коллекцию ${esc(it.gift_name || "")}</span></button>
+    <div class="small muted" style="margin-top:12px">Скрытое больше не попадёт в твою ленту. Вернуть — Профиль → Мой ЧС.</div>`);
+}
+async function blAdd(id, kind, b) {
+  const it = findItem(id) || (S.pg && S.pg.snap.get(id)); b.disabled = true;
+  try {
+    await api("/api/v2/blacklist", { body: { listing_id: id, kind } });
+    closeSheet(); hap("success"); toast(kind === "gift" ? "Коллекция скрыта" : "Продавец в ЧС", "ok");
+    const hit = (x) => !x.mine && (kind === "gift" ? x.gift_name === it.gift_name
+      : (it.seller_id && x.seller_id === it.seller_id) || (it.seller_username && x.seller_username === it.seller_username) || x.id === id);
+    for (const [k, x] of S.items) if (hit(x)) { S.items.delete(k); if (!S.pg.ids.includes(k)) dropCard(k); }
+    if (S.section && S.pg.ids[S.pg.pos] === id) { S.pg.skipped.add(id); pgNext(true); } else if (S.section) renderFeed();
+  } catch (e) { toast(e.message, "bad"); b.disabled = false; }
+}
+async function blList() {
+  sheet(`<h3>${icon("ban", 20)} Мой ЧС</h3><div id="blBox"><div class="skel"></div></div>`);
+  try {
+    const j = await api("/api/v2/blacklist");
+    $("#blBox").innerHTML = j.items.length ? j.items.map((x) => `<div class="list-i"><span class="badge ${x.kind === "gift" ? "ac" : ""}">${x.kind === "gift" ? "коллекция" : "продавец"}</span>
+      <div class="f ell">${esc(x.label || x.key)}</div><button class="btn sm" onclick="blDel('${x.kind}','${esc(x.key)}')">Вернуть</button></div>`).join("") +
+      `<button class="btn bad w" style="margin-top:12px" onclick="blDel('all','')">Очистить весь ЧС</button>`
+      : `<div class="empty" style="padding:16px 0"><div class="ic">${icon("ban")}</div><div>Пусто. Скрыть продавца — кнопка ${icon("ban", 14)} в карточке лота</div></div>`;
+  } catch (e) { $("#blBox").innerHTML = `<div class="small muted">${esc(e.message)}</div>`; }
+}
+async function blDel(kind, key) {
+  if (kind === "all" && !confirm("Вернуть всех из ЧС?")) return;
+  try { await api("/api/v2/blacklist/remove", { body: { kind, key } }); hap(); S.cursor = 0; pollNow(); blList(); } catch (e) { toast(e.message, "bad"); }
+}
+
+/* ───── личная статистика ───── */
+function openStats(from) { S.statsFrom = from || S.page; go("stats"); }
+async function renderStats() {
+  const box = $("#statsBox");
+  box.innerHTML = `<div class="secbar"><button class="btn sm" onclick="go(S.statsFrom || 'mine')">‹ Назад</button><div class="t">Моя статистика</div></div><div class="skel"></div><div class="skel"></div>`;
+  try {
+    const s = await api(`/api/v2/mystats?tz=${new Date().getTimezoneOffset()}`);
+    const dmax = Math.max(1, ...s.days.map((d) => d[1])), hmax = Math.max(1, ...s.hours);
+    const c = s.cats || {}, ctot = Math.max(1, (c.cheap || 0) + (c.medium || 0) + (c.expensive || 0));
+    const tmax = Math.max(1, ...(s.top || []).map((t) => t[1]));
+    const dd = (k) => { const p = k.split("-"); return `${p[2]}.${p[1]}`; };
+    box.innerHTML = `<div class="secbar"><button class="btn sm" onclick="go(S.statsFrom || 'mine')">‹ Назад</button><div class="t">Моя статистика</div></div>
+    <div class="st-hero"><div><div class="n">${s.taken}</div><div class="small muted" style="margin-top:6px">${plural(s.taken, "лот взят", "лота взято", "лотов взято")} всего</div></div>
+      ${s.rank ? `<div class="st-rank"><b>#${s.rank}</b><span class="small muted">из ${s.players} за неделю</span></div>` : ""}</div>
+    <div class="grid2">${kpi("Сегодня", s.today, "")}${kpi("За неделю", s.week, `за месяц ${s.month}`)}
+      ${kpi("Сумма лотов", num(s.ton) + " TON", s.taken ? `в среднем ${num(s.avg)} TON` : "")}${kpi("Серия", `${s.streak} ${plural(s.streak, "день", "дня", "дней")}`, s.streak ? "подряд берёшь лоты" : "возьми лот сегодня")}
+      ${kpi("Реакция", s.react ? (s.react < 60 ? s.react + " сек" : Math.round(s.react / 60) + " мин") : "—", "от появления до «Взять»")}${kpi("🔥 HOT", s.hot, `девушки: ${s.girls}`)}</div>
+    <div class="card" style="margin-top:10px"><div class="b">Взято за 14 дней</div>
+      <div class="bars">${s.days.map((d) => `<div style="height:${Math.max(3, d[1] / dmax * 100)}%" title="${dd(d[0])}: ${d[1]}"></div>`).join("")}</div>
+      <div class="bars-l">${s.days.map((d, i) => `<span>${i % 2 ? "" : dd(d[0])}</span>`).join("")}</div></div>
+    <div class="card"><div class="row between"><div class="b">По часам</div>${s.best_hour != null ? `<span class="badge ac">${icon("clock", 12)} лучший час ${String(s.best_hour).padStart(2, "0")}:00</span>` : ""}</div>
+      <div class="hrs">${s.hours.map((h, i) => `<i style="opacity:${h ? 0.25 + 0.75 * h / hmax : 0.07}" title="${i}:00 — ${h}"></i>`).join("")}</div>
+      <div class="bars-l"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></div>
+    <div class="card"><div class="b" style="margin-bottom:4px">Ветки</div>
+      ${[["cheap", "Ширп"], ["medium", "Средние"], ["expensive", "Дорогие"]].map(([k, n]) => `<div class="hbar"><span class="l">${n}</span><span class="t"><i style="width:${(c[k] || 0) / ctot * 100}%"></i></span><b>${c[k] || 0}</b></div>`).join("")}</div>
+    ${(s.top || []).length ? `<div class="card"><div class="b" style="margin-bottom:4px">Любимые коллекции</div>
+      ${s.top.map((t) => `<div class="hbar"><span class="l ell">${esc(t[0])}</span><span class="t"><i style="width:${t[1] / tmax * 100}%"></i></span><b>${t[1]}</b></div>`).join("")}</div>` : ""}
+    ${s.best ? `<div class="card row" style="gap:12px">${gimg(s.best.slug, s.best.c, s.best.e, 64)}<div style="flex:1;min-width:0"><div class="small muted">Самый дорогой лот</div>
+      <div class="b ell" style="font-size:16px">${esc(s.best.gift)} #${s.best.num}</div><div class="b" style="color:var(--accent)">${num(s.best.price)} TON</div></div></div>` : ""}
+    <div class="card row between"><div><div class="b">Мой ЧС</div><div class="small muted">${s.blacklist} ${plural(s.blacklist, "запись", "записи", "записей")}</div></div><button class="btn sm" onclick="blList()">${icon("ban", 16)}Открыть</button></div>
+    <div class="small muted" style="margin:4px">Пропущено лотов: ${s.skipped}</div>`;
+  } catch (e) { box.querySelector(".skel") && (box.innerHTML += `<div class="empty">${esc(e.message)}</div>`); }
+}
+
+/* ───── поделиться веткой ───── */
+async function brShare(id, b) {
+  b && (b.disabled = true);
+  try {
+    const j = await api("/api/v2/branch/share", { body: { id } });
+    if (!j.link) { toast("Ссылка недоступна", "bad"); return; }
+    copy(j.link); hap("success");
+    const text = `Лови мою ветку «${j.name}» в Tracker — отслеживание NFT-подарков`;
+    openLink(`https://t.me/share/url?url=${encodeURIComponent(j.link)}&text=${encodeURIComponent(text)}`);
+    toast("Ссылка на ветку скопирована", "ok");
+  } catch (e) { toast(e.message, "bad"); } finally { b && (b.disabled = false); }
+}
+function brOffer(o) {
+  if (!o || S._offerShown === o.code) return;
+  S._offerShown = o.code;
+  sheet(`<h3>${icon("share", 20)} С тобой поделились веткой</h3>
+    <div class="card" style="margin-bottom:10px"><div class="b" style="font-size:17px">${esc(o.name)}</div><div class="small muted" style="margin-top:4px">${esc(brSummary(o.tr || {}))}</div>
+    <div class="small muted" style="margin-top:6px">от ${esc(o.from)}</div></div>
+    <button class="btn pri w" onclick="brImport('${esc(o.code)}',true,this)">${icon("plus")}Добавить себе</button>
+    <button class="btn ghost w" style="margin-top:6px" onclick="brImport('${esc(o.code)}',false,this)">Не надо</button>`);
+}
+async function brImport(code, accept, b) {
+  b.disabled = true;
+  try {
+    const j = await api("/api/v2/branch/import", { body: { code, accept } });
+    closeSheet();
+    if (accept && j.settings) { S.settings = j.settings; toast(`Ветка «${j.name}» на Главной`, "ok"); hap("success"); if (S.page === "feed") renderHome(); }
+  } catch (e) { toast(e.message, "bad"); b.disabled = false; }
+}
+
 async function renderMine() {
   const box = $("#mineBox");
-  box.innerHTML = `<div class="seg" style="margin-bottom:12px">${[["taken", "Взятые"], ["skipped", "Пропущенные"]].map(([k, n]) =>
+  box.innerHTML = `<div class="lk-entry" style="margin-bottom:12px" onclick="openStats('mine')"><div class="ic">${icon("chart", 22)}</div><div style="flex:1;min-width:0"><div class="b">Моя статистика</div>
+    <div class="small muted">Сколько взял, по дням и часам, место в топе</div></div>${icon("chev")}</div>
+  <div class="seg" style="margin-bottom:12px">${[["taken", "Взятые"], ["skipped", "Пропущенные"]].map(([k, n]) =>
     `<button class="${S.histKind === k ? "on" : ""}" onclick="S.histKind='${k}';renderMine()">${n}</button>`).join("")}</div><div id="histList"><div class="skel"></div></div>`;
   try {
     const j = await api(`/api/v2/history?kind=${S.histKind}`);
@@ -1341,10 +1630,16 @@ function renderMe() {
     <div class="row between"><div><div class="b" style="font-size:17px">${esc(p.title)}</div><div class="small muted">${p.days >= 7 || !p.days ? "Трекер + ИИ-поиск" : "Трекер"}</div></div>
     ${p.id === "month" ? `<span class="badge ac">${icon("crown", 13)} выгодно</span>` : ""}</div>
     <div class="pr"><span>💎 ${num(disc(p.ton))} TON</span><span>⭐ ${Math.ceil(disc(p.stars))}</span><span>₽ ${Math.round(disc(p.rub))}</span></div>
+    ${yarCap(p.id)}
     <button class="btn pri w" style="margin-top:12px" onclick="paySheet('${p.id}')">${icon("card")}Купить</button></div>`).join("")}
   <div class="small muted" style="margin:0 4px">Можно взять трекер за звёзды или рубли — сумма подставится сама.</div>
   <div class="lk-entry" style="margin-top:12px" onclick="go('luck')"><div class="ic">🎰</div><div style="flex:1;min-width:0"><div class="b">Лудка</div>
     <div class="small muted">Плати часть цены за шанс 1–80% — выиграй подписку</div></div>${icon("chev")}</div>
+
+  <div class="sec">Моё</div>
+  <div class="card" style="padding:4px 14px">
+    <div class="list-i" style="cursor:pointer" onclick="openStats('me')">${icon("chart")}<div class="f">Моя статистика</div>${icon("chev")}</div>
+    <div class="list-i" style="cursor:pointer" onclick="blList()">${icon("ban")}<div class="f">Мой ЧС</div><span class="small muted">скрытые продавцы и коллекции</span></div></div>
 
   <div class="sec">Рефералка</div>
   <div class="card" id="refBox">${refHtml()}</div>
@@ -1383,6 +1678,12 @@ function renderMe() {
   tplPrev(); loadMirrors(); refLoad();
 }
 const disc = (v) => (Number(v) || 0) * (1 - (S.access.discount || 0) / 100);
+function yarCap(plan) {
+  const y = (S.yarPlans || []).find((x) => x.plan === plan) || (plan === "week" ? (S.yarPlans || []).find((x) => x.plan === "day") : null);
+  if (!y) return "";
+  return `<div class="yar-cap">${icon("sparkle", 16)}<div>Нейросеть <b>Yar</b>: ${y.plan === "forever" ? "<b>все модели</b>, включая Yar Pro" : y.models.map((m) => `<b>${esc(m)}</b>`).join(", ")}
+    · ${y.day} сообщ./день${y.img ? ` · ${y.img} картинок` : ""} · фото и файлы${y.ctx ? ` · помнит ${y.ctx} сообщ. диалога` : ""}</div></div>`;
+}
 function refLink() { return S.botUsername ? `https://t.me/${S.botUsername}?start=ref${S.user.id}` : ""; }
 function refHtml() {
   const r = S.ref; if (!r) return `<div class="small muted">Загрузка…</div>`;
@@ -1651,10 +1952,10 @@ async function lkHistory() {
 }
 /* ───── Админка ───── */
 S.adm = "overview";
-const ADM = [["overview", "Обзор"], ["users", "Юзеры"], ["promo", "Промокоды"], ["payments", "Оплаты"], ["refs", "Рефералка"], ["mirrors", "Зеркала"], ["broadcast", "Рассылка"], ["config", "Настройки"]];
+const ADM = [["overview", "Обзор"], ["ai", "Нейросети"], ["users", "Юзеры"], ["promo", "Промокоды"], ["payments", "Оплаты"], ["refs", "Рефералка"], ["mirrors", "Зеркала"], ["broadcast", "Рассылка"], ["config", "Настройки"]];
 function renderAdmin() {
   $("#adminBox").innerHTML = `<div class="adm-tabs chips" style="flex-wrap:nowrap">${ADM.map(([k, n]) => `<button class="chip ${S.adm === k ? "on" : ""}" onclick="S.adm='${k}';renderAdmin()">${n}</button>`).join("")}</div><div id="admBody"><div class="skel"></div></div>`;
-  ({ overview: admOverview, users: admUsers, promo: admPromo, payments: admPayments, refs: admRefs, mirrors: admMirrors, broadcast: admBroadcast, config: admConfig })[S.adm]();
+  ({ overview: admOverview, ai: admAi, users: admUsers, promo: admPromo, payments: admPayments, refs: admRefs, mirrors: admMirrors, broadcast: admBroadcast, config: admConfig })[S.adm]();
 }
 const kpi = (t, v, s) => `<div class="kpi"><div>${t}</div><div>${v}</div>${s ? `<small>${s}</small>` : ""}</div>`;
 async function admExport(kind, b) {
@@ -1724,6 +2025,36 @@ async function admOverview() {
         <span class="small muted">${m.ok ? m.ms + " мс" : m.ok === false ? "не отвечает" : "проверка…"}</span></div>`).join("") || `<div class="small muted" style="padding:10px 0">Ключи не заданы</div>`}
         ${o.ai_stats && o.ai_stats.calls ? `<div class="small muted" style="padding:8px 0">Запросов ${o.ai_stats.calls} · успешно ${o.ai_stats.ok} · из кэша ${o.ai_stats.cache}</div>` : ""}</div>
       <button class="btn w" onclick="admOverview()">${icon("refresh")}Обновить</button>`;
+  } catch (e) { $("#admBody").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
+}
+async function admAi() {
+  try {
+    const o = await api("/api/v2/admin/ai");
+    const dmax = Math.max(1, ...(o.days || []).map((d) => d.msgs));
+    const days = (o.days || []).slice().reverse();
+    const prov = Object.entries(o.providers || {});
+    const b = o.budget || {};
+    $("#admBody").innerHTML = `
+      <div class="grid2">${kpi("Сообщений сегодня", o.today.msgs, `${o.today.users} польз. · картинок ${o.today.img}`)}${kpi("Сейчас отвечает", o.running, "запросов в работе")}
+      ${kpi("Чатов", o.chats, `у ${o.chat_users} польз.`)}${kpi("Память", o.memory_users, "польз. с фактами")}
+      ${kpi("Лимит чата / час", `${b.chat}/${b.chat_max}`, `проверка продавцов ${b.scan}/${b.scan_max}`)}${kpi("Запросов к API", (o.calls || {}).calls || 0, `ок ${(o.calls || {}).ok || 0} · ошибок ${(o.calls || {}).fail || 0}`)}</div>
+      ${days.length ? `<div class="card" style="margin-top:10px"><div class="b">Сообщений за 7 дней</div>
+        <div class="bars">${days.map((d) => `<div style="height:${Math.max(3, d.msgs / dmax * 100)}%" title="${d.day}: ${d.msgs} · ${d.users} польз."></div>`).join("")}</div>
+        <div class="bars-l">${days.map((d) => `<span>${d.day.slice(8)}.${d.day.slice(5, 7)}</span>`).join("")}</div></div>` : ""}
+      <div class="sec">Модели Yar · что видят пользователи</div>
+      <div class="card" style="padding:4px 14px">${(o.yar || []).map((y) => `<div class="list-i" style="align-items:flex-start"><span class="sd ${y.st}" style="width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none"></span>
+        <div class="f"><div class="b">${esc(y.name)} <span class="badge">${esc(y.tier)}</span>${y.available ? "" : ` <span class="badge bad">скрыта</span>`}</div>
+        <div class="small muted">${esc(y.label)}${y.uptime != null ? ` · аптайм ${num(y.uptime, 1)}%` : ""} · за сутки ${y.req} запр.${y.fail ? `, ошибок ${y.fail}` : ""}${y.avg ? ` · ~${num(y.avg, 1)} сек` : ""}</div>
+        <div class="small muted ell" style="opacity:.75">${y.chain.map(esc).join(" → ") || "нет моделей"}</div><div style="margin-top:5px">${upBars(y.hours)}</div></div></div>`).join("")}</div>
+      ${(o.top || []).length ? `<div class="sec">Активнее всех сегодня</div><div class="card" style="padding:4px 14px">${o.top.map((t) => `<div class="list-i"><div class="f"><div class="b">${esc(t.name || "ID " + t.id)}</div><div class="small muted">${t.username ? "@" + esc(t.username) + " · " : ""}ID ${t.id}</div></div><span class="b">${t.msgs}</span>${t.img ? `<span class="small muted">🎨 ${t.img}</span>` : ""}</div>`).join("")}</div>` : ""}
+      <div class="sec">Провайдеры</div>
+      <div class="card"><table class="tbl">${prov.map(([k, p]) => `<tr><td>${esc(k)}</td><td><b>${p.ok}</b> работают · ${p.down} не отвечают · всего ${p.total}</td></tr>`).join("")}
+        <tr><td>Лимиты Yar</td><td>${o.limits.per_min}/мин · в день ${Object.values(o.limits.day).join(" / ")} · картинок ${Object.values(o.limits.img).join(" / ")}</td></tr></table></div>
+      <div class="sec">Все модели · ${(o.models || []).filter((m) => m.ok).length} из ${(o.models || []).length} живы</div>
+      <div class="card" style="padding:4px 14px">${(o.models || []).map((m) => `<div class="list-i"><span class="dot ${m.ok ? "on" : ""}" style="${m.ok === false ? "background:var(--bad)" : ""}"></span>
+        <div class="f"><div class="b">${esc(m.name)} ${m.vision ? `<span class="badge">фото</span>` : ""}${m.image ? `<span class="badge ac">рисует</span>` : ""}</div><div class="small muted ell">${esc(m.provider)} · ${esc(m.id)}${m.err ? " · " + esc(m.err) : ""}</div></div>
+        <span class="small muted">${m.ok ? m.ms + " мс" : m.ok === false ? "не отвечает" : "—"}</span></div>`).join("")}</div>
+      <button class="btn w" onclick="admAi()">${icon("refresh")}Обновить</button>`;
   } catch (e) { $("#admBody").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 S.admQ = ""; S.admKind = "all";
@@ -1859,6 +2190,370 @@ async function saveConfig(b) {
   catch (e) { toast(e.message, "bad"); } finally { b.disabled = false; }
 }
 
+
+/* ───── Yar: ИИ-чат ───── */
+const AI = { info: null, models: [], model: "", chat: 0, msgs: [], job: "", files: [], think: true, loading: false, ver: 0 };
+try { AI.model = localStorage.getItem("trAiModel") || ""; AI.think = localStorage.getItem("trAiThink") !== "0"; } catch (_) {}
+const aiCur = () => AI.models.find((m) => m.id === AI.model) || null;
+const aiFine = matchMedia("(pointer:fine)").matches;
+function renderAi() {
+  aiTop(); aiDraw(); aiComp();
+  if (!AI.info || Date.now() - (AI.at || 0) > 60000) aiLoad();
+}
+async function aiLoad() {
+  if (AI.loading) return; AI.loading = true;
+  try {
+    const j = await api("/api/v2/ai/models");
+    AI.info = j; AI.models = j.models || []; AI.at = Date.now();
+    const cur = aiCur();
+    if (!cur || cur.locked) {
+      const ok = AI.models.filter((m) => !m.locked && !m.image).sort((a, b) => b.tier - a.tier);
+      AI.model = (ok[0] || AI.models[0] || {}).id || "";
+    }
+  } catch (e) { AI.err = e.message; }
+  finally { AI.loading = false; }
+  if (S.page === "ai") { aiTop(); aiDraw(); aiComp(); }
+}
+function aiTop() {
+  const m = aiCur();
+  $("#aiModelName").textContent = m ? m.name : "Yar";
+  $("#aiModelDot").className = "sd " + (m ? m.st : "unknown");
+}
+function aiComp() {
+  const m = aiCur(), busy = !!AI.job;
+  $(".ai-comp").style.display = AI.info && (!AI.info.access || !AI.info.enabled) ? "none" : "";
+  const t = $("#aiThink"); t.style.display = m && m.think ? "" : "none"; t.classList.toggle("on", AI.think);
+  $("#aiPlus").style.display = m && m.image ? "none" : "";
+  $("#aiInp").placeholder = m && m.image ? "Опиши, что нарисовать…" : `Спроси ${m ? m.name : "Yar"}…`;
+  const b = $("#aiSend");
+  b.classList.toggle("stop", busy);
+  b.innerHTML = icon(busy ? "stop" : "up", busy ? 15 : 20);
+  b.disabled = !busy && (!AI.info || !AI.info.access || !($("#aiInp").value.trim() || AI.files.length));
+}
+function aiThinkToggle() { AI.think = !AI.think; try { localStorage.setItem("trAiThink", AI.think ? "1" : "0"); } catch (_) {} hap(); aiComp(); toast(AI.think ? "Модель подумает перед ответом" : "Размышления выключены — ответ быстрее"); }
+
+/* поле ввода */
+(() => {
+  const inp = $("#aiInp");
+  const grow = () => { inp.style.height = "auto"; inp.style.height = Math.min(168, inp.scrollHeight) + "px"; };
+  inp.addEventListener("input", () => { grow(); aiComp(); });
+  inp.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && aiFine) { e.preventDefault(); aiSendOrStop(); } });
+  inp.addEventListener("focus", () => setTimeout(() => aiScroll(true), 300));
+  window.aiGrow = grow;
+  $("#aiFile").addEventListener("change", (e) => { aiAddFiles([...e.target.files]); e.target.value = ""; });
+  $("#aiMsgs").addEventListener("click", (e) => {
+    const a = e.target.closest("a.lnk"); if (a) { e.preventDefault(); openLink(a.dataset.u); return; }
+    const im = e.target.closest(".gen img"); if (im) openLink(im.src);
+  });
+})();
+
+/* файлы: фото сжимаем до 1600px, документы как есть */
+function aiImg(file) {
+  return new Promise((ok) => {
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onload = () => {
+      const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement("canvas");
+      c.width = Math.round(im.width * k); c.height = Math.round(im.height * k);
+      c.getContext("2d").drawImage(im, 0, 0, c.width, c.height);
+      const t = document.createElement("canvas"), tk = Math.min(1, 180 / Math.max(im.width, im.height));
+      t.width = Math.round(im.width * tk); t.height = Math.round(im.height * tk); t.getContext("2d").drawImage(im, 0, 0, t.width, t.height);
+      URL.revokeObjectURL(url);
+      ok({ data: c.toDataURL("image/jpeg", 0.85), thumb: t.toDataURL("image/jpeg", 0.7) });
+    };
+    im.onerror = () => { URL.revokeObjectURL(url); ok(null); };
+    im.src = url;
+  });
+}
+const aiRead = (file) => new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.onerror = () => ok(null); r.readAsDataURL(file); });
+async function aiAddFiles(list) {
+  const max = ((AI.info && AI.info.max_mb) || 16) * 1024 * 1024 * 0.72;
+  for (const f of list) {
+    if (AI.files.length >= 6) { toast("Не больше 6 файлов за раз"); break; }
+    const isImg = /^image\//.test(f.type) || /\.(jpe?g|png|webp|gif|heic|bmp)$/i.test(f.name);
+    let item = null;
+    if (isImg) { const r = await aiImg(f); if (r) item = { name: f.name.replace(/\.\w+$/, "") + ".jpg", type: "image/jpeg", kind: "img", data: r.data, thumb: r.thumb }; }
+    if (!item) {
+      if (f.size > 12 * 1024 * 1024) { toast(`${f.name}: больше 12 МБ`, "bad"); continue; }
+      const d = await aiRead(f); if (!d) { toast(`${f.name}: не прочитать`, "bad"); continue; }
+      item = { name: f.name, type: f.type || "application/octet-stream", kind: isImg ? "img" : "doc", data: d };
+    }
+    const total = AI.files.reduce((n, x) => n + x.data.length, 0) + item.data.length;
+    if (total > max) { toast("Файлы слишком большие — до ~11 МБ за раз", "bad"); break; }
+    AI.files.push(item);
+  }
+  aiFilesDraw(); aiComp(); hap();
+}
+function aiFilesDraw() {
+  $("#aiFiles").innerHTML = AI.files.map((f, i) => f.thumb
+    ? `<div class="ai-f img"><img src="${f.thumb}"><button class="x" onclick="aiRmFile(${i})">${icon("x")}</button></div>`
+    : `<div class="ai-f">${icon("file", 18)}<span class="ell">${esc(f.name)}</span><button class="x" onclick="aiRmFile(${i})">${icon("x")}</button></div>`).join("");
+}
+function aiRmFile(i) { AI.files.splice(i, 1); aiFilesDraw(); aiComp(); }
+
+/* markdown → html (безопасно: сначала экранируем) */
+function mdInline(t) {
+  const codes = [];
+  t = esc(t).replace(/`([^`\n]+)`/g, (m, c) => { codes.push(c); return `\u0000${codes.length - 1}\u0000`; });
+  t = t.replace(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)/g, (m, a, u) => `<a class="lnk" href="#" data-u="${u}">${a}</a>`)
+    .replace(/(^|[\s(])(https?:\/\/[^\s<)]+[^\s<).,!?:;])/g, (m, p, u) => `${p}<a class="lnk" href="#" data-u="${u}">${u.length > 48 ? u.slice(0, 45) + "…" : u}</a>`)
+    .replace(/\*\*([^*\n][^*]*?)\*\*/g, "<strong>$1</strong>").replace(/__([^_\n]+)__/g, "<strong>$1</strong>")
+    .replace(/(^|[^*\w])\*([^*\s][^*\n]*?)\*(?!\*)/g, "$1<em>$2</em>").replace(/~~([^~\n]+)~~/g, "<s>$1</s>")
+    .replace(/\n/g, "<br>");
+  return t.replace(/\u0000(\d+)\u0000/g, (m, i) => `<code>${codes[+i]}</code>`);
+}
+function mdRender(src) {
+  const L = String(src || "").replace(/\r/g, "").split("\n");
+  let out = "", i = 0, para = [], m;
+  const flush = () => { if (para.length) { out += `<p>${mdInline(para.join("\n"))}</p>`; para = []; } };
+  const liRx = /^(\s*)([-*+•]|\d{1,3}[.)])\s+(.*)$/;
+  while (i < L.length) {
+    const ln = L[i];
+    if ((m = ln.match(/^\s*```\s*([\w+#.-]*)\s*$/))) {
+      flush(); const code = []; i++;
+      while (i < L.length && !/^\s*```\s*$/.test(L[i])) code.push(L[i++]);
+      i++;
+      out += `<pre><div class="ph"><span>${esc(m[1] || "код")}</span><button onclick="aiCopyCode(this)">${icon("copy")}Копировать</button></div><code>${esc(code.join("\n"))}</code></pre>`;
+      continue;
+    }
+    if ((m = ln.match(/^(#{1,6})\s+(.*)$/))) { flush(); const h = Math.min(3, m[1].length); out += `<h${h}>${mdInline(m[2].replace(/\s*#+\s*$/, ""))}</h${h}>`; i++; continue; }
+    if (/^\s*(?:-\s*){3,}$|^\s*(?:\*\s*){3,}$|^\s*(?:_\s*){3,}$/.test(ln)) { flush(); out += "<hr>"; i++; continue; }
+    if (/^\s*>/.test(ln)) { flush(); const q = []; while (i < L.length && /^\s*>/.test(L[i])) q.push(L[i++].replace(/^\s*>\s?/, "")); out += `<blockquote>${mdInline(q.join("\n"))}</blockquote>`; continue; }
+    if (/^\s*\|.*\|\s*$/.test(ln) && i + 1 < L.length && /^\s*\|?\s*:?-{2,}/.test(L[i + 1])) {
+      flush(); const row = (l) => l.trim().replace(/^\|/, "").replace(/\|$/, "").split("|").map((c) => c.trim());
+      const head = row(ln), body = []; i += 2;
+      while (i < L.length && /^\s*\|/.test(L[i])) body.push(row(L[i++]));
+      out += `<div class="tw"><table><tr>${head.map((c) => `<th>${mdInline(c)}</th>`).join("")}</tr>${body.map((r) => `<tr>${head.map((_, k) => `<td>${mdInline(r[k] || "")}</td>`).join("")}</tr>`).join("")}</table></div>`;
+      continue;
+    }
+    if ((m = ln.match(liRx))) {
+      flush(); const ord = /\d/.test(m[2]), start = ord ? parseInt(m[2], 10) : 1, items = [];
+      while (i < L.length && (m = L[i].match(liRx)) && /\d/.test(m[2]) === ord) {
+        items.push(m[3]); i++;
+        while (i < L.length && L[i].trim() && !liRx.test(L[i]) && /^\s{2,}/.test(L[i])) items[items.length - 1] += "\n" + L[i++].trim();
+        while (i < L.length && (m = L[i].match(liRx)) && m[1].length >= 2) { items[items.length - 1] += "\n• " + m[3]; i++; }
+      }
+      out += ord ? `<ol${start !== 1 ? ` start="${start}"` : ""}>` : "<ul>";
+      out += items.map((x) => `<li>${mdInline(x)}</li>`).join("") + (ord ? "</ol>" : "</ul>");
+      continue;
+    }
+    if (!ln.trim()) { flush(); i++; continue; }
+    para.push(ln); i++;
+  }
+  flush();
+  return out;
+}
+function aiCopyCode(b) { const c = b.closest("pre").querySelector("code"); copy(c.textContent); b.innerHTML = icon("check") + "Готово"; hap(); setTimeout(() => (b.innerHTML = icon("copy") + "Копировать"), 1500); }
+
+/* сообщения */
+function aiEmpty() {
+  const inf = AI.info, m = aiCur();
+  if (!inf) return AI.err ? `<div class="ai-empty"><div class="orb big"></div><h2>Yar недоступен</h2><div class="small muted">${esc(AI.err)}</div><button class="btn pri" style="margin-top:16px" onclick="AI.err='';aiLoad();aiDraw()">${icon("refresh")}Повторить</button></div>`
+    : `<div class="ai-empty"><div class="orb big"></div><div class="small muted">Загрузка…</div></div>`;
+  if (!inf.access) return `<div class="ai-empty"><div class="orb big"></div><h2>Нейросеть Yar</h2>
+    <div class="small muted" style="max-width:300px">Свои модели: ответы, код, тексты, разбор фото и документов${(inf.plans || []).some((p) => p.img) ? ", рисование" : ""}. Доступна с любой подпиской.</div>
+    <div class="ai-sugg">${(inf.plans || []).map((p) => `<button onclick="go('me')">${icon("sparkle")}<span><b style="color:var(--tx)">${esc(p.title)}</b> — ${p.plan === "forever" ? "все модели" : p.models.map(esc).join(", ")} · ${p.day}/день</span></button>`).join("")}</div>
+    <button class="btn pri" style="margin-top:16px" onclick="go('me')">${icon("crown")}Выбрать тариф</button></div>`;
+  if (!inf.enabled) return `<div class="ai-empty"><div class="orb big"></div><h2>Скоро вернусь</h2><div class="small muted">Нейросети временно недоступны</div></div>`;
+  const sug = m && m.image ? [["img", "Нарисуй кота-самурая в неоновом Токио"], ["img", "Аватарка: красный лис в стиле аниме"], ["img", "Обложка для канала про NFT-подарки"]]
+    : m && m.id === "code" ? [["file", "Напиши парсер JSON на Python с обработкой ошибок"], ["file", "Объясни, что делает этот код — прикреплю скрин"], ["file", "Как ускорить запрос в SQLite?"]]
+    : [["sparkle", "Придумай короткое сообщение продавцу NFT-подарка"], ["sparkle", "Переведи на английский: «Подарок ещё продаётся?»"], ["sparkle", "Объясни простыми словами, что такое флор"], ["img", "Разбери скриншот — прикреплю фото"]];
+  return `<div class="ai-empty"><div class="orb big"></div><h2>Чем помочь?</h2><div class="small muted">${m ? `${esc(m.name)} · ${esc(m.tag)}` : ""}</div>
+    <div class="ai-sugg">${sug.map(([ic, t]) => `<button onclick="aiSugg(this)">${icon(ic)}<span>${esc(t)}</span></button>`).join("")}</div></div>`;
+}
+function aiSugg(b) { const t = b.querySelector("span").textContent; $("#aiInp").value = t; aiGrow(); aiComp(); $("#aiInp").focus(); }
+function aiUserHtml(u) {
+  const ats = (u.f || []).map((f) => f.src ? `<img src="${f.src}">` : `<span>${icon(f.k === "img" ? "img" : "file", 15)}<span class="ell">${esc(f.n)}</span></span>`).join("");
+  return `<div class="m-u">${ats ? `<div class="ats">${ats}</div>` : ""}${u.t ? `<div class="bub">${esc(u.t)}</div>` : ""}</div>`;
+}
+function aiThinkHtml(a) {
+  const live = a.run && !a.shown && a.phase !== "answer";
+  if (!a.th && !live) return "";
+  if (live && !a.th && !a.thinkOn) return "";
+  const secs = a.ts || (a.thEnd ? (a.thEnd - a.t0) / 1000 : 0);
+  const head = live ? `<span class="shim">Думает…</span>` : `<span>Думал ${secs >= 1 ? Math.round(secs) + " сек" : "пару секунд"}</span>${icon("chevd")}`;
+  return `<div class="think ${live ? "live" : ""} ${a.open ? "open" : ""}" ${live ? "" : `onclick="aiTh(this)"`}><div class="th-h">${live ? icon("sparkle") : icon("brain")}${head.replace('<svg class="i"', '<svg class="i cv"')}</div><div class="th-b">${esc(a.th || "")}</div></div>`;
+}
+function aiTh(el) { const i = +el.closest(".m-a").dataset.i, a = AI.msgs[i]; a.open = !a.open; el.classList.toggle("open", a.open); hap(); }
+function aiBody(a) {
+  if (a.image) {
+    if (a.img && a.img.length) return `<div class="gen">${a.img.map((u) => `<img src="${API}${u}" alt="">`).join("")}</div>`;
+    if (a.run) return `<div class="think live"><div class="th-h">${icon("sparkle")}<span class="shim">Рисует…</span></div></div><div class="gen"><div class="ph2"></div></div>`;
+  }
+  const txt = a.full ? a.full.slice(0, a.shown) : "";
+  let h = txt ? mdRender(txt) : "";
+  if (a.run && txt) h = /<\/p>$/.test(h) ? h.replace(/<\/p>$/, '<span class="cur"></span></p>') : h + '<span class="cur"></span>';
+  if (a.run && !txt && !(a.th || a.thinkOn)) h = `<div class="dots"><i></i><i></i><i></i></div>`;
+  return `<div class="md">${h}</div>`;
+}
+function aiAsstHtml(a, i) {
+  const done = !a.run;
+  return `<div class="m-a ${a.run ? "run" : ""}" data-i="${i}"><div class="who"><span class="orb"></span>${esc(a.m || "Yar")}</div>
+    ${a.image ? "" : aiThinkHtml(a)}${aiBody(a)}
+    ${a.err ? `<div class="err">${esc(a.err)}</div>` : ""}
+    ${done && a.stop ? `<div class="small muted" style="margin-top:6px">Остановлено</div>` : ""}
+    ${done && a.image && (a.img || []).length ? `<div class="acts2"><button onclick="openLink(API + '${esc(a.img[0])}')">${icon("down")}Открыть</button></div>` : ""}
+    ${done && a.full && !a.image ? `<div class="acts2"><button onclick="aiCopyMsg(${i})">${icon("copy")}Копировать</button>${i === AI.msgs.length - 1 && !a.image ? `<button onclick="aiRetry()">${icon("refresh")}Ещё раз</button>` : ""}</div>` : ""}</div>`;
+}
+function aiDraw() {
+  const box = $("#aiMsgs");
+  box.innerHTML = AI.msgs.length ? AI.msgs.map((x, i) => x.r === "u" ? aiUserHtml(x) : aiAsstHtml(x, i)).join("") : aiEmpty();
+  aiScroll(true);
+}
+function aiPaint(i) {
+  const el = $(`#aiMsgs .m-a[data-i="${i}"]`); if (!el) return aiDraw();
+  const stick = aiNearBottom();
+  el.outerHTML = aiAsstHtml(AI.msgs[i], i);
+  const tb = $(`#aiMsgs .m-a[data-i="${i}"] .think.live .th-b`); if (tb) { tb.scrollTop = tb.scrollHeight; tb.classList.toggle("ovf", tb.scrollHeight > tb.clientHeight + 2); }
+  if (stick) aiScroll(true);
+}
+const aiNearBottom = () => { const b = $("#aiMsgs"); return b.scrollHeight - b.scrollTop - b.clientHeight < 140; };
+function aiScroll(force) { const b = $("#aiMsgs"); if (force || aiNearBottom()) b.scrollTop = b.scrollHeight; }
+function aiCopyMsg(i) { copy(AI.msgs[i].full || ""); toast("Скопировано", "ok"); hap(); }
+
+/* печать по буквам: показываем текст плавно, даже если пришёл кусками */
+function aiType(i) {
+  const a = AI.msgs[i]; let last = 0;
+  const step = (ts) => {
+    if (AI.msgs[i] !== a) return;
+    const back = (a.full || "").length - a.shown;
+    if (back > 0) a.shown += Math.max(1, Math.ceil(back / (a.run ? 14 : 5)));
+    if (ts - last > 45 || (!a.run && back <= 0)) { last = ts; if (S.page === "ai") aiPaint(i); }
+    if (a.run || a.shown < (a.full || "").length) requestAnimationFrame(step);
+    else if (S.page === "ai") aiPaint(i);
+  };
+  requestAnimationFrame(step);
+}
+
+/* отправка */
+function aiSendOrStop() { if (AI.job) aiStop(); else aiSend(); }
+async function aiSend(again) {
+  const m = aiCur(); if (!m || !AI.info) return;
+  if (m.locked) { toast(`${m.name} — с тарифа «${m.plan_title}»`); aiPicker(); return; }
+  const text = again ? again.t : $("#aiInp").value.trim();
+  const files = again ? [] : AI.files.slice();
+  if (!text && !files.length) return;
+  if (m.image && !text) { toast("Опиши словами, что нарисовать"); return; }
+  const u = again || { r: "u", t: text, f: files.map((f) => ({ n: f.name, k: f.kind, src: f.thumb })) };
+  if (!again) AI.msgs.push(u);
+  const a = { r: "a", m: m.name, run: true, t0: Date.now(), full: "", shown: 0, th: "", image: !!m.image, thinkOn: AI.think && m.think, phase: "wait" };
+  AI.msgs.push(a); const i = AI.msgs.length - 1;
+  if (!again) { $("#aiInp").value = ""; AI.files = []; aiFilesDraw(); aiGrow(); }
+  AI.job = "…"; aiComp(); aiDraw(); hap("medium");
+  let r;
+  try {
+    r = await api("/api/v2/ai/send", { body: { text, model: m.id, chat_id: AI.chat, think: a.thinkOn, files: files.map((f) => ({ name: f.name, type: f.type, data: f.data })) } });
+  } catch (e) {
+    a.run = false; a.err = e.status === 413 ? "Файлы слишком большие" : e.message; AI.job = "";
+    if (!again && !files.length && text && /минуту|подожди|Дождись/.test(e.message)) { AI.msgs.splice(i - 1, 2); $("#aiInp").value = text; aiGrow(); toast(e.message, "bad"); aiDraw(); }
+    else aiPaint(i);
+    aiComp(); aiLimits(); return;
+  }
+  AI.job = r.job; aiComp(); aiType(i);
+  let A = "", T = "", fails = 0;
+  while (AI.job === r.job) {
+    let j;
+    try { j = await api(`/api/v2/ai/job/${r.job}?a=${A.length}&t=${T.length}`); fails = 0; }
+    catch (e) {
+      if (e.status === 200 || e.status === 404 || ++fails > 6) { a.err = e.message || "Связь потерялась"; break; }
+      await pause(1200); continue;
+    }
+    if (j.reset) { A = ""; T = ""; a.shown = 0; }
+    A += j.a || ""; T += j.t || "";
+    a.full = A; a.th = T; a.phase = j.phase; if (j.ts) a.ts = j.ts;
+    if (A && !a.thEnd) a.thEnd = Date.now();
+    if (j.st !== "run") {
+      a.stop = j.st === "stop"; a.img = j.img || []; if (j.model) a.m = j.model;
+      if (j.chat_id) AI.chat = j.chat_id;
+      break;
+    }
+    if (a.th && !A) aiPaint(i);
+  }
+  a.run = false; AI.job = ""; aiComp();
+  if (!a.full && !a.err && !(a.img && a.img.length) && !a.stop) a.err = "Пустой ответ — попробуй ещё раз";
+  if (a.err) hap("error"); else hap("success");
+  aiPaint(i); aiLimits();
+}
+async function aiStop() {
+  const id = AI.job; if (!id || id === "…") return;
+  hap(); try { await api(`/api/v2/ai/job/${id}/stop`, { body: {} }); } catch (_) {}
+}
+function aiRetry() {
+  if (AI.job) return;
+  const k = AI.msgs.length - 1; if (k < 1 || AI.msgs[k].r !== "a") return;
+  const u = AI.msgs[k - 1]; if (!u || u.r !== "u") return;
+  if ((u.f || []).length) { toast("Отправь файл ещё раз"); return; }
+  AI.msgs.splice(k, 1); aiSend(u);
+}
+async function aiLimits() { try { const j = await api("/api/v2/ai/models"); AI.info = j; AI.models = j.models; aiTop(); } catch (_) {} }
+
+/* выбор модели */
+function upBars(h) { return `<span class="upb">${(h || []).slice(-24).map((v) => `<i class="${v < 0 ? "" : v >= 99 ? "up" : v >= 50 ? "mid" : "dn"}"></i>`).join("")}</span>`; }
+function aiPicker() {
+  const inf = AI.info; if (!inf) { aiLoad(); return; }
+  const lm = inf.limits || {};
+  sheet(`<h3>Модели Yar</h3>
+    ${AI.models.map((m) => `<div class="mdl ${m.id === AI.model ? "on" : ""} ${m.locked ? "lock" : ""}" onclick="aiPick('${m.id}')">
+      <div class="mi">${icon(m.image ? "img" : m.id === "code" ? "file" : m.id === "pro" ? "crown" : m.id === "flash" ? "bolt" : m.id === "vision" ? "search" : "sparkle", 20)}</div>
+      <div style="flex:1;min-width:0"><div class="nm">${esc(m.name)}<span class="tg2">${esc(m.tag)}</span>${m.locked ? `<span class="tg2" style="color:var(--accent)">${icon("lock", 11)} ${esc(m.plan_title)}</span>` : ""}</div>
+        <div class="ds">${esc(m.desc)}</div>
+        <div class="up"><span class="sd ${m.st}" style="width:7px;height:7px;border-radius:50%"></span>${esc(m.label)}${m.uptime != null ? ` · ${num(m.uptime, 1)}%` : ""}${upBars(m.hours)}</div></div>
+      ${m.id === AI.model ? `<span style="color:var(--accent)">${icon("check")}</span>` : ""}</div>`).join("")}
+    ${inf.access ? `<div class="lim"><div><b>${lm.used}/${lm.day}</b><span>сообщений сегодня</span></div><div><b>${lm.per_min}</b><span>в минуту</span></div>
+      <div><b>${lm.img_day ? `${lm.img_used}/${lm.img_day}` : lm.ctx}</b><span>${lm.img_day ? "картинок" : "сообщ. в памяти чата"}</span></div></div>
+      <div class="small muted" style="margin:4px 2px 0">Тариф «${esc(inf.tier_title)}». ${inf.tier < 4 ? "Yar Pro и все модели — с тарифом «Навсегда»." : "Открыты все модели."}</div>`
+      : `<button class="btn pri w" style="margin-top:8px" onclick="closeSheet();go('me')">${icon("crown")}Открыть Yar — выбрать тариф</button>`}`);
+}
+function aiPick(id) {
+  const m = AI.models.find((x) => x.id === id); if (!m) return;
+  if (m.locked) { toast(`${m.name} — с тарифа «${m.plan_title}»`); hap("warning"); return; }
+  AI.model = id; try { localStorage.setItem("trAiModel", id); } catch (_) {}
+  closeSheet(); hap(); aiTop(); aiComp(); if (!AI.msgs.length) aiDraw();
+  if (m.st === "down") toast(`${m.name} сейчас не отвечает — ответит запасная модель`);
+}
+
+/* чаты */
+function aiNew() { if (AI.job) { toast("Дождись ответа или нажми стоп"); return; } AI.chat = 0; AI.msgs = []; hap(); aiDraw(); }
+async function aiChats() {
+  sheet(`<div class="row between" style="margin-bottom:8px"><h3 style="margin:0">Чаты</h3><button class="btn sm pri" onclick="closeSheet();aiNew()">${icon("plus")}Новый</button></div><div id="chList"><div class="skel" style="height:80px"></div></div>`);
+  try {
+    const j = await api("/api/v2/ai/chats");
+    $("#chList").innerHTML = j.chats.length ? j.chats.map((c) => `<div class="chl ${c.id === AI.chat ? "on" : ""}" onclick="aiOpen(${c.id})">${icon("msg", 18)}
+      <div style="flex:1;min-width:0"><div class="t1">${esc(c.title)}</div><div class="t2">${fmtDate(c.at)}</div></div>
+      <button class="ai-ib" style="width:34px;height:34px" onclick="event.stopPropagation();aiDel(${c.id})">${icon("trash", 17)}</button></div>`).join("") +
+      `<button class="btn ghost w" style="margin-top:8px;color:var(--bad)" onclick="aiDel(0)">Удалить все чаты</button>`
+      : `<div class="small muted" style="padding:14px 0">Чатов пока нет — задай первый вопрос</div>`;
+  } catch (e) { $("#chList").innerHTML = `<div class="small muted">${esc(e.message)}</div>`; }
+}
+async function aiOpen(id) {
+  if (AI.job) { toast("Дождись ответа или нажми стоп"); return; }
+  closeSheet();
+  try {
+    const j = await api(`/api/v2/ai/chat/${id}`);
+    AI.chat = id;
+    AI.msgs = j.chat.msgs.map((x) => x.r === "u" ? { r: "u", t: x.t, f: x.f || [] }
+      : { r: "a", m: x.m, full: x.t || "", shown: (x.t || "").length, th: x.th || "", ts: x.ts || 0, img: x.img || [], image: !!(x.img && x.img.length), stop: !!x.stop });
+    aiDraw();
+  } catch (e) { toast(e.message, "bad"); }
+}
+async function aiDel(id) {
+  if (id === 0 && !confirm("Удалить все чаты?")) return;
+  try { await api(`/api/v2/ai/chat/${id}/delete`, { body: {} }); if (id === 0 || id === AI.chat) { AI.chat = 0; AI.msgs = []; aiDraw(); } hap(); aiChats(); } catch (e) { toast(e.message, "bad"); }
+}
+
+/* память */
+async function aiMemory() {
+  sheet(`<h3>${icon("brain", 20)} Память Yar</h3><div id="memBox"><div class="skel" style="height:80px"></div></div>`);
+  try { aiMemDraw(await api("/api/v2/ai/memory")); } catch (e) { $("#memBox").innerHTML = `<div class="small muted">${esc(e.message)}</div>`; }
+}
+function aiMemDraw(j) {
+  $("#memBox").innerHTML = `<div class="tg" style="padding-top:0"><div class="t"><div>Запоминать обо мне</div><div>Yar сам запомнит важное: имя, чем занимаешься, что любишь. Работает во всех чатах</div></div>
+    <button class="sw-t ${j.on ? "on" : ""}" onclick="aiMemSet({on:${!j.on}})"></button></div>
+    ${j.facts.length ? j.facts.map((f, i) => `<div class="list-i"><div class="f" style="font-size:14px">${esc(f)}</div><button class="ai-ib" style="width:32px;height:32px" onclick="aiMemSet({delete:${i}})">${icon("x", 16)}</button></div>`).join("") +
+      `<button class="btn ghost w" style="margin-top:8px;color:var(--bad)" onclick="aiMemSet({clear:true})">Забыть всё</button>`
+      : `<div class="small muted" style="padding:12px 0">Пока ничего. Скажи, например: «Запомни, меня зовут Лёша, я продаю NFT-подарки»</div>`}`;
+}
+async function aiMemSet(body) { try { aiMemDraw(await api("/api/v2/ai/memory", { body })); hap(); } catch (e) { toast(e.message, "bad"); } }
+
 /* ───── навигация и запуск ───── */
 function go(p) {
   S.page = p; hap();
@@ -1872,14 +2567,18 @@ function go(p) {
   if (p === "me") renderMe();
   if (p === "admin") renderAdmin();
   if (p === "luck") renderLuck();
+  if (p === "stats") renderStats();
+  if (p === "ai") renderAi();
+  document.body.classList.toggle("ai-on", p === "ai");
   try { p === "feed" && !S.section ? tg.BackButton.hide() : tg.BackButton.show(); } catch (_) {}
 }
 $$(".tab").forEach((t) => t.onclick = () => go(t.dataset.p));
-try { tg.BackButton.onClick(() => { if ($("#sheet").classList.contains("on")) closeSheet(); else if (S.page === "feed" && S.section) leaveSection(); else go(S.page === "luck" ? "me" : "feed"); }); } catch (_) {}
+try { tg.BackButton.onClick(() => { if ($("#sheet").classList.contains("on")) closeSheet(); else if (S.page === "feed" && S.section) leaveSection(); else if (S.page === "stats") go(S.statsFrom || "mine"); else go(S.page === "luck" ? "me" : "feed"); }); } catch (_) {}
 async function refreshBoot() {
   const j = await api("/api/v2/boot");
   S.user = j.user; S.access = j.access; S.settings = j.settings; S.plans = j.plans; S.pay = j.pay; S.botUsername = j.bot_username; S.freshMin = j.fresh_minutes;
-  S.channel = j.channel || null; S.ref = j.ref || null;
+  S.channel = j.channel || null; S.ref = j.ref || null; S.yarPlans = j.yar || [];
+  if (j.branch_offer) setTimeout(() => brOffer(j.branch_offer), 900);
   applyUi(); renderAccess();
   if (S.page === "me") renderMe();
   return j;
