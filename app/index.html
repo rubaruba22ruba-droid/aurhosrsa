@@ -2861,15 +2861,19 @@ function aiPicker() {
   const lm = inf.limits || {}, ch = inf.chain || [];
   const first = ch.find((c) => c.ok !== false);
   const st = (c) => c.ok === false ? "не отвечает — пропускаем" : c.ok ? "работает" : "проверяется";
+  const row = (c) => `<div class="list-i pk" onclick="aiPick('${esc(c.id)}')">
+      <span class="sd ${c.ok === false ? "down" : c.ok ? "up" : "unknown"}" style="width:8px;height:8px;border-radius:50%;flex:none;margin:0 6px"></span>
+      <div class="f"><div class="b">${esc(c.name)}${c.new ? ` <span class="badge ok">новая</span>` : ""}${c.photo ? ` <span class="badge">фото</span>` : ""}</div>
+      <div class="small muted">${st(c)}</div></div><span class="rad ${AI.pick === c.id ? "on" : ""}"></span></div>`;
+  const up = ch.filter((c) => c.ok !== false || c.id === AI.pick), down = ch.filter((c) => c.ok === false && c.id !== AI.pick);
   sheet(`<h3>Кто отвечает</h3>
     <div class="small muted" style="margin:-4px 2px 10px">«Авто» — отвечает лучшая рабочая модель, а если молчит — следующая. Или выбери модель сам: не ответит — подхватит следующая.</div>
     <div class="card" style="padding:4px 14px">
       <div class="list-i pk" onclick="aiPick('')">${icon("sparkle")}<div class="f"><div class="b">Авто <span class="badge ok">лучше всего</span></div>
         <div class="small muted">${first ? `сейчас отвечает ${esc(first.name)}` : "выбирает сама"}</div></div><span class="rad ${AI.pick ? "" : "on"}"></span></div>
-      ${ch.map((c) => `<div class="list-i pk" onclick="aiPick('${esc(c.id)}')">
-      <span class="sd ${c.ok === false ? "down" : c.ok ? "up" : "unknown"}" style="width:8px;height:8px;border-radius:50%;flex:none;margin:0 6px"></span>
-      <div class="f"><div class="b">${esc(c.name)}${c.photo ? ` <span class="badge">фото</span>` : ""}</div>
-      <div class="small muted">${st(c)}</div></div><span class="rad ${AI.pick === c.id ? "on" : ""}"></span></div>`).join("")}</div>
+      ${up.map(row).join("")}
+      ${down.length ? `<div class="list-i pk" onclick="AI.showDown=!AI.showDown;aiPicker()"><div class="f small muted">${AI.showDown ? "Скрыть" : "Показать"} те, что сейчас не отвечают: ${down.length}</div><b class="muted">${AI.showDown ? "▴" : "▾"}</b></div>
+        ${AI.showDown ? down.map(row).join("") : ""}` : ""}</div>
     ${inf.access ? `<div class="lim"><div><b>${lm.used}/${lm.day}</b><span>сообщений сегодня</span></div><div><b>${lm.per_min}</b><span>в минуту</span></div>
       <div><b>${lm.img_day ? `${lm.img_used}/${lm.img_day}` : lm.ctx}</b><span>${lm.img_day ? "картинок" : "сообщ. в памяти чата"}</span></div></div>
       <div class="small muted" style="margin:4px 2px 0">Тариф «${esc(inf.tier_title)}»${inf.draw && lm.img_day ? ". Чтобы нарисовать — начни с «Нарисуй…»" : ""}</div>`
