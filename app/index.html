@@ -242,8 +242,8 @@ background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,#000),colo
 .list-i:last-child{border-bottom:0}
 .list-i .f{flex:1;min-width:0}
 .ell{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,-90px);z-index:99;padding:11px 16px;border-radius:14px;background:var(--card2);border:1px solid var(--line);box-shadow:0 12px 30px -8px #000a;font-weight:700;font-size:14px;max-width:92vw;transition:transform .35s var(--ease)}
-.toast.on{transform:translate(-50%,0)}
+.toast{position:fixed;left:50%;top:calc(12px + env(safe-area-inset-top));transform:translate(-50%,calc(-100% - 40px - env(safe-area-inset-top)));opacity:0;visibility:hidden;z-index:99;padding:11px 16px;border-radius:14px;background:var(--card2);border:1px solid var(--line);box-shadow:0 12px 30px -8px #000a;font-weight:700;font-size:14px;max-width:92vw;transition:transform .35s var(--ease),opacity .25s,visibility .35s}
+.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
 .toast.bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 40%,transparent)}.toast.ok{color:var(--ok)}
 .sheet-bg{position:fixed;inset:0;background:#000a;backdrop-filter:blur(3px);z-index:60;opacity:0;pointer-events:none;transition:opacity .3s}
 .sheet-bg.on{opacity:1;pointer-events:auto}
@@ -546,7 +546,7 @@ body.ai-on .hdr,body.ai-on .tabs,body.ai-on .fx .ring,body.ai-on .fx i{display:n
         <button class="ai-send" id="aiSend" onclick="aiSendOrStop()" disabled aria-label="Отправить"><span data-ic="up"></span></button>
       </div>
     </div>
-    <div class="ai-hint" id="aiHint">Yar может ошибаться — проверяй важное</div>
+    <div class="ai-hint" id="aiHint">Нейросеть может ошибаться — проверяй важное</div>
     <input type="file" id="aiFile" multiple hidden accept="image/*,.pdf,.docx,.xlsx,.pptx,.txt,.md,.csv,.tsv,.json,.log,.py,.js,.ts,.html,.css,.xml,.yml,.yaml,.sql,.sh,.java,.kt,.c,.cpp,.cs,.go,.rs,.php,.rb,.swift,.lua,.toml,.ini,.srt">
   </div>
 </section>
@@ -1708,8 +1708,7 @@ const disc = (v) => (Number(v) || 0) * (1 - (S.access.discount || 0) / 100);
 function yarCap(plan) {
   const y = (S.yarPlans || []).find((x) => x.plan === plan) || (plan === "week" ? (S.yarPlans || []).find((x) => x.plan === "day") : null);
   if (!y) return "";
-  return `<div class="yar-cap">${icon("sparkle", 16)}<div>Нейросеть <b>Yar</b>: ${y.plan === "forever" ? "<b>все модели</b>, включая Yar Pro" : y.models.map((m) => `<b>${esc(m)}</b>`).join(", ")}
-    · ${y.day} сообщ./день${y.img ? ` · ${y.img} картинок` : ""} · фото и файлы${y.ctx ? ` · помнит ${y.ctx} сообщ. диалога` : ""}</div></div>`;
+  return `<div class="yar-cap">${icon("sparkle", 16)}<div><b>Нейросеть</b>: ${y.day} сообщ./день${y.img ? ` · ${y.img} картинок` : ""} · фото и файлы${y.ctx ? ` · помнит ${y.ctx} сообщ. диалога` : ""}</div></div>`;
 }
 function refLink() { return S.botUsername ? `https://t.me/${S.botUsername}?start=ref${S.user.id}` : ""; }
 function refHtml() {
@@ -2068,16 +2067,16 @@ async function admAi() {
       ${days.length ? `<div class="card" style="margin-top:10px"><div class="b">Сообщений за 7 дней</div>
         <div class="bars">${days.map((d) => `<div style="height:${Math.max(3, d.msgs / dmax * 100)}%" title="${d.day}: ${d.msgs} · ${d.users} польз."></div>`).join("")}</div>
         <div class="bars-l">${days.map((d) => `<span>${d.day.slice(8)}.${d.day.slice(5, 7)}</span>`).join("")}</div></div>` : ""}
-      <div class="sec">Модели Yar · что видят пользователи</div>
+      <div class="sec">Нейросеть · порядок ответа</div>
       <div class="card" style="padding:4px 14px">${(o.yar || []).map((y) => `<div class="list-i" style="align-items:flex-start"><span class="sd ${y.st}" style="width:8px;height:8px;border-radius:50%;margin-top:6px;flex:none"></span>
         <div class="f"><div class="b">${esc(y.name)} <span class="badge">${esc(y.tier)}</span>${y.available ? "" : ` <span class="badge bad">скрыта</span>`}</div>
         <div class="small muted">${esc(y.label)}${y.uptime != null ? ` · аптайм ${num(y.uptime, 1)}%` : ""} · за сутки ${y.req} запр.${y.fail ? `, ошибок ${y.fail}` : ""}${y.avg ? ` · ~${num(y.avg, 1)} сек` : ""}</div>
-        <div class="small muted ell" style="opacity:.75">${y.chain.map(esc).join(" → ") || "нет моделей"}</div><div style="margin-top:5px">${upBars(y.hours)}</div></div></div>`).join("")}</div>
+        <div class="small muted" style="opacity:.75;line-height:1.5">${y.chain.map(esc).join(" → ") || "нет моделей"}</div><div style="margin-top:5px">${upBars(y.hours)}</div></div></div>`).join("")}</div>
       ${(o.top || []).length ? `<div class="sec">Активнее всех сегодня</div><div class="card" style="padding:4px 14px">${o.top.map((t) => `<div class="list-i"><div class="f"><div class="b">${esc(t.name || "ID " + t.id)}</div><div class="small muted">${t.username ? "@" + esc(t.username) + " · " : ""}ID ${t.id}</div></div><span class="b">${t.msgs}</span>${t.img ? `<span class="small muted">🎨 ${t.img}</span>` : ""}</div>`).join("")}</div>` : ""}
       <div class="sec">Провайдеры</div>
       <div class="card"><table class="tbl">${prov.map(([k, p]) => `<tr><td>${esc(k)}</td><td><b>${p.ok}</b> работают · ${p.down} не отвечают · всего ${p.total}</td></tr>`).join("")}
         <tr><td>Лимиты Yar</td><td>${o.limits.per_min}/мин · в день ${Object.values(o.limits.day).join(" / ")} · картинок ${Object.values(o.limits.img).join(" / ")}</td></tr></table></div>
-      <div class="sec">Все модели · ${(o.models || []).filter((m) => m.ok).length} из ${(o.models || []).length} живы</div>
+      <div class="sec">Твои модели · ${(o.models || []).filter((m) => m.ok).length} из ${(o.models || []).length} живы</div>
       <div class="card" style="padding:4px 14px">${(o.models || []).map((m) => `<div class="list-i"><span class="dot ${m.ok ? "on" : ""}" style="${m.ok === false ? "background:var(--bad)" : ""}"></span>
         <div class="f"><div class="b">${esc(m.name)} ${m.vision ? `<span class="badge">фото</span>` : ""}${m.image ? `<span class="badge ac">рисует</span>` : ""}</div><div class="small muted ell">${esc(m.provider)} · ${esc(m.id)}${m.err ? " · " + esc(m.err) : ""}</div></div>
         <span class="small muted">${m.ok ? m.ms + " мс" : m.ok === false ? "не отвечает" : "—"}</span></div>`).join("")}</div>
@@ -2220,7 +2219,8 @@ async function saveConfig(b) {
 
 /* ───── Yar: ИИ-чат ───── */
 const AI = { info: null, models: [], model: "", chat: 0, msgs: [], job: "", files: [], think: true, loading: false, ver: 0 };
-try { AI.model = localStorage.getItem("trAiModel") || ""; AI.think = localStorage.getItem("trAiThink") !== "0"; } catch (_) {}
+AI.model = "yar";
+try { AI.think = localStorage.getItem("trAiThink") !== "0"; } catch (_) {}
 const aiCur = () => AI.models.find((m) => m.id === AI.model) || null;
 const aiFine = matchMedia("(pointer:fine)").matches;
 function renderAi() {
@@ -2232,11 +2232,6 @@ async function aiLoad() {
   try {
     const j = await api("/api/v2/ai/models");
     AI.info = j; AI.models = j.models || []; AI.at = Date.now();
-    const cur = aiCur();
-    if (!cur || cur.locked) {
-      const ok = AI.models.filter((m) => !m.locked && !m.image).sort((a, b) => b.tier - a.tier);
-      AI.model = (ok[0] || AI.models[0] || {}).id || "";
-    }
   } catch (e) { AI.err = e.message; }
   finally { AI.loading = false; }
   if (S.page === "ai") { aiTop(); aiDraw(); aiComp(); }
@@ -2249,9 +2244,8 @@ function aiTop() {
 function aiComp() {
   const m = aiCur(), busy = !!AI.job;
   $(".ai-comp").style.display = AI.info && (!AI.info.access || !AI.info.enabled) ? "none" : "";
-  const t = $("#aiThink"); t.style.display = m && m.think ? "" : "none"; t.classList.toggle("on", AI.think);
-  $("#aiPlus").style.display = m && m.image ? "none" : "";
-  $("#aiInp").placeholder = m && m.image ? "Опиши, что нарисовать…" : `Спроси ${m ? m.name : "Yar"}…`;
+  const t = $("#aiThink"); t.style.display = m ? "" : "none"; t.classList.toggle("on", AI.think);
+  $("#aiInp").placeholder = "Спроси что угодно…";
   const b = $("#aiSend");
   b.classList.toggle("stop", busy);
   b.innerHTML = icon(busy ? "stop" : "up", busy ? 15 : 20);
@@ -2275,8 +2269,22 @@ function aiThinkToggle() { AI.think = !AI.think; try { localStorage.setItem("trA
 })();
 
 /* файлы: фото сжимаем до 1600px, документы как есть */
-const AUTO_ORIENT = new Promise((ok) => { const i = new Image(); i.onload = () => ok(i.naturalWidth === 1 && i.naturalHeight === 2); i.onerror = () => ok(true);
-  i.src = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDAFA3PEY8MlBGQUZaVVBfeMiCeG5uePWvuZHI////////////////////////////////////////////////////2wBDAVVaWnhpeOuCguv/////////////////////////////////////////////////////////////////////////wAARCAABAAIDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCKiiiszsP/2Q=="; });
+/* как браузер обходится с поворотом фото (EXIF): проверяем на картинке 32×16, левая половина красная, повёрнута на 90°.
+   nat — размеры уже повёрнуты; draw — canvas рисует уже повёрнутое. В Telegram на iPhone бывает «размеры повёрнуты, а рисует как есть». */
+const ORIENT = new Promise((ok) => {
+  const i = new Image();
+  i.onload = () => {
+    try {
+      const nat = i.naturalWidth < i.naturalHeight, W = i.naturalWidth, H = i.naturalHeight;
+      const c = document.createElement("canvas"); c.width = W; c.height = H;
+      const x = c.getContext("2d"); x.drawImage(i, 0, 0, W, H);
+      const p = x.getImageData(W - 2, 1, 1, 1).data;           // правый верх: повёрнуто — красный, как есть — синий
+      ok({ nat, draw: p[0] > p[2] });
+    } catch (_) { ok({ nat: true, draw: true }); }
+  };
+  i.onerror = () => ok({ nat: true, draw: true });
+  i.src = "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/4QAiRXhpZgAATU0AKgAAAAgAAQESAAMAAAABAAYAAAAAAAD/2wBDAAIBAQEBAQIBAQECAgICAgQDAgICAgUEBAMEBgUGBgYFBgYGBwkIBgcJBwYGCAsICQoKCgoKBggLDAsKDAkKCgr/2wBDAQICAgICAgUDAwUKBwYHCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgoKCgr/wAARCAAQACADAREAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD4vr+Uz/fwKAPkOv8AqoP+a8KAPryv+Vc/6UAoA+Q6/wCqg/5rwoA//9k=";
+});
 async function exifOrient(file) {
   try {
     const v = new DataView(await file.slice(0, 131072).arrayBuffer());
@@ -2295,24 +2303,27 @@ async function exifOrient(file) {
   } catch (_) {}
   return 1;
 }
-function drawOriented(im, ori, max) {
-  const rot = ori >= 5 && ori <= 8, sw = im.naturalWidth || im.width, sh = im.naturalHeight || im.height;
+function drawOriented(im, ori, max, mode) {
+  const rot = ori >= 5 && ori <= 8, nw = im.naturalWidth || im.width, nh = im.naturalHeight || im.height;
+  const sw = rot && mode.nat ? nh : nw, sh = rot && mode.nat ? nw : nh;      // размеры «как в файле»
   const W = rot ? sh : sw, H = rot ? sw : sh, k = Math.min(1, max / Math.max(W, H));
+  if (mode.draw) ori = 1;                                                     // браузер сам повернёт при рисовании
   const c = document.createElement("canvas"); c.width = Math.max(1, Math.round(W * k)); c.height = Math.max(1, Math.round(H * k));
   const x = c.getContext("2d"), cw = c.width, ch = c.height;
   ({ 2: () => x.transform(-1, 0, 0, 1, cw, 0), 3: () => x.transform(-1, 0, 0, -1, cw, ch), 4: () => x.transform(1, 0, 0, -1, 0, ch),
      5: () => x.transform(0, 1, 1, 0, 0, 0), 6: () => x.transform(0, 1, -1, 0, cw, 0), 7: () => x.transform(0, -1, -1, 0, cw, ch),
      8: () => x.transform(0, -1, 1, 0, 0, ch) }[ori] || (() => {}))();
-  x.drawImage(im, 0, 0, rot ? ch : cw, rot ? cw : ch);
+  const turn = ori >= 5 && ori <= 8;
+  x.drawImage(im, 0, 0, turn ? ch : cw, turn ? cw : ch);
   return c;
 }
 async function aiImg(file) {
-  const auto = await AUTO_ORIENT, ori = auto ? 1 : await exifOrient(file);
+  const mode = await ORIENT, ori = await exifOrient(file);
   return new Promise((ok) => {
     const url = URL.createObjectURL(file), im = new Image();
     im.onload = () => {
       try {
-        const big = drawOriented(im, ori, 1280), th = drawOriented(im, ori, 220);
+        const big = drawOriented(im, ori, 1280, mode), th = drawOriented(im, ori, 220, mode);
         ok({ data: big.toDataURL("image/jpeg", 0.82), thumb: th.toDataURL("image/jpeg", 0.7) });
       } catch (_) { ok(null); }
       URL.revokeObjectURL(url);
@@ -2404,17 +2415,17 @@ function aiCopyCode(b) { const c = b.closest("pre").querySelector("code"); copy(
 /* сообщения */
 function aiEmpty() {
   const inf = AI.info, m = aiCur();
-  if (!inf) return AI.err ? `<div class="ai-empty">${brain("big")}<h2>Yar недоступен</h2><div class="small muted">${esc(AI.err)}</div><button class="btn pri" style="margin-top:16px" onclick="AI.err='';aiLoad();aiDraw()">${icon("refresh")}Повторить</button></div>`
+  if (!inf) return AI.err ? `<div class="ai-empty">${brain("big")}<h2>Нейросеть недоступна</h2><div class="small muted">${esc(AI.err)}</div><button class="btn pri" style="margin-top:16px" onclick="AI.err='';aiLoad();aiDraw()">${icon("refresh")}Повторить</button></div>`
     : `<div class="ai-empty">${brain("big")}<div class="small muted">Загрузка…</div></div>`;
-  if (!inf.access) return `<div class="ai-empty">${brain("big")}<h2>Нейросеть Yar</h2>
-    <div class="small muted" style="max-width:300px">Свои модели: ответы, код, тексты, разбор фото и документов${(inf.plans || []).some((p) => p.img) ? ", рисование" : ""}. Доступна с любой подпиской.</div>
-    <div class="ai-sugg">${(inf.plans || []).map((p) => `<button onclick="go('me')">${icon("sparkle")}<span><b style="color:var(--tx)">${esc(p.title)}</b> — ${p.plan === "forever" ? "все модели" : p.models.map(esc).join(", ")} · ${p.day}/день</span></button>`).join("")}</div>
+  if (!inf.access) return `<div class="ai-empty">${brain("big")}<h2>Нейросеть</h2>
+    <div class="small muted" style="max-width:300px">Ответы, код, тексты, разбор фото и документов${(inf.plans || []).some((p) => p.img) ? ", рисование" : ""}. Доступна с любой подпиской.</div>
+    <div class="ai-sugg">${(inf.plans || []).map((p) => `<button onclick="go('me')">${icon("sparkle")}<span><b style="color:var(--tx)">${esc(p.title)}</b> — ${p.day} сообщ./день${p.img ? ` · ${p.img} картинок` : ""}</span></button>`).join("")}</div>
     <button class="btn pri" style="margin-top:16px" onclick="go('me')">${icon("crown")}Выбрать тариф</button></div>`;
   if (!inf.enabled) return `<div class="ai-empty">${brain("big")}<h2>Скоро вернусь</h2><div class="small muted">Нейросети временно недоступны</div></div>`;
-  const sug = m && m.image ? [["img", "Нарисуй кота-самурая в неоновом Токио"], ["img", "Аватарка: красный лис в стиле аниме"], ["img", "Обложка для канала про NFT-подарки"]]
-    : m && m.id === "code" ? [["file", "Напиши парсер JSON на Python с обработкой ошибок"], ["file", "Объясни, что делает этот код — прикреплю скрин"], ["file", "Как ускорить запрос в SQLite?"]]
-    : [["sparkle", "Придумай короткое сообщение продавцу NFT-подарка"], ["sparkle", "Переведи на английский: «Подарок ещё продаётся?»"], ["sparkle", "Объясни простыми словами, что такое флор"], ["img", "Разбери скриншот — прикреплю фото"]];
-  return `<div class="ai-empty">${brain("big")}<h2>Чем помочь?</h2><div class="small muted">${m ? `${esc(m.name)} · ${esc(m.tag)}` : ""}</div>
+  const sug = [["sparkle", "Придумай короткое сообщение продавцу NFT-подарка"], ["sparkle", "Объясни простыми словами, что такое флор"],
+    ["file", "Как ускорить запрос в SQLite?"], ["img", "Разбери скриншот — прикреплю фото"]];
+  if (inf.draw && (inf.limits || {}).img_day) sug.push(["img", "Нарисуй кота-самурая в неоновом Токио"]);
+  return `<div class="ai-empty">${brain("big")}<h2>Чем помочь?</h2><div class="small muted">${m ? `Отвечает ${esc(m.name)}` : ""}</div>
     <div class="ai-sugg">${sug.map(([ic, t]) => `<button onclick="aiSugg(this)">${icon(ic)}<span>${esc(t)}</span></button>`).join("")}</div></div>`;
 }
 function aiSugg(b) { const t = b.querySelector("span").textContent; $("#aiInp").value = t; aiGrow(); aiComp(); $("#aiInp").focus(); }
@@ -2571,21 +2582,20 @@ function aiPost(path, body, onUp) {
 function aiSendOrStop() { if (AI.job) aiStop(); else aiSend(); }
 async function aiSend(again) {
   const m = aiCur(); if (!m || !AI.info) return;
-  if (m.locked) { toast(`${m.name} — с тарифа «${m.plan_title}»`); aiPicker(); return; }
+  if (m.locked) { toast("Нейросеть — с любой подпиской"); go("me"); return; }
   const text = again ? again.t : $("#aiInp").value.trim();
   const files = again ? (again._files || []) : AI.files.slice();
   if (!text && !files.length) return;
-  if (m.image && !text) { toast("Опиши словами, что нарисовать"); return; }
   if (!again) {
     AI.msgs.push({ r: "u", t: text, f: files.map((f) => ({ n: f.name, k: f.kind, src: f.thumb })), _files: files });
     aiAdd(AI.msgs.length - 1);
     $("#aiInp").value = ""; AI.files = []; aiFilesDraw(); aiGrow();
   }
-  const a = { r: "a", m: m.name, run: true, t0: Date.now(), full: "", shown: 0, th: "", image: !!m.image, thinkOn: AI.think && m.think,
-    vis: !m.image && files.some((f) => f.kind === "img"), doc: !m.image && files.some((f) => f.kind === "doc"), up: files.length && !m.image ? 0 : null, note: "" };
+  const a = { r: "a", m: m.name, run: true, t0: Date.now(), full: "", shown: 0, th: "", image: false, thinkOn: AI.think,
+    vis: files.some((f) => f.kind === "img"), doc: files.some((f) => f.kind === "doc"), up: files.length ? 0 : null, note: "" };
   AI.msgs.push(a); const i = AI.msgs.length - 1;
   aiAdd(i); AI.job = "…"; aiComp(); hap("medium"); aiType(i);
-  const body = { text, model: m.id, chat_id: AI.chat, think: a.thinkOn, files: m.image ? [] : files.map((f) => ({ name: f.name, type: f.type, data: f.data })) };
+  const body = { text, model: "yar", chat_id: AI.chat, think: a.thinkOn, files: files.map((f) => ({ name: f.name, type: f.type, data: f.data })) };
   let r;
   try {
     r = body.files.length ? await aiPost("/api/v2/ai/send", body, (p) => { a.up = p; }) : await api("/api/v2/ai/send", { body });
@@ -2598,7 +2608,7 @@ async function aiSend(again) {
     a.err = e.status === 413 ? "Файлы слишком большие" : e.message; a.dur = 0;
     aiPaint(i); aiLimits(); return;
   }
-  AI.job = r.job; aiComp();
+  AI.job = r.job; if (r.model) a.m = r.model; if (r.draw) a.image = true; aiComp();
   let A = "", T = "", fails = 0;
   while (AI.job === r.job) {
     let j;
@@ -2610,10 +2620,12 @@ async function aiSend(again) {
     if (j.reset) { A = ""; T = ""; a.shown = 0; a.thEnd = 0; }
     A += j.a || ""; T += j.t || "";
     a.full = A; a.th = T; if (j.ts) a.ts = j.ts;
-    a.note = j.note && j.try ? (j.try > 1 ? `Модели не ответили (${j.try}) — пробую следующую` : j.note) : "";
+    if (j.model) a.m = j.model;                       // кто отвечает сейчас — настоящее имя модели
+    if (j.phase === "draw" || (j.img || []).length) a.image = true;
+    a.note = j.note && j.try ? j.note + (j.try > 1 ? ` · попытка ${j.try + 1}` : "") : "";
     if (A && !a.thEnd) a.thEnd = Date.now();
     if (j.st !== "run") {
-      a.stop = j.st === "stop"; a.img = j.img || []; if (j.model) a.m = j.model;
+      a.stop = j.st === "stop"; a.img = j.img || [];
       if (j.chat_id) AI.chat = j.chat_id;
       break;
     }
@@ -2640,25 +2652,18 @@ async function aiLimits() { try { const j = await api("/api/v2/ai/models"); AI.i
 function upBars(h) { return `<span class="upb">${(h || []).slice(-24).map((v) => `<i class="${v < 0 ? "" : v >= 99 ? "up" : v >= 50 ? "mid" : "dn"}"></i>`).join("")}</span>`; }
 function aiPicker() {
   const inf = AI.info; if (!inf) { aiLoad(); return; }
-  const lm = inf.limits || {};
-  sheet(`<h3>Модели Yar</h3>
-    ${AI.models.map((m) => `<div class="mdl ${m.id === AI.model ? "on" : ""} ${m.locked ? "lock" : ""}" onclick="aiPick('${m.id}')">
-      <div class="mi">${icon(m.image ? "img" : m.id === "code" ? "file" : m.id === "pro" ? "crown" : m.id === "flash" ? "bolt" : m.id === "vision" ? "search" : "sparkle", 20)}</div>
-      <div style="flex:1;min-width:0"><div class="nm">${esc(m.name)}<span class="tg2">${esc(m.tag)}</span>${m.locked ? `<span class="tg2" style="color:var(--accent)">${icon("lock", 11)} ${esc(m.plan_title)}</span>` : ""}</div>
-        <div class="ds">${esc(m.desc)}</div>
-        <div class="up"><span class="sd ${m.st}" style="width:7px;height:7px;border-radius:50%"></span>${esc(m.label)}${m.uptime != null ? ` · ${num(m.uptime, 1)}%` : ""}${upBars(m.hours)}</div></div>
-      ${m.id === AI.model ? `<span style="color:var(--accent)">${icon("check")}</span>` : ""}</div>`).join("")}
+  const lm = inf.limits || {}, ch = inf.chain || [];
+  const first = ch.findIndex((c) => c.ok !== false);
+  sheet(`<h3>Кто отвечает</h3>
+    <div class="small muted" style="margin:-4px 2px 10px">Отвечает первая рабочая модель по списку. Если она молчит или упала — сразу следующая. С фото — те, что видят картинки.</div>
+    <div class="card" style="padding:4px 14px">${ch.map((c, i) => `<div class="list-i"><span class="b" style="width:20px;color:var(--tx3)">${i + 1}</span>
+      <span class="sd ${c.ok === false ? "down" : c.ok ? "up" : "unknown"}" style="width:8px;height:8px;border-radius:50%;flex:none"></span>
+      <div class="f"><div class="b">${esc(c.name)}${i === first ? ` <span class="badge ok">отвечает</span>` : ""}${c.photo ? ` <span class="badge">фото</span>` : ""}</div>
+      <div class="small muted">${c.ok === false ? "не отвечает — пропускаем" : c.ok ? "работает" : "проверяется"}</div></div></div>`).join("") || `<div class="small muted" style="padding:12px 0">Список пуст</div>`}</div>
     ${inf.access ? `<div class="lim"><div><b>${lm.used}/${lm.day}</b><span>сообщений сегодня</span></div><div><b>${lm.per_min}</b><span>в минуту</span></div>
       <div><b>${lm.img_day ? `${lm.img_used}/${lm.img_day}` : lm.ctx}</b><span>${lm.img_day ? "картинок" : "сообщ. в памяти чата"}</span></div></div>
-      <div class="small muted" style="margin:4px 2px 0">Тариф «${esc(inf.tier_title)}». ${inf.tier < 4 ? "Yar Pro и все модели — с тарифом «Навсегда»." : "Открыты все модели."}</div>`
-      : `<button class="btn pri w" style="margin-top:8px" onclick="closeSheet();go('me')">${icon("crown")}Открыть Yar — выбрать тариф</button>`}`);
-}
-function aiPick(id) {
-  const m = AI.models.find((x) => x.id === id); if (!m) return;
-  if (m.locked) { toast(`${m.name} — с тарифа «${m.plan_title}»`); hap("warning"); return; }
-  AI.model = id; try { localStorage.setItem("trAiModel", id); } catch (_) {}
-  closeSheet(); hap(); aiTop(); aiComp(); if (!AI.msgs.length) aiDraw();
-  if (m.st === "down") toast(`${m.name} сейчас не отвечает — ответит запасная модель`);
+      <div class="small muted" style="margin:4px 2px 0">Тариф «${esc(inf.tier_title)}»${inf.draw && lm.img_day ? ". Чтобы нарисовать — начни с «Нарисуй…»" : ""}</div>`
+      : `<button class="btn pri w" style="margin-top:8px" onclick="closeSheet();go('me')">${icon("crown")}Выбрать тариф</button>`}`);
 }
 
 /* чаты */
