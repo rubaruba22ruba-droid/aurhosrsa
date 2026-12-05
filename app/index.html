@@ -485,6 +485,20 @@ body.ai-on .hdr,body.ai-on .tabs,body.ai-on .fx .ring,body.ai-on .fx i{display:n
 .md pre .ph{display:flex;justify-content:space-between;align-items:center;padding:7px 8px 7px 13px;font-size:12px;color:var(--tx3);border-bottom:1px solid var(--line);font-family:inherit}
 .md pre .ph button{display:inline-flex;align-items:center;gap:5px;color:var(--tx2);font-size:12px;font-weight:700;padding:3px 7px;border-radius:8px}
 .md pre .ph button svg{width:14px;height:14px}
+.md pre .ph>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.md pre .ph .pb{display:flex;gap:2px;flex-shrink:0}
+.m-a .getas{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px}
+.m-a .getas b{font-size:12px;color:var(--tx3);font-weight:600;margin-right:2px}
+.m-a .getas button{height:31px;padding:0 11px;border-radius:10px;background:var(--card2);color:var(--tx);font-size:12.5px;font-weight:700;display:inline-flex;align-items:center;gap:5px}
+.m-a .getas button svg{width:14px;height:14px}
+.m-a .getas button:disabled{opacity:.5}
+.m-a .fcard{display:flex;align-items:center;gap:10px;margin-top:8px;padding:9px 10px 9px 11px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.m-a .fcard .fi{width:34px;height:34px;border-radius:10px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent);display:grid;place-items:center;flex-shrink:0}
+.m-a .fcard .fi svg{width:18px;height:18px}
+.m-a .fcard div{flex:1;min-width:0}
+.m-a .fcard b{display:block;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-a .fcard div span{font-size:12px;color:var(--tx3)}
+.m-a .fcard button{height:32px;padding:0 12px;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;font-size:12.5px;flex-shrink:0}
 .md pre code{display:block;padding:12px 13px;overflow-x:auto;background:none;border:0;white-space:pre;font-size:12.8px;line-height:1.55;border-radius:0}
 .md .tw{overflow-x:auto;margin:6px 0 13px;border:1px solid var(--line);border-radius:14px}
 .md table{border-collapse:collapse;font-size:13.5px;min-width:100%}
@@ -657,6 +671,7 @@ const IC = {
   trash: '<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/>',
   img: '<rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
   file: '<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6"/>',
+  box: '<path d="M21 8v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8"/><path d="M2 3h20v5H2z"/><path d="M10 12h4"/>',
   chevd: '<path d="m6 9 6 6 6-6"/>',
   back: '<path d="m15 6-6 6 6 6"/>',
 };
@@ -1878,7 +1893,7 @@ function yarModels(plan) {
   const y = (S.yarPlans || []).find((x) => x.plan === plan) || (S.yarPlans || []).find((x) => x.plan === "month"); if (!y) return;
   const nw = new Set(y.adds || []);
   sheet(`<h3>Нейросети · «${esc(y.title)}»</h3>
-    <div class="small muted" style="margin:-4px 2px 10px">Чем дороже тариф, тем мощнее модели. ${y.all ? "Здесь открыты все модели." : "Все модели, включая GPT-6.2 Sol и Claude Opus 5.5, — на 30 днях."}
+    <div class="small muted" style="margin:-4px 2px 10px">Чем дороже тариф, тем мощнее модели. ${y.all ? "Здесь открыты все модели." : "Все модели, включая GPT-6.2 Sol и GPT-6.2 Astra, — на 30 днях."}
       Сильнейшие — сверху. В чате Yar можно выбрать любую из них или оставить «Авто».</div>
     <div class="card" style="padding:4px 14px">${(y.models || []).map((n, i) => `<div class="list-i"><span class="small muted" style="width:20px">${i + 1}</span><div class="f b">${esc(n)}${nw.has(n) ? ` <span class="badge ok">с этого тарифа</span>` : ""}</div></div>`).join("")}</div>
     ${y.all ? "" : `<button class="btn w" style="margin-top:10px" onclick="closeSheet();yarModels('month')">${icon("crown")}Что на 30 днях</button>`}`);
@@ -2222,7 +2237,7 @@ async function admOverview() {
         <tr><td>Опросов рынка</td><td>${sys.polls ?? "—"}${sys.tg_timeouts ? ` · таймаутов Telegram ${sys.tg_timeouts}` : ""}</td></tr>
         <tr><td>Новых лотов${sys.started ? ` с ${esc(sys.started)}` : " с запуска"}</td><td>${sys.found ?? 0} · из see.tg ${sys.see_new ?? 0}</td></tr>
         <tr><td>Ушло в ленту${sys.started ? ` с ${esc(sys.started)}` : " с запуска"}</td><td class="b">${sys.published ?? 0}</td></tr>
-        <tr><td>Проверка продавцов</td><td>из памяти ${sys.seller_cache ?? 0} · без проверки ${sys.unverified_pub ?? 0}${sys.prof_limited ? ` · <b>лимит Telegram на профили у ${sys.prof_limited} сессий</b>` : ""}</td></tr>
+        <tr><td>Проверка продавцов</td><td>из памяти ${sys.seller_cache ?? 0} · без проверки ${sys.unverified_pub ?? 0}${sys.prof_limited ? ` · <b>лимит Telegram на профили у ${sys.prof_limited} сессий</b>` : ""}${sys.nick_budget != null ? ` · могут искать ники: ${sys.nick_budget}` : ""}</td></tr>
         <tr><td>Без владельца (пропущено)</td><td>${sys.no_owner ?? 0}</td></tr>
         <tr><td>@GiftTracerBot</td><td>запросов ${sys.owner_sent ?? 0} · найден ${sys.owner_found ?? 0} · скрыт ${sys.owner_hidden ?? 0} · молчит ${sys.owner_silent ?? 0}${sys.owner_limit ? ` · отказ ${sys.owner_limit}` : ""}</td></tr>
         <tr><td>Скорость</td><td>~${sys.detect_ms ?? 0} мс от листинга до ленты</td></tr>
@@ -2594,15 +2609,17 @@ function mdInline(t) {
 function mdRender(src) {
   const L = String(src || "").replace(/\r/g, "").split("\n");
   let out = "", i = 0, para = [], m;
+  const seen = {}; let nb = 0;
   const flush = () => { if (para.length) { out += `<p>${mdInline(para.join("\n"))}</p>`; para = []; } };
   const liRx = /^(\s*)([-*+•]|\d{1,3}[.)])\s+(.*)$/;
   while (i < L.length) {
     const ln = L[i];
-    if ((m = ln.match(/^\s*```\s*([\w+#.-]*)\s*$/))) {
-      flush(); const code = []; i++;
+    if ((m = ln.match(FENCE_RX))) {
+      const prev = codePrev(L, i); flush(); const code = []; i++;
       while (i < L.length && !/^\s*```\s*$/.test(L[i])) code.push(L[i++]);
       i++;
-      out += `<pre><div class="ph"><span>${esc(m[1] || "код")}</span><button onclick="aiCopyCode(this)">${icon("copy")}Копировать</button></div><code>${esc(code.join("\n"))}</code></pre>`;
+      const c = codeName(m[1], prev, code[0], ++nb), nm = codeUniq(seen, c.name);
+      out += `<pre data-fn="${esc(nm)}"><div class="ph"><span>${esc(c.fn ? nm : c.lang || "код")}</span><span class="pb"><button onclick="aiCodeFile(this)">${icon("down")}Файл</button><button onclick="aiCopyCode(this)">${icon("copy")}Копировать</button></span></div><code>${esc(code.join("\n"))}</code></pre>`;
       continue;
     }
     if ((m = ln.match(/^(#{1,6})\s+(.*)$/))) { flush(); const h = Math.min(3, m[1].length); out += `<h${h}>${mdInline(m[2].replace(/\s*#+\s*$/, ""))}</h${h}>`; i++; continue; }
@@ -2631,6 +2648,67 @@ function mdRender(src) {
   }
   flush();
   return out;
+}
+/* код из ответа: имя файла, «Кодом» / «Файлом» / «ZIP» */
+const FENCE_RX = /^\s*```\s*([^`]*?)\s*$/;
+const CODE_EXT = { python: "py", py: "py", python3: "py", javascript: "js", js: "js", node: "js", nodejs: "js", typescript: "ts", ts: "ts", jsx: "jsx", tsx: "tsx",
+  html: "html", css: "css", scss: "scss", json: "json", bash: "sh", sh: "sh", shell: "sh", zsh: "sh", console: "sh", sql: "sql", java: "java", kotlin: "kt",
+  kt: "kt", c: "c", cpp: "cpp", "c++": "cpp", csharp: "cs", cs: "cs", "c#": "cs", go: "go", golang: "go", rust: "rs", rs: "rs", php: "php", ruby: "rb",
+  rb: "rb", swift: "swift", yaml: "yml", yml: "yml", xml: "xml", markdown: "md", md: "md", toml: "toml", ini: "ini", lua: "lua", vue: "vue", dart: "dart",
+  r: "r", powershell: "ps1", ps1: "ps1", bat: "bat", cmd: "bat", text: "txt", txt: "txt", plaintext: "txt", csv: "csv", env: "env", svg: "svg", dotenv: "env" };
+const FN_RX = /^(?:[\w.\/-]*[A-Za-z_][\w.\/-]*\.(?:py|js|mjs|cjs|ts|jsx|tsx|html?|css|scss|json|sh|sql|java|kt|c|h|cpp|hpp|cs|go|rs|php|rb|swift|ya?ml|xml|md|toml|ini|cfg|conf|lua|vue|dart|r|ps1|bat|txt|csv|env|svg|gitignore|lock)|(?:[\w-]+\/)*(?:Dockerfile|Makefile|Procfile|\.env|\.gitignore))$/i;
+function codeName(info, prev, first, n) {
+  const tk = String(info || "").replace(/(?:title|file(?:name)?|path)\s*=\s*/gi, "").replace(/["'{}]/g, " ").split(/\s+/).filter(Boolean);
+  let fn = tk.find((t) => FN_RX.test(t)) || "", lang = tk[0] && tk[0] !== fn ? tk[0].toLowerCase() : "";
+  if (fn && fn === tk[0] && /^(?:dockerfile|makefile|procfile)$/i.test(fn)) { lang = fn.toLowerCase(); fn = ""; }
+  if (!fn) { const x = String(first || "").trim().match(/^(?:#|\/\/|--|;|\/\*|<!--)\s*(?:(?:file(?:name)?|файл|path)\s*:?\s*)?([\w.\/-]+)\s*(?:\*\/|-->)?$/i); if (x && FN_RX.test(x[1])) fn = x[1]; }
+  if (!fn && prev) { const p = String(prev).replace(/[*`_#>]/g, " ").trim(), x = p.match(/([\w.\/-]+)\s*:?\s*$/); if (x && p.length < 120 && FN_RX.test(x[1])) fn = x[1]; }
+  fn = fn.replace(/^\.?\/+/, "");
+  if (!lang && fn) lang = (fn.includes(".") ? fn.split(".").pop() : "").toLowerCase();
+  const ext = CODE_EXT[lang] || (/^[a-z0-9]{1,6}$/.test(lang) ? lang : "txt");
+  return { lang, fn, name: fn || ({ dockerfile: "Dockerfile", makefile: "Makefile", procfile: "Procfile" })[lang] || `code${n}.${ext}` };
+}
+const codePrev = (L, i) => { let j = i - 1; while (j >= 0 && j >= i - 2 && !L[j].trim()) j--; return j >= 0 ? L[j] : ""; };
+function codeUniq(seen, name) {
+  let nm = name, k = 2;
+  while (seen[nm.toLowerCase()]) nm = name.replace(/(\.[^./]+)?$/, (e) => `-${k++}${e}`);
+  seen[nm.toLowerCase()] = 1; return nm;
+}
+function aiCodeBlocks(src) {
+  const L = String(src || "").replace(/\r/g, "").split("\n"), out = [], seen = {};
+  for (let i = 0; i < L.length; i++) {
+    const m = L[i].match(FENCE_RX); if (!m) continue;
+    const prev = codePrev(L, i), code = []; i++;
+    while (i < L.length && !/^\s*```\s*$/.test(L[i])) code.push(L[i++]);
+    const c = codeName(m[1], prev, code[0], out.length + 1);
+    if (code.join("").trim()) out.push({ name: codeUniq(seen, c.name), text: code.join("\n") + "\n" });
+  }
+  return out;
+}
+const fsize = (n) => n >= 1048576 ? `${(n / 1048576).toFixed(1)} МБ` : n >= 1024 ? `${Math.round(n / 1024)} КБ` : `${n} Б`;
+async function aiFiles(files, zip, btn, i) {
+  if (btn) btn.disabled = true; hap("medium");
+  try {
+    const j = await api("/api/v2/ai/file", { body: { files, zip } });
+    const fl = j.files || [];
+    if (i != null && AI.msgs[i]) { AI.msgs[i].files = fl; aiPaint(i, true); }
+    toast(j.sent ? (fl.length > 1 ? "Файлы отправлены в бота" : fl[0] && fl[0].zip ? "Архив отправлен в бота" : "Файл отправлен в бота") : "Готово — жми «Скачать»", "ok");
+    if (!j.sent && fl[0]) dlFile(API + fl[0].url, fl[0].name);
+  } catch (e) { toast(e.message, "bad"); }
+  finally { if (btn) btn.disabled = false; }
+}
+function aiCodeFile(b) {
+  const pre = b.closest("pre"), el = b.closest(".m-a");
+  aiFiles([{ name: pre.dataset.fn || "code.txt", text: pre.querySelector("code").textContent + "\n" }], false, b, el ? +el.dataset.i : null);
+}
+function aiGetAs(i, kind, btn) {
+  const a = AI.msgs[i]; if (!a || !a.full) return;
+  const bl = aiCodeBlocks(a.full);
+  if (kind === "code") {
+    copy(bl.length > 1 ? bl.map((b) => `// ── ${b.name} ──\n${b.text}`).join("\n") : bl.length ? bl[0].text : a.full);
+    toast(bl.length > 1 ? `Код ${bl.length} файлов скопирован` : "Код скопирован", "ok"); hap(); return;
+  }
+  aiFiles(bl.length ? bl : [{ name: "otvet.md", text: a.full }], kind === "zip", btn, i);
 }
 function aiCopyCode(b) { const c = b.closest("pre").querySelector("code"); copy(c.textContent); b.innerHTML = icon("check") + "Готово"; hap(); setTimeout(() => (b.innerHTML = icon("copy") + "Копировать"), 1500); }
 
@@ -2697,7 +2775,7 @@ function aiThinkShell(a, key) {
 function aiTh(el) { const i = +el.closest(".m-a").dataset.i, a = AI.msgs[i]; a.open = !a.open; el.classList.toggle("open", a.open); hap(); }
 function aiTick(el, a) {
   const lbl = el.querySelector(".s-th .lbl"); if (!lbl) return;
-  const secs = Math.max(0, Math.round((Date.now() - a.t0) / 1000));
+  const secs = a.run ? Math.max(0, Math.round((Date.now() - a.t0) / 1000)) : a.dur || 0;
   const t = aiPhase(a); if (lbl.textContent !== t) lbl.textContent = t;
   const sc = el.querySelector(".s-th .tsec"), st = a.up != null ? "" : `· ${secs} сек`; if (sc.textContent !== st) sc.textContent = st;
   const note = a.note || (secs >= 100 ? "Модели сейчас загружены. Если ответа не будет за 3 минуты — напишу об этом здесь"
@@ -2716,9 +2794,13 @@ function aiBodyHtml(a) {
   return h;
 }
 function aiTail(a, i) {
-  if (a.run) return "";
+  if (a.run || a.thHold) return "";
   let h = a.err ? `<div class="err">${icon("x")}<span>${esc(a.err)}</span></div>` : "";
   if (a.stop) h += `<div class="small muted" style="margin-top:6px">Остановлено</div>`;
+  const bl = a.full && !a.image ? aiCodeBlocks(a.full) : [];
+  if (bl.length || (a.full && !a.image && a.full.length > 1200))
+    h += `<div class="getas"><b>Получить:</b>${bl.length ? `<button onclick="aiGetAs(${i},'code',this)">${icon("copy")}Кодом</button>` : ""}<button onclick="aiGetAs(${i},'file',this)">${icon("file")}Файлом</button>${bl.length ? `<button onclick="aiGetAs(${i},'zip',this)">${icon("box")}ZIP${bl.length > 1 ? ` · ${bl.length}` : ""}</button>` : ""}</div>`;
+  (a.files || []).forEach((f) => { h += `<div class="fcard"><span class="fi">${icon(f.zip ? "box" : "file")}</span><div><b>${esc(f.name)}</b><span>${f.zip ? `ZIP · ${f.n} файл. · ` : ""}${fsize(f.size)}</span></div><button onclick="dlFile(API + '${esc(f.url)}', '${esc(f.name)}')">Скачать</button></div>`; });
   const b = [];
   if (a.image && (a.img || []).length) b.push(`<button onclick="openLink(API + '${esc(a.img[0])}')">${icon("down")}Открыть</button>`);
   if (a.full && !a.image) b.push(`<button onclick="aiCopyMsg(${i})">${icon("copy")}Копировать</button>`);
@@ -2746,19 +2828,21 @@ function aiPaint(i, noScroll) {
   const stick = !noScroll && aiNearBottom();
   el.classList.toggle("run", !!a.run);
   const nm = el.querySelector(".who b"); if (nm.textContent !== (a.m || "Yar")) nm.textContent = a.m || "Yar";
-  const live = a.run && !a.shown && !(a.img && a.img.length);
+  const thS = a.thShown == null ? (a.th || "").length : Math.min(a.thShown, (a.th || "").length);
+  const live = (a.run || thS < (a.th || "").length || a.thHold) && !a.shown && !(a.img && a.img.length);
   const key = live ? "live" : !a.image && a.th ? "done" : "";
   const ts = el.querySelector(".s-th");
   if (ts._k !== key) { ts._k = key; ts.innerHTML = aiThinkShell(a, key); ts._t = null; }
   if (key === "live") aiTick(el, a);
   const tb = ts.querySelector(".th-b");
-  if (tb && ts._t !== a.th) {
-    ts._t = a.th; tb.textContent = a.th || "";
+  const thv = key === "live" ? (a.th || "").slice(0, thS) : a.th || "";
+  if (tb && ts._t !== thv) {
+    ts._t = thv; tb.textContent = thv;
     if (key === "live") { tb.scrollTop = tb.scrollHeight; tb.classList.toggle("ovf", tb.scrollHeight > tb.clientHeight + 2); }
   }
   setSlot(el.querySelector(".md"), aiBodyHtml(a));
   setSlot(el.querySelector(".s-tl"), aiTail(a, i));
-  const mt = el.querySelector(".who .meta"), mv = !a.run && a.dur ? `· ${a.dur} сек` : "";
+  const mt = el.querySelector(".who .meta"), mv = !a.run && !a.thHold && a.dur ? `· ${a.dur} сек` : "";
   if (mt.textContent !== mv) mt.textContent = mv;
   if (stick) aiScroll(true);
 }
@@ -2776,12 +2860,17 @@ function aiType(i) {
   const a = AI.msgs[i]; let last = 0, sig = "";
   const step = (ts) => {
     if (AI.msgs[i] !== a) return;
-    const total = (a.full || "").length, back = total - a.shown;
-    if (back > 0) a.shown += Math.max(1, Math.ceil(back / (a.run ? 16 : 6)));
+    const total = (a.full || "").length, back = total - a.shown, thl = (a.th || "").length;
+    // ход мыслей — сначала: даже если провайдер отдал всё разом, мысли печатаются, а ответ ждёт
+    if (a.thShown == null) a.thShown = thl;
+    if (a.thShown < thl) { a.thShown = Math.min(thl, a.thShown + Math.max(3, Math.ceil(thl / 150), Math.ceil((thl - a.thShown) / 40))); if (a.thShown >= thl) a.thAt = ts; }
+    const thBusy = a.thShown < thl || (!a.shown && a.thAt && ts - a.thAt < 450);
+    a.thHold = !!thBusy;
+    if (back > 0 && !thBusy) a.shown += Math.max(1, Math.ceil(back / (a.run ? 16 : 6)));
     const gap = total > 6000 ? 160 : total > 2500 ? 90 : 50;
-    const sg = `${a.shown}|${(a.th || "").length}|${a.run}|${a.note || ""}|${(a.img || []).length}|${a.err || ""}|${a.up}|${a.m}`;
+    const sg = `${a.shown}|${a.thShown}|${thl}|${a.run}|${a.note || ""}|${(a.img || []).length}|${a.err || ""}|${a.up}|${a.m}`;
     if (sg !== sig && (ts - last > gap || !a.run)) { last = ts; sig = sg; if (S.page === "ai") aiPaint(i); }
-    if (a.run || a.shown < (a.full || "").length || sg !== sig) requestAnimationFrame(step);
+    if (a.run || thBusy || a.shown < (a.full || "").length || sg !== sig) requestAnimationFrame(step);
   };
   requestAnimationFrame(step);
 }
@@ -2816,7 +2905,7 @@ async function aiSend(again) {
     aiAdd(AI.msgs.length - 1);
     $("#aiInp").value = ""; AI.files = []; aiFilesDraw(); aiGrow();
   }
-  const a = { r: "a", m: (aiPickInfo() || m).name, run: true, t0: Date.now(), full: "", shown: 0, th: "", image: false, thinkOn: AI.think,
+  const a = { r: "a", m: (aiPickInfo() || m).name, run: true, t0: Date.now(), full: "", shown: 0, th: "", thShown: 0, image: false, thinkOn: AI.think,
     vis: files.some((f) => f.kind === "img"), doc: files.some((f) => f.kind === "doc"), up: files.length ? 0 : null, note: "" };
   AI.msgs.push(a); const i = AI.msgs.length - 1;
   aiAdd(i); AI.job = "…"; aiComp(); hap("medium"); aiType(i);
@@ -2844,7 +2933,7 @@ async function aiSend(again) {
       if (e.status === 200 || e.status === 404 || ++fails > 6) { a.err = e.message || "Связь потерялась — попробуй ещё раз"; break; }
       a.note = "Связь с сервером прервалась — переподключаюсь…"; await pause(1500); continue;
     }
-    if (j.reset) { A = ""; T = ""; a.shown = 0; a.thEnd = 0; }
+    if (j.reset) { A = ""; T = ""; a.shown = 0; a.thEnd = 0; a.thShown = 0; a.thAt = 0; }
     A += j.a || ""; T += j.t || "";
     a.full = A; a.th = T; if (j.ts) a.ts = j.ts;
     if (j.model) a.m = j.model;                       // кто отвечает сейчас — настоящее имя модели
@@ -2858,6 +2947,11 @@ async function aiSend(again) {
     }
   }
   a.run = false; a.note = ""; a.dur = Math.round((Date.now() - a.t0) / 1000); AI.job = ""; aiComp();
+  if (a.full && !a.err && !a.stop && !a.image) {
+    const want = /\bzip\b|зип|архив/i.test(text) ? "zip" : /файл(?:ом|ами)\b|в\s+(?:виде\s+)?файл|скинь\s+файл|дай\s+файл/i.test(text) ? "file" : "";
+    const bl = want ? aiCodeBlocks(a.full) : [];
+    if (bl.length) setTimeout(() => aiFiles(bl, want === "zip" || bl.length > 4, null, i), 300);
+  }
   if (!a.full && !a.err && !(a.img && a.img.length) && !a.stop) a.err = "Модель вернула пустой ответ — нажми «Повторить»";
   hap(a.err ? "error" : "success");
   aiPaint(i); aiLimits();
