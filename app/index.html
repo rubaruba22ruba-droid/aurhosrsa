@@ -78,6 +78,7 @@ background:color-mix(in srgb,var(--bg2) 78%,transparent);backdrop-filter:blur(20
 .btn.bad{background:color-mix(in srgb,var(--bad) 15%,transparent);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 25%,transparent)}
 .btn.ghost{background:transparent;border-color:transparent}
 .btn.sm{height:34px;padding:0 12px;border-radius:11px;font-size:13px}
+.xrg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}.xrg .btn{height:auto;min-height:50px;padding:7px 4px;flex-direction:column;gap:2px;font-size:13px}.xrg .btn span{font-size:11px;font-weight:550;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 .btn.w{width:100%}
 .btn[disabled]{opacity:.5;pointer-events:none}
 .rip{position:absolute;border-radius:50%;background:#fff6;transform:scale(0);animation:rip .55s linear;pointer-events:none}
@@ -421,27 +422,15 @@ body.ai-on .hdr,body.ai-on .tabs,body.ai-on .fx .ring,body.ai-on .fx i{display:n
 @keyframes mIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 .m-a{margin:14px 0 22px;animation:mIn .3s var(--ease)}
 .m-a .who{display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;color:var(--tx2);margin-bottom:8px}
-/* Yar: объёмный мозг */
-.yb{display:inline-block;width:26px;height:26px;perspective:220px;flex:none;position:relative}
-.yb svg{width:100%;height:100%;display:block;overflow:visible;transform-style:preserve-3d;filter:drop-shadow(0 2px 5px #ff4f9a55)}
-.yb.big{width:122px;height:122px;margin:0 auto 14px}
-.yb.big svg{filter:drop-shadow(0 6px 22px color-mix(in srgb,var(--accent) 45%,transparent)) drop-shadow(0 0 34px #b26bff40)}
-.yb.big svg,.m-a.run .yb svg{animation:ybSway 5.5s ease-in-out infinite}
-.m-a.run .yb svg{animation-duration:2.4s;filter:drop-shadow(0 0 6px #ff5aa8) drop-shadow(0 0 12px #b26bff99)}
-@keyframes ybSway{0%,100%{transform:rotateY(-18deg) rotateX(6deg) translateY(0)}50%{transform:rotateY(18deg) rotateX(-5deg) translateY(-3%)}}
-.yb .fold{fill:none;stroke-linecap:round;stroke-linejoin:round}
-.yb .fd{stroke:#6e0a3caa;stroke-width:2.4}
-.yb .fl{stroke:#ffe3eea6;stroke-width:1.1;transform:translate(-.8px,-.9px)}
-.yb.big .par,.m-a.run .yb .par{animation:ybPar 5.5s ease-in-out infinite}
-.yb.big .glint,.m-a.run .yb .glint{animation:ybGl 5.5s ease-in-out infinite}
-.m-a.run .yb .par,.m-a.run .yb .glint{animation-duration:2.4s}
-@keyframes ybPar{0%,100%{transform:translateX(-1.6px)}50%{transform:translateX(1.6px)}}
-@keyframes ybGl{0%,100%{transform:translate(2px,0)}50%{transform:translate(-3px,1px)}}
-.yb .spark{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:5 120;stroke-dashoffset:125;opacity:0}
-.yb.big .spark,.m-a.run .yb .spark{animation:ybSp 3s linear infinite}
-.m-a.run .yb .spark{animation-duration:1.3s}
-.yb .spark:nth-of-type(2){animation-delay:-.8s}.yb .spark:nth-of-type(3){animation-delay:-1.6s}.yb .spark:nth-of-type(4){animation-delay:-2.3s}
-@keyframes ybSp{0%{stroke-dashoffset:125;opacity:0}12%{opacity:.95}80%{opacity:.95}100%{stroke-dashoffset:0;opacity:0}}
+/* Yar: единый знак — шестигранник с «Y»-узлом, плоский, без свечения */
+.yb{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:30%;flex:none;background:var(--accent);color:#fff}
+.yb svg.i{width:18px;height:18px;stroke:#fff;stroke-width:2.2}
+.yb.big{width:64px;height:64px;margin:0 auto 16px}
+.yb.big svg.i{width:42px;height:42px;stroke-width:2}
+.tdots{display:inline-flex;align-items:center;gap:3px;width:21px;flex:none}
+.tdots i{width:5px;height:5px;border-radius:50%;background:var(--tx2);animation:tdot 1.2s ease-in-out infinite}
+.tdots i:nth-child(2){animation-delay:.16s}.tdots i:nth-child(3){animation-delay:.32s}
+@keyframes tdot{0%,80%,100%{opacity:.25}40%{opacity:1}}
 .th-b:empty{display:none!important}
 .th-h .tsec{font-weight:600;color:var(--tx3);font-variant-numeric:tabular-nums;margin-left:2px}
 .ai-note{font-size:12.5px;color:var(--warn);margin:2px 0 4px 23px;line-height:1.4}
@@ -452,9 +441,7 @@ body.ai-on .hdr,body.ai-on .tabs,body.ai-on .fx .ring,body.ai-on .fx i{display:n
 .th-h{display:inline-flex;align-items:center;gap:7px;font-size:14px;font-weight:700;color:var(--tx2);padding:3px 0;cursor:pointer;user-select:none}
 .th-h svg{width:16px;height:16px;transition:transform .25s}
 .think.open .th-h .cv{transform:rotate(180deg)}
-.shim{background:linear-gradient(100deg,var(--tx3) 20%,var(--tx) 40%,#d9b8ff 50%,var(--tx) 60%,var(--tx3) 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shimA 1.8s linear infinite}
-@keyframes shimA{from{background-position:150% 0}to{background-position:-100% 0}}
-.th-b{display:none;border-left:2px solid color-mix(in srgb,var(--accent) 35%,var(--line));padding:2px 0 2px 12px;margin:6px 0 4px 2px;font-size:13.5px;line-height:1.5;color:var(--tx3);white-space:pre-wrap;word-break:break-word}
+.th-b{display:none;border-left:2px solid var(--line);padding:2px 0 2px 12px;margin:6px 0 4px 2px;font-size:13.5px;line-height:1.5;color:var(--tx3);white-space:pre-wrap;word-break:break-word}
 .think.open .th-b{display:block}
 .think.live .th-b{display:block;max-height:7.6em;overflow:hidden;color:var(--tx2)}
 .think.live .th-b.ovf{-webkit-mask-image:linear-gradient(transparent,#000 45%);mask-image:linear-gradient(transparent,#000 45%)}
@@ -469,7 +456,7 @@ body.ai-on .hdr,body.ai-on .tabs,body.ai-on .fx .ring,body.ai-on .fx i{display:n
 .m-a .acts2 button svg{width:15px;height:15px}
 .m-a .acts2 button:active{background:var(--card2)}
 .gen img{display:block;width:100%;max-width:380px;border-radius:20px;border:1px solid var(--line);cursor:pointer}
-.gen .ph2{width:100%;max-width:380px;aspect-ratio:1;border-radius:20px;background:linear-gradient(110deg,var(--card) 25%,color-mix(in srgb,#b26bff 18%,var(--card2)) 45%,color-mix(in srgb,var(--accent) 18%,var(--card2)) 55%,var(--card) 75%);background-size:300% 100%;animation:sh 1.6s infinite;border:1px solid var(--line)}
+.gen .ph2{width:100%;max-width:380px;aspect-ratio:1;border-radius:20px;background:linear-gradient(110deg,var(--card) 25%,var(--card2) 50%,var(--card) 75%);background-size:300% 100%;animation:sh 1.6s infinite;border:1px solid var(--line)}
 /* markdown */
 .md{font-size:15.5px;line-height:1.62;word-break:break-word;color:var(--tx)}
 .md>*:last-child{margin-bottom:0}
@@ -542,12 +529,6 @@ body.ai-on .hdr,body.ai-on .tabs,body.ai-on .fx .ring,body.ai-on .fx i{display:n
 </style>
 </head>
 <body class="motion glow">
-<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-<radialGradient id="ybG" gradientUnits="userSpaceOnUse" cx="36" cy="22" r="78"><stop offset="0" stop-color="#fff"/><stop offset=".14" stop-color="#ffd3e4"/><stop offset=".45" stop-color="#ff6fa5"/><stop offset=".78" stop-color="#c22d72"/><stop offset="1" stop-color="#3d0630"/></radialGradient>
-<radialGradient id="ybC" gradientUnits="userSpaceOnUse" cx="68" cy="62" r="22"><stop offset="0" stop-color="#ffb3cf"/><stop offset=".6" stop-color="#b8286a"/><stop offset="1" stop-color="#2e0424"/></radialGradient>
-<linearGradient id="ybS" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a3245e"/><stop offset="1" stop-color="#2a0420"/></linearGradient>
-<radialGradient id="ybH" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
-</defs></svg>
 <div class="fx"><div class="ring"></div><div class="ring r2"></div><i style="left:8%;top:70%;animation-delay:-1s"></i><i style="left:22%;top:40%;animation-delay:-4s"></i><i style="left:35%;top:85%;animation-delay:-7s"></i><i style="left:48%;top:55%;animation-delay:-2.5s"></i><i style="left:62%;top:78%;animation-delay:-5.5s"></i><i style="left:74%;top:35%;animation-delay:-3s"></i><i style="left:86%;top:68%;animation-delay:-6.5s"></i><i style="left:93%;top:45%;animation-delay:-8s"></i><i style="left:15%;top:25%;animation-delay:-6s"></i><i style="left:55%;top:20%;animation-delay:-3.8s"></i></div>
 <header class="hdr">
   <div class="logo" id="logo" aria-hidden="true"><img id="topAvaImg" alt="" decoding="async" referrerpolicy="no-referrer"></div>
@@ -577,7 +558,7 @@ body.ai-on .hdr,body.ai-on .tabs,body.ai-on .fx .ring,body.ai-on .fx i{display:n
     <button class="ai-ib" onclick="go('feed')" aria-label="Назад"><span data-ic="back"></span></button>
     <button class="ai-ib" onclick="aiChats()" aria-label="Чаты"><span data-ic="menu"></span></button>
     <button class="ai-model" id="aiModelBtn" onclick="aiPicker()"><span class="sd unknown" id="aiModelDot"></span><span class="ell" id="aiModelName">Yar</span><span data-ic="chevd"></span></button>
-    <button class="ai-ib" onclick="aiMemory()" aria-label="Память"><span data-ic="brain"></span></button>
+    <button class="ai-ib" onclick="aiMemory()" aria-label="Память"><span data-ic="bookmark"></span></button>
     <button class="ai-ib" onclick="aiNew()" aria-label="Новый чат"><span data-ic="edit"></span></button>
   </div>
   <div class="ai-msgs" id="aiMsgs"></div>
@@ -587,7 +568,7 @@ body.ai-on .hdr,body.ai-on .tabs,body.ai-on .fx .ring,body.ai-on .fx i{display:n
       <textarea id="aiInp" rows="1" placeholder="Спроси Yar…" maxlength="12000"></textarea>
       <div class="ai-row">
         <button class="ai-plus" id="aiPlus" onclick="$('#aiFile').click()" aria-label="Файл"><span data-ic="plus"></span></button>
-        <button class="ai-chip" id="aiThink" onclick="aiThinkToggle()"><span data-ic="brain"></span>Думать</button>
+        <button class="ai-chip" id="aiThink" onclick="aiThinkToggle()"><span data-ic="bulb"></span>Думать</button>
         <button class="ai-send" id="aiSend" onclick="aiSendOrStop()" disabled aria-label="Отправить"><span data-ic="up"></span></button>
       </div>
     </div>
@@ -600,7 +581,7 @@ body.ai-on .hdr,body.ai-on .tabs,body.ai-on .fx .ring,body.ai-on .fx i{display:n
   <button class="tab on" data-p="feed"><span data-ic="home"></span>Главная<span class="bd" id="bdFeed"></span></button>
   <button class="tab" data-p="filters"><span data-ic="sliders"></span>Фильтры</button>
   <button class="tab" data-p="mine"><span data-ic="bookmark"></span>Мои</button>
-  <button class="tab" data-p="ai"><span data-ic="sparkle"></span>Yar</button>
+  <button class="tab" data-p="ai"><span data-ic="yar"></span>Yar</button>
   <button class="tab" data-p="me"><span data-ic="user"></span>Профиль</button>
   <button class="tab" data-p="admin" id="admTab" style="display:none"><span data-ic="shield"></span>Админ</button>
 </nav>
@@ -652,6 +633,8 @@ const IC = {
   crown: '<path d="m2 8 4 10h12l4-10-6 4-4-7-4 7z"/>',
   bolt: '<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  yar: '<path d="M12 2.8l7.8 4.5v9.4L12 21.2l-7.8-4.5V7.3z"/><path d="M8.3 8.6L12 12.1l3.7-3.5M12 12.1v4.7"/><circle cx="12" cy="12.1" r="1.7" fill="currentColor" stroke="none"/>',
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.7.6 1.1 1.3 1.1 2.2h5c0-.9.4-1.6 1.1-2.2A6 6 0 0 0 12 3z"/>',
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/><path d="M12 1v4M12 19v4M1 12h4M19 12h4"/>',
   grid: '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
   tag: '<path d="M20.6 13.4 13.4 20.6a2 2 0 0 1-2.8 0L3 13V3h10l7.6 7.6a2 2 0 0 1 0 2.8z"/><circle cx="7.5" cy="7.5" r="1.5"/>',
@@ -969,7 +952,7 @@ function lotHtml(it, opts = {}) {
     <div class="traits">${trait("Модель", it.model, it.model_rarity)}${trait("Фон", it.backdrop, it.backdrop_rarity)}${trait("Узор", it.pattern, it.pattern_rarity)}</div>
     <div class="seller"><div class="ava">${esc((name[0] || "?").toUpperCase())}${ava}</div>
       <div style="flex:1;min-width:0"><div class="b ell">${who}${it.seller_premium ? ` <span style="color:#a78bfa">${icon("star", 13)}</span>` : ""}</div>
-        <div class="small muted">NFT в профиле: ${it.seller_nft || 0}${it.seller_female ? " · девушка" : ""}${it.seller_paid_dm ? ` · <span style="color:var(--warn)">ЛС платные${it.seller_paid_stars ? ` ${it.seller_paid_stars}⭐` : ""}</span>` : ""}${Number(it.seller_usernames) > 1 ? ` · юзов: ${it.seller_usernames}` : ""}</div>
+        <div class="small muted">${it.seller_unverified ? "Продавец не проверен" : `NFT в профиле: ${it.seller_nft || 0}`}${it.seller_female ? " · девушка" : ""}${it.seller_paid_dm ? ` · <span style="color:var(--warn)">ЛС платные${it.seller_paid_stars ? ` ${it.seller_paid_stars}⭐` : ""}</span>` : ""}${Number(it.seller_usernames) > 1 ? ` · юзов: ${it.seller_usernames}` : ""}</div>
         ${bio ? `<div class="small" style="margin-top:4px;color:var(--tx2);white-space:pre-line;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical">${esc(bio)}</div>` : ""}</div>
       ${mine || opts.history ? "" : `<button class="blb" title="В ЧС" onclick="blAsk(${it.id})">${icon("ban", 16)}</button>`}
     </div>
@@ -1526,7 +1509,7 @@ function renderFilters() {
   <div class="sec">ИИ-поиск</div>
   <div class="card lock">
     ${aiLocked ? `<div class="lock-ov">${icon("lock", 26)}<div class="b">Для подписки от недели</div><div class="small muted">Нейросеть смотрит аватарку, имя и описание продавца и оставляет только тех, кто подходит под твоё описание.</div><button class="btn sm pri" onclick="go('me')">Тарифы</button></div>` : ""}
-    <div class="row between"><div class="row">${icon("sparkle")}<div class="b">Искать нейросетью</div></div><button class="sw-t ${t.aiOn ? "on" : ""}" onclick="setTr({aiOn:${!t.aiOn}})"></button></div>
+    <div class="row between"><div class="row">${icon("yar")}<div class="b">Искать нейросетью</div></div><button class="sw-t ${t.aiOn ? "on" : ""}" onclick="setTr({aiOn:${!t.aiOn}})"></button></div>
     <div class="small muted" style="margin:8px 0">Опиши словами, кого ищешь. Нейросеть проверит каждого продавца (фото, имя, описание).</div>
     <textarea class="inp" maxlength="200" placeholder="Например: девушка с аниме на аватарке" onchange="setTr({aiRule:this.value})">${esc(t.aiRule)}</textarea>
     <div class="chips" style="margin-top:8px">${["девушка с аниме на аватарке", "девушка с реальным фото", "подросток, школьник", "в описании нет слов про NFT и продажу"].map((x) => `<button class="chip" onclick='setTr({aiRule:${JSON.stringify(x)},aiOn:true})'>${x}</button>`).join("")}</div>
@@ -1886,7 +1869,7 @@ function yarCap(plan) {
   const y = (S.yarPlans || []).find((x) => x.plan === plan) || (plan === "week" ? (S.yarPlans || []).find((x) => x.plan === "day") : null);
   if (!y) return "";
   const ms = y.models || [];
-  return `<div class="yar-cap${ms.length ? " pk" : ""}"${ms.length ? ` onclick="yarModels('${esc(plan)}')"` : ""}>${icon("sparkle", 16)}<div><b>Нейросеть</b>: ${y.day} сообщ./день${y.img ? ` · ${y.img} картинок` : ""} · фото и файлы${y.ctx ? ` · помнит ${y.ctx} сообщ. диалога` : ""}
+  return `<div class="yar-cap${ms.length ? " pk" : ""}"${ms.length ? ` onclick="yarModels('${esc(plan)}')"` : ""}>${icon("yar", 16)}<div><b>Нейросеть</b>: ${y.day} сообщ./день${y.img ? ` · ${y.img} картинок` : ""} · фото и файлы${y.ctx ? ` · помнит ${y.ctx} сообщ. диалога` : ""}
     ${ms.length ? `<div style="margin-top:5px"><b>Модели (${ms.length})</b>: ${y.all ? "все, в том числе " : ""}${ms.slice(0, 3).map(esc).join(", ")}${ms.length > 3 ? ` <span class="muted">и ещё ${ms.length - 3} ›</span>` : ""}</div>` : ""}</div></div>`;
 }
 function yarModels(plan) {
@@ -1978,22 +1961,54 @@ function paySheet(plan) {
     <div class="plate" style="margin-bottom:${up ? 10 : 14}px"><div class="pr" style="margin:0"><span>💎 ${num(disc(p.ton))} TON</span><span>⭐ ${Math.ceil(disc(p.stars))}</span><span>₽ ${Math.round(disc(p.rub))}</span></div></div>
     ${up}
     ${pay.cryptobot ? `<button class="btn pri w" style="margin-bottom:8px" onclick="payGo('cryptobot',this)">${icon("card")}CryptoBot — любая крипта</button>` : ""}
-    ${pay.xrocket ? `<button class="btn w" style="margin-bottom:8px" onclick="payGo('xrocket',this)">${icon("bolt")}xRocket — TON</button>` : ""}
+    ${pay.xrocket ? `<button class="btn w" style="margin-bottom:8px" onclick="payGo('xrocket',this)">${icon("bolt")}xRocket — любая крипта</button>` : ""}
     ${pay.ton_wallet ? `<button class="btn w" style="margin-bottom:8px" onclick="payGo('ton',this)">💎 TON-кошелёк (Tonkeeper)</button>` : ""}
     <div class="grid2"><button class="btn w" onclick="payGo('stars',this)">⭐ Звёзды</button><button class="btn w" onclick="payGo('rub',this)">₽ Рубли</button></div>
     <div class="small muted" style="margin-top:10px">Крипта и TON — доступ включится сам. Звёзды и рубли — откроется чат с менеджером, текст с суммой уже набран.</div>
     <div id="payState"></div>`);
 }
+/* ───── xRocket: оплата любой монетой (цена в TON пересчитывается по курсу xRocket) ───── */
+let XRC = null;
+async function xrList() {
+  if (XRC && Date.now() - XRC.at < 300000) return XRC.l;
+  try { const j = await api("/api/v2/paycur"); XRC = { l: j.xrocket || [], at: Date.now() }; } catch (_) { return (XRC && XRC.l) || []; }
+  return XRC.l;
+}
+function xrAmt(v) {
+  if (!(v > 0)) return "";
+  if (v >= 1000) return Math.round(v).toLocaleString("ru-RU");
+  if (v >= 100) return String(Math.round(v));
+  if (v >= 1) return String(+v.toPrecision(3));
+  return v.toFixed(Math.min(10, 1 - Math.floor(Math.log10(v)))).replace(/0+$/, "").replace(/\.$/, "");
+}
+async function xrPick(box, ton, onPick, all) {
+  if (!box) return;
+  if (!all) box.innerHTML = `<div class="card" style="margin-top:12px"><div class="skel"></div></div>`;
+  const list = await xrList();
+  if (!list.length) { box.innerHTML = ""; return onPick("", null); }
+  const show = all ? list : list.filter((c) => c.main);
+  box.innerHTML = `<div class="card" style="margin-top:12px"><div class="b">Чем платить в xRocket?</div>
+    <div class="small muted" style="margin:2px 0 10px">${num(ton)} TON — пересчитаю в выбранную монету по курсу xRocket</div>
+    <div class="xrg">${show.map((c) => `<button class="btn sm" data-c="${esc(c.code)}" title="${esc(c.title || c.name)}"><b>${esc(c.name)}</b><span>${c.per_ton ? "≈ " + xrAmt(ton * c.per_ton) : ""}</span></button>`).join("")}</div>
+    ${!all && list.length > show.length ? `<button class="btn sm ghost w" style="margin-top:8px" data-all="1">Все валюты · ${list.length}</button>` : ""}</div>`;
+  box.querySelectorAll("button[data-c]").forEach((x) => { x.onclick = () => { hap(); onPick(x.dataset.c, x); }; });
+  const a = box.querySelector("button[data-all]"); if (a) a.onclick = () => { hap(); xrPick(box, ton, onPick, true); };
+  try { box.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (_) {}
+}
 let payTimer;
-async function payGo(provider, b) {
+async function payGo(provider, b, cur) {
+  if (provider === "xrocket" && cur === undefined) {
+    const p = (S.plans || []).find((x) => x.id === S.payPlan) || {};
+    return xrPick($("#payState"), disc(p.ton), (c, x) => payGo("xrocket", x || b, c));
+  }
   b.disabled = true;
   try {
-    const j = await api("/api/v2/pay", { body: { plan: S.payPlan, provider } });
+    const j = await api("/api/v2/pay", { body: { plan: S.payPlan, provider, currency: cur || "" } });
     if (j.manual) { openLink(j.url); closeSheet(); return; }
     openLink(j.url);
     $("#payState").innerHTML = `<div class="card" style="margin-top:12px"><div class="row"><span class="dot on"></span><div class="b">Жду оплату ${esc(j.amount)} ${esc(j.currency)}</div></div>
       <div class="small muted" style="margin-top:6px">Можно закрыть — доступ включится сам.</div>
-      <button class="btn sm w" style="margin-top:10px" onclick="openLink('${esc(j.url)}')">Открыть счёт ещё раз</button></div>`;
+      <div class="${provider === "xrocket" ? "grid2" : ""}" style="margin-top:10px"><button class="btn sm w" onclick="openLink('${esc(j.url)}')">Открыть счёт ещё раз</button>${provider === "xrocket" ? `<button class="btn sm ghost w" onclick="clearInterval(payTimer);payGo('xrocket',this)">Другая монета</button>` : ""}</div></div>`;
     clearInterval(payTimer);
     let n = 0;
     payTimer = setInterval(async () => {
@@ -2075,11 +2090,12 @@ function lkSet(c, silent) {
   if (!silent) hap("light");
 }
 function lkSave() { try { S.lk.inv ? localStorage.setItem("trLk", JSON.stringify({ inv: S.lk.inv, at: Date.now() })) : localStorage.removeItem("trLk"); } catch (_) {} }
-async function lkGo(provider, b) {
+async function lkGo(provider, b, cur) {
   if (S.lk.spinning) return;
+  if (provider === "xrocket" && cur === undefined) return xrPick($("#lkState"), lkPriceOf(S.lk.plan, S.lk.chance).price, (c, x) => lkGo("xrocket", x || b, c));
   b.disabled = true; hap("medium");
   try {
-    const j = await api("/api/v2/luck/create", { body: { plan: S.lk.plan, chance: S.lk.chance, provider } });
+    const j = await api("/api/v2/luck/create", { body: { plan: S.lk.plan, chance: S.lk.chance, provider, currency: cur || "" } });
     S.lk.inv = j.invoice_id; S.lk.url = j.url; S.lk.amount = `${j.amount} ${j.currency || "TON"}`; lkSave();
     lkWaiting(); openLink(j.url); lkPoll();
   } catch (e) { toast(e.message, "bad"); hap("error"); }
@@ -2715,20 +2731,20 @@ function aiCopyCode(b) { const c = b.closest("pre").querySelector("code"); copy(
 /* сообщения */
 function aiEmpty() {
   const inf = AI.info, m = aiCur();
-  if (!inf) return AI.err ? `<div class="ai-empty">${brain("big")}<h2>Нейросеть недоступна</h2><div class="small muted">${esc(AI.err)}</div><button class="btn pri" style="margin-top:16px" onclick="AI.err='';aiLoad();aiDraw()">${icon("refresh")}Повторить</button></div>`
-    : `<div class="ai-empty">${brain("big")}<div class="small muted">Загрузка…</div></div>`;
-  if (!inf.access) return `<div class="ai-empty">${brain("big")}<h2>Нейросеть</h2>
+  if (!inf) return AI.err ? `<div class="ai-empty">${yarMark("big")}<h2>Нейросеть недоступна</h2><div class="small muted">${esc(AI.err)}</div><button class="btn pri" style="margin-top:16px" onclick="AI.err='';aiLoad();aiDraw()">${icon("refresh")}Повторить</button></div>`
+    : `<div class="ai-empty">${yarMark("big")}<div class="small muted">Загрузка…</div></div>`;
+  if (!inf.access) return `<div class="ai-empty">${yarMark("big")}<h2>Нейросеть</h2>
     <div class="small muted" style="max-width:300px">Ответы, код, тексты, разбор фото и документов${(inf.plans || []).some((p) => p.img) ? ", рисование" : ""}. Доступна с любой подпиской.</div>
-    <div class="ai-sugg">${(inf.plans || []).filter((p) => p.plan !== "free").map((p) => `<button onclick="go('me')">${icon("sparkle")}<span><b style="color:var(--tx)">${esc(p.title)}</b> — ${p.day} сообщ./день${p.img ? ` · ${p.img} картинок` : ""}</span></button>`).join("")}</div>
+    <div class="ai-sugg">${(inf.plans || []).filter((p) => p.plan !== "free").map((p) => `<button onclick="go('me')">${icon("yar")}<span><b style="color:var(--tx)">${esc(p.title)}</b> — ${p.day} сообщ./день${p.img ? ` · ${p.img} картинок` : ""}</span></button>`).join("")}</div>
     <button class="btn pri" style="margin-top:16px" onclick="go('me')">${icon("crown")}Выбрать тариф</button></div>`;
-  if (!inf.enabled) return `<div class="ai-empty">${brain("big")}<h2>Скоро вернусь</h2><div class="small muted">Нейросети временно недоступны</div></div>`;
+  if (!inf.enabled) return `<div class="ai-empty">${yarMark("big")}<h2>Скоро вернусь</h2><div class="small muted">Нейросети временно недоступны</div></div>`;
   const freeBox = inf.free ? (() => { const fp = (inf.plans || []).find((p) => p.plan === "free") || {}, top = (inf.plans || []).find((p) => p.plan === "month") || {};
     return `<div class="yar-cap pk" style="max-width:340px;text-align:left" onclick="goPlans()">${icon("crown", 16)}<div><b>Бесплатно</b>: ${(fp.models || []).map(esc).join(", ")} · ${fp.day} сообщ./день.
       В подписке мощнее${(top.adds || []).length ? ` — до ${top.adds.slice(0, 2).map(esc).join(" и ")}` : ""} <span class="muted">›</span></div></div>`; })() : "";
-  const sug = [["sparkle", "Придумай короткое сообщение продавцу NFT-подарка"], ["sparkle", "Объясни простыми словами, что такое флор"],
+  const sug = [["msg", "Придумай короткое сообщение продавцу NFT-подарка"], ["msg", "Объясни простыми словами, что такое флор"],
     ["file", "Как ускорить запрос в SQLite?"], ["img", "Разбери скриншот — прикреплю фото"]];
   if (inf.draw && (inf.limits || {}).img_day) sug.push(["img", "Нарисуй кота-самурая в неоновом Токио"]);
-  return `<div class="ai-empty">${brain("big")}<h2>Чем помочь?</h2><div class="small muted">${aiPickInfo() ? `Отвечает ${esc(aiPickInfo().name)}` : m ? `Авто · сейчас отвечает ${esc(m.name)}` : ""}</div>
+  return `<div class="ai-empty">${yarMark("big")}<h2>Чем помочь?</h2><div class="small muted">${aiPickInfo() ? `Отвечает ${esc(aiPickInfo().name)}` : m ? `Авто · сейчас отвечает ${esc(m.name)}` : ""}</div>
     ${freeBox}<div class="ai-sugg">${sug.map(([ic, t]) => `<button onclick="aiSugg(this)">${icon(ic)}<span>${esc(t)}</span></button>`).join("")}</div></div>`;
 }
 function aiSugg(b) { const t = b.querySelector("span").textContent; $("#aiInp").value = t; aiGrow(); aiComp(); $("#aiInp").focus(); }
@@ -2736,24 +2752,7 @@ function aiUserHtml(u) {
   const ats = (u.f || []).map((f) => f.src ? `<img src="${f.src}">` : `<span>${icon(f.k === "img" ? "img" : "file", 15)}<span class="ell">${esc(f.n)}</span></span>`).join("");
   return `<div class="m-u">${ats ? `<div class="ats">${ats}</div>` : ""}${u.t ? `<div class="bub">${esc(u.t)}</div>` : ""}</div>`;
 }
-const BRAIN = `<svg viewBox="0 0 100 100" aria-hidden="true">
-<ellipse cx="52" cy="93" rx="28" ry="3.2" fill="#000" opacity=".4"/>
-<path d="M56 66c1 9 2 15 5 22 1 3 8 3 8 0-2-7-3-14-3-22z" fill="url(#ybS)"/>
-<g fill="url(#ybC)"><circle cx="70" cy="70" r="11"/><circle cx="79" cy="66" r="8"/></g>
-<g class="fold"><path class="fd" d="M62 72c5 2 11 2 17-2M64 77c5 1 9 0 13-3"/><path class="fl" d="M62 72c5 2 11 2 17-2M64 77c5 1 9 0 13-3"/></g>
-<g fill="url(#ybG)"><ellipse cx="52" cy="45" rx="35" ry="24"/>
-<circle cx="22" cy="44" r="12"/><circle cx="27" cy="30" r="13"/><circle cx="40" cy="21" r="14"/><circle cx="56" cy="18" r="14"/>
-<circle cx="71" cy="22" r="13.5"/><circle cx="83" cy="33" r="11.5"/><circle cx="87" cy="47" r="10"/><circle cx="79" cy="58" r="10.5"/>
-<circle cx="64" cy="63" r="11"/><circle cx="47" cy="63" r="11"/><circle cx="32" cy="57" r="11"/></g>
-<g class="par fold">
-<path class="fd" d="M27 56c8-7 18-3 25-9 7-6 15-3 22-8 4-3 9-3 13 0M48 9c-1 7 5 9 3 16-2 6 3 9 1 15M30 18c3 4 9 3 10 9M18 36c5 1 7 6 13 5M63 9c0 6 6 7 5 13M79 15c-3 5 1 10-3 14M93 38c-5-1-8 3-12 1M37 33c4-4 9-2 12 2M60 30c4-3 9 0 11 4M24 48c4 3 9 1 12 4M40 70c2-5 7-6 10-3M72 69c-1-5 3-8 8-7M88 54c-4-2-8 0-10 4"/>
-<path class="fl" d="M27 56c8-7 18-3 25-9 7-6 15-3 22-8 4-3 9-3 13 0M48 9c-1 7 5 9 3 16-2 6 3 9 1 15M30 18c3 4 9 3 10 9M18 36c5 1 7 6 13 5M63 9c0 6 6 7 5 13M79 15c-3 5 1 10-3 14M93 38c-5-1-8 3-12 1M37 33c4-4 9-2 12 2M60 30c4-3 9 0 11 4M24 48c4 3 9 1 12 4M40 70c2-5 7-6 10-3M72 69c-1-5 3-8 8-7M88 54c-4-2-8 0-10 4"/>
-<path class="spark" pathLength="120" d="M27 56c8-7 18-3 25-9 7-6 15-3 22-8 4-3 9-3 13 0"/>
-<path class="spark" pathLength="120" d="M48 9c-1 7 5 9 3 16-2 6 3 9 1 15"/>
-<path class="spark" pathLength="120" d="M18 36c5 1 7 6 13 5M37 33c4-4 9-2 12 2"/>
-<path class="spark" pathLength="120" d="M79 15c-3 5 1 10-3 14M60 30c4-3 9 0 11 4"/></g>
-<ellipse class="glint" cx="36" cy="20" rx="12" ry="6" fill="url(#ybH)" transform="rotate(-24 36 20)"/></svg>`;
-const brain = (cls = "") => `<span class="yb ${cls}">${BRAIN}</span>`;
+const yarMark = (cls = "") => `<span class="yb ${cls}" aria-hidden="true">${icon("yar")}</span>`;
 
 /* этапы ответа: что сейчас происходит и сколько уже ждём */
 function aiPhase(a) {
@@ -2765,10 +2764,10 @@ function aiPhase(a) {
   return a.thinkOn ? "Думает" : "Пишет ответ";
 }
 function aiThinkShell(a, key) {
-  if (key === "live") return `<div class="think live"><div class="th-h">${icon("sparkle")}<span class="shim lbl"></span><span class="tsec"></span></div><div class="ai-note"></div><div class="th-b"></div></div>`;
+  if (key === "live") return `<div class="think live"><div class="th-h"><span class="tdots"><i></i><i></i><i></i></span><span class="lbl"></span><span class="tsec"></span></div><div class="ai-note"></div><div class="th-b"></div></div>`;
   if (key === "done") {
     const s = a.t0 && a.thEnd ? (a.thEnd - a.t0) / 1000 : a.ts || 0;
-    return `<div class="think ${a.open ? "open" : ""}" onclick="aiTh(this)"><div class="th-h">${icon("brain")}<span>${s >= 1 ? `Думал ${Math.round(s)} сек` : "Ход мыслей"}</span>${icon("chevd").replace('class="i"', 'class="i cv"')}</div><div class="th-b"></div></div>`;
+    return `<div class="think ${a.open ? "open" : ""}" onclick="aiTh(this)"><div class="th-h"><span>${s >= 1 ? `Думал ${Math.round(s)} сек` : "Ход мыслей"}</span>${icon("chevd").replace('class="i"', 'class="i cv"')}</div><div class="th-b"></div></div>`;
   }
   return "";
 }
@@ -2807,7 +2806,7 @@ function aiTail(a, i) {
   if (i === AI.msgs.length - 1) b.push(`<button onclick="aiRetry()">${icon("refresh")}${a.err ? "Повторить" : "Ещё раз"}</button>`);
   return h + (b.length ? `<div class="acts2">${b.join("")}</div>` : "");
 }
-const aiShell = (a, i) => `<div class="m-a ${a.run ? "run" : ""}" data-i="${i}"><div class="who">${brain()}<b>${esc(a.m || "Yar")}</b><span class="meta"></span></div><div class="s-th"></div><div class="md"></div><div class="s-tl"></div></div>`;
+const aiShell = (a, i) => `<div class="m-a ${a.run ? "run" : ""}" data-i="${i}"><div class="who">${yarMark()}<b>${esc(a.m || "Yar")}</b><span class="meta"></span></div><div class="s-th"></div><div class="md"></div><div class="s-tl"></div></div>`;
 function setSlot(el, html) { if (el && el._h !== html) { el._h = html; el.innerHTML = html; } }
 function aiDraw() {
   const box = $("#aiMsgs");
@@ -2988,7 +2987,7 @@ function aiPicker() {
   sheet(`<h3>Кто отвечает</h3>
     <div class="small muted" style="margin:-4px 2px 10px">«Авто» — отвечает лучшая рабочая модель, а если молчит — следующая. Или выбери модель сам: не ответит — подхватит следующая.</div>
     <div class="card" style="padding:4px 14px">
-      <div class="list-i pk" onclick="aiPick('')">${icon("sparkle")}<div class="f"><div class="b">Авто <span class="badge ok">лучше всего</span></div>
+      <div class="list-i pk" onclick="aiPick('')">${icon("yar")}<div class="f"><div class="b">Авто <span class="badge ok">лучше всего</span></div>
         <div class="small muted">${first ? `сейчас отвечает ${esc(first.name)}` : "выбирает сама"}</div></div><span class="rad ${AI.pick ? "" : "on"}"></span></div>
       ${up.map(row).join("")}
       ${down.length ? `<div class="list-i pk" onclick="AI.showDown=!AI.showDown;aiPicker()"><div class="f small muted">${AI.showDown ? "Скрыть" : "Показать"} те, что сейчас не отвечают: ${down.length}</div><b class="muted">${AI.showDown ? "▴" : "▾"}</b></div>
@@ -3033,7 +3032,7 @@ async function aiDel(id) {
 
 /* память */
 async function aiMemory() {
-  sheet(`<h3>${icon("brain", 20)} Память Yar</h3><div id="memBox"><div class="skel" style="height:80px"></div></div>`);
+  sheet(`<h3>${icon("bookmark", 20)} Память Yar</h3><div id="memBox"><div class="skel" style="height:80px"></div></div>`);
   try { aiMemDraw(await api("/api/v2/ai/memory")); } catch (e) { $("#memBox").innerHTML = `<div class="small muted">${esc(e.message)}</div>`; }
 }
 function aiMemDraw(j) {
