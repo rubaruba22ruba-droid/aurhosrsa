@@ -1688,6 +1688,7 @@ function renderLive() {
   <div class="card" style="margin-top:10px"><div class="row between"><div class="b">Последний час · по минутам</div><span class="small muted" id="lvRate"></span></div>
     <div class="lv-mins" id="lvMins">${"<i></i>".repeat(60)}</div><div class="bars-l"><span style="text-align:left">60 мин назад</span><span>30</span><span style="text-align:right">сейчас</span></div></div>
   <div class="card"><div class="row between"><div class="b">Только что</div><span class="small muted">обновляется само</span></div><div id="lvFeed"><div class="skel"></div></div></div>
+  <div class="card"><div class="row between"><div class="b">✨ Только что улучшили</div><span class="small muted" id="lvUpgSub"></span></div><div id="lvUpg"><div class="skel"></div></div></div>
   ${paid ? "" : `<div class="plate best"><div class="b" style="font-size:17px">Каждый из этих лотов мог быть твоим</div>
     <div class="small muted" style="margin-top:4px">С подпиской лоты приходят сразу — кто первый взял, тому и контакт продавца.</div>
     <button class="btn pri w" style="margin-top:12px" onclick="goPlans()">${icon("crown")}Выбрать тариф</button></div>`}
@@ -1711,6 +1712,21 @@ const lvRow = (r, fresh) => `<div class="lv-row${fresh ? " new" : ""}" data-id="
   <span class="lv-g" style="${r.c ? `background:radial-gradient(circle at 50% 40%,${esc(r.c)},${esc(r.e || r.c)})` : ""}">${esc((r.gift || "?").trim()[0] || "?")}</span>
   <div style="flex:1;min-width:0"><div class="b ell">${esc(r.gift)}${r.hot ? " 🔥" : ""}</div><div class="small muted">${r.upg ? `<span style="color:var(--accent)">улучшен</span>${LV_CAT[r.cat] ? " · " + LV_CAT[r.cat] : ""}` : LV_CAT[r.cat] || "лот"}${r.girl ? " · девушка" : ""}</div></div>
   <div style="text-align:right;flex:none"><div class="b">${r.upg && !(Number(r.price) > 0) ? "✨ новый" : num(r.price) + " TON"}</div><div class="small muted lv-ago">${agoS(Math.floor(r.ago))}</div></div></div>`;
+const lvUpgRow = (r) => `<div class="lv-row" data-id="${esc(r.id)}">
+  <span class="lv-g" style="${r.c ? `background:radial-gradient(circle at 50% 40%,${esc(r.c)},${esc(r.e || r.c)})` : ""}">${esc((r.gift || "?").trim()[0] || "?")}</span>
+  <div style="flex:1;min-width:0"><div class="b ell">${esc(r.gift)} <span class="muted" style="font-weight:600">#${r.num}</span></div>
+    <div class="small muted ell">${r.model ? esc(r.model) + " · " : ""}<span style="${r.feed ? "color:var(--accent);font-weight:700" : ""}">${esc(r.st)}</span></div></div>
+  <div style="text-align:right;flex:none"><div class="b">✨</div><div class="small muted">${agoS(Math.floor(r.ago))}</div></div></div>`;
+function lvUpgPaint(u) {
+  const box = $("#lvUpg"); if (!box) return;
+  u = u || { rows: [] };
+  const sub = $("#lvUpgSub"); if (sub) sub.textContent = `за час: ${fmtN(u.hour || 0)} · в ветку: ${fmtN(u.feed || 0)}`;
+  const sig = JSON.stringify((u.rows || []).map((r) => [r.id, r.st, Math.floor(r.ago / 30)]));
+  if (box.dataset.sig === sig) return;
+  box.dataset.sig = sig;
+  box.innerHTML = (u.rows || []).length ? u.rows.map(lvUpgRow).join("")
+    : `<div class="small muted" style="padding:12px 0">Ждём улучшения — появятся здесь сразу</div>`;
+}
 function lvPaint(d, first) {
   const tag = $("#lvTag"); if (!tag) return;
   tag.classList.toggle("off", !d.live); tag.innerHTML = `<i></i>${d.live ? "LIVE" : "ПАУЗА"}`;
@@ -1734,6 +1750,7 @@ function lvPaint(d, first) {
     while (feed.children.length > rows.length) feed.lastElementChild.remove();
   }
   rows.forEach((r) => LV.seen.add(r.id));
+  lvUpgPaint(d.upg);
   lvClock();
   const hk = JSON.stringify([d.cats, d.top, d.days, d.max, d.hours]);
   if (hk !== LV.heavy) { LV.heavy = hk; $("#lvHeavy").innerHTML = lvHeavy(d); }
