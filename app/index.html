@@ -722,30 +722,37 @@ async function discoverApi() {
 class ApiErr extends Error { constructor(m, s, d) { super(m); this.status = s; this.data = d || {}; } }
 // сбои на пути до сервера (Cloudflare 52x, 502–504, обрыв сети): повторяем запрос сам, пользователь их не видит
 const GATEWAY = new Set([502, 503, 504, 520, 521, 522, 523, 524, 525, 526, 527, 530]);
-const NO_RETRY = /\/api\/v2\/(pay|ref\/withdraw|luck\/create|ai\/send)/;
+const NO_RETRY = /\/api\/v2\/(pay|ref\/withdraw|luck\/create|ai\/send|admin\/user)/;
 const pause = (ms) => new Promise((ok) => setTimeout(ok, ms));
 async function api(path, opt = {}, retry = true, tries = 0) {
   if (!API) { const d = await discoverApi(); if (d) API = d; }
   if (!API) throw new ApiErr("Сервер не найден. Открой трекер кнопкой в боте", 0);
   const again = tries < 3 && !NO_RETRY.test(path);
   let r;
+  // зависший запрос (свернул Telegram, сменилась сеть) больше не держит ленту и статус подписки навсегда
+  const ac = typeof AbortController === "function" ? new AbortController() : null;
+  const tmo = ac ? setTimeout(() => { try { ac.abort(); } catch (_) {} }, opt.timeout || 25000) : 0;
   try {
     r = await fetch(API + path, {
       method: opt.method || (opt.body ? "POST" : "GET"),
       headers: { "Content-Type": "application/json", "X-Telegram-Init-Data": INIT },
-      body: opt.body ? JSON.stringify(opt.body) : undefined, cache: "no-store",
+      body: opt.body ? JSON.stringify(opt.body) : undefined, cache: "no-store", signal: ac ? ac.signal : undefined,
     });
   } catch (e) {
+    clearTimeout(tmo);
     if (retry) { const d = await discoverApi(); if (d && d !== API) { API = d; try { localStorage.setItem("trApi", d); } catch (_) {} return api(path, opt, false, tries); } }
     if (again) { await pause(600 * (tries + 1)); return api(path, opt, false, tries + 1); }
     throw new ApiErr("Нет связи с сервером — проверь интернет", 0);
   }
   if (GATEWAY.has(r.status)) {
+    clearTimeout(tmo);
     if (again) { await pause(600 * (tries + 1)); return api(path, opt, false, tries + 1); }
     throw new ApiErr("Сервер не ответил — попробуй ещё раз через пару секунд", r.status);
   }
-  let j = {};
-  try { j = await r.json(); } catch (_) {}
+  let j = {}, bad = false;
+  try { j = await r.json(); } catch (_) { bad = r.ok; }
+  clearTimeout(tmo);
+  if (bad) throw new ApiErr("Сервер не ответил — попробуй ещё раз", 0);
   if (!r.ok || j.ok === false) throw new ApiErr(j.error || `Ошибка ${r.status}`, r.status, j);
   return j;
 }
@@ -876,7 +883,16 @@ function renderFeedTop() {
     ${S.teaser ? `<div class="badge ac" style="margin-bottom:12px">${icon("radar", 14)} Сейчас ${S.teaser} ${plural(S.teaser, "лот", "лота", "лотов")} под твои фильтры</div>` : ""}
     <div class="row">${used ? "" : `<button class="btn pri" style="flex:1" onclick="startTrial(this)">${icon("bolt")}Начать пробный</button>`}
     <button class="btn ${used ? "pri" : ""}" style="flex:1" onclick="goPlans()">${icon("crown")}Тарифы</button></div>
-    <button class="btn w" style="margin-top:8px" onclick="go('luck')">🎰 Лудка — подписка с шансом от 1%</button></div>`;
+    <button class="btn w" style="margin-top:8px" onclick="go('luck')">🎰 Лудка — подписка с шансом от 1%</button>
+    ${used && S.user ? `<div class="row between small muted" style="margin-top:12px;gap:8px"><span onclick="copyMyId()" style="cursor:pointer">Твой ID: <b>${S.user.id}</b> · скопировать</span>
+    <span onclick="recheckAccess(this)" style="cursor:pointer;color:var(--accent)">Я оплатил — обновить</span></div>` : ""}</div>`;
+}
+async function copyMyId() { if (S.user && await copy(String(S.user.id))) { toast("ID скопирован — отправь его в поддержку", "ok"); hap("success"); } }
+async function recheckAccess(el) {
+  if (el) el.style.opacity = ".5";
+  try { await refreshBoot(); S.cursor = 0; pollNow(); toast(S.access && S.access.subscribed ? "Подписка активна" : "Подписки пока нет — если оплатил, напиши в поддержку и пришли ID", S.access && S.access.subscribed ? "ok" : "bad"); }
+  catch (e) { toast(e.message, "bad"); }
+  if (el) el.style.opacity = "";
 }
 async function checkChannel(b) {
   b.disabled = true;
@@ -1362,18 +1378,20 @@ setInterval(() => { $$("[data-at]").forEach((el) => { el.textContent = ago(Math.
     if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) (dx < 0 ? pgNext(true) : pgPrev());
   }, { passive: true });
 })();
-let pollT, polling = false;
+let pollT, polling = false, pollAt = 0;
 async function poll() {
-  if (polling || S.paused || document.hidden || !S.access) return;
-  polling = true;
+  if ((polling && Date.now() - pollAt < 45000) || S.paused || document.hidden || !S.access) return;
+  polling = true; const my = pollAt = Date.now();
   try {
-    const j = await api(`/api/v2/feed?since=${S.cursor}&limit=60`);
+    const j = await api(`/api/v2/feed?since=${S.cursor}&limit=60`, { timeout: 15000 });
+    if (my !== pollAt) return;
     setLive(true, j.status);
     const wasLocked = S.access.locked;
     S.access = j.access; S.teaser = j.teaser;
     const chNeed = !!(j.channel && j.channel.need); if (chNeed !== !!(S.channel && S.channel.need)) { S.channel = j.channel; renderFeedTop(); }
-    if (wasLocked !== j.access.locked) renderAccess(); else if (j.access.locked) renderFeedTop();
-    S.cursor = j.cursor;
+    if (wasLocked !== j.access.locked) { renderAccess(); if (wasLocked && S.page === "me") renderMe(); } else if (j.access.locked) renderFeedTop();
+    const unlocked = wasLocked && !j.access.locked;
+    S.cursor = unlocked ? 0 : j.cursor;           // доступ включился — перечитать ленту уже с открытыми лотами
     const fresh = new Set();
     const now = Date.now();
     for (const it of j.items) {
@@ -1396,8 +1414,8 @@ async function poll() {
     }
     renderFeed(fresh);
     if (((S.settings && S.settings.tracker) || {}).oldLots && (S.section ? pgPool().length < S.bsize * 2 : !S.old.at)) oldLoad();
-  } catch (e) { setLive(false); if (e.status === 401) toast(e.message, "bad"); }
-  finally { polling = false; }
+  } catch (e) { if (my === pollAt) { setLive(false); if (e.status === 401) toast(e.message, "bad"); } }
+  finally { if (my === pollAt) polling = false; }
 }
 function pollNow() { clearTimeout(pollT); poll().finally(schedule); }
 function schedule() { clearTimeout(pollT); pollT = setTimeout(() => poll().finally(schedule), S.paused ? 5000 : 2200); }
@@ -1409,10 +1427,21 @@ function setLive(ok, st) {
 }
 function renderPause() { $("#pauseBtn").innerHTML = icon(S.paused ? "play" : "pause", 18); }
 $("#pauseBtn").onclick = () => { S.paused = !S.paused; renderPause(); setLive(true); hap(); if (!S.paused) pollNow(); };
+let backAt = 0;
+function onBack() {          // вернулся в приложение (развернул свёрнутое, переключился обратно)
+  if (!S.access || Date.now() - backAt < 3000) return; backAt = Date.now();
+  pollNow();
+  if (!S.access.admin && (S.access.locked || (S.access.sub_left || 0) < 3 * 3600)) {
+    const was = S.access.locked;
+    refreshBoot().then(() => { if (was && S.access && !S.access.locked) { S.cursor = 0; pollNow(); } }).catch(() => {});
+  }
+}
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { try { navigator.sendBeacon && fetch(API + "/api/v2/feed/stop", { method: "POST", headers: { "X-Telegram-Init-Data": INIT }, keepalive: true }); } catch (_) {} }
-  else pollNow();
+  else onBack();
 });
+try { tg.onEvent && tg.onEvent("activated", onBack); } catch (_) {}
+window.addEventListener("focus", onBack);
 /* ───── фильтры ───── */
 const SEGS = [["cheap", "Ширп"], ["medium", "Средние"], ["expensive", "Дорогие"]];
 const PRESETS = {
@@ -2489,8 +2518,15 @@ function uGrant() {
   uAct("add_days", unit === "h" ? v / 24 : v);
 }
 async function uAct(action, days) {
-  try { await api("/api/v2/admin/user", { body: { user_id: S.admU.user_id, action, days } }); toast("Готово", "ok"); hap("success"); closeSheet(); admUsers(); }
-  catch (e) { toast(e.message, "bad"); }
+  const u = S.admU; if (!u) return;
+  try {
+    const j = await api("/api/v2/admin/user", { body: { user_id: u.user_id, action, days } });
+    const a = j.access || {}, who = (u.username ? "@" + u.username : u.first_name || "ID " + u.user_id);
+    let msg = "Готово";
+    if (action === "add_days" || action === "forever") msg = a.subscribed ? `${who}: подписка ${String(a.expires_at).startsWith("9999") ? "навсегда" : "до " + fmtDate(a.expires_at) + " (" + fmtLeft(a.sub_left || 0) + ")"}` : `${who}: подписки нет`;
+    else if (action === "revoke") msg = `${who}: подписка снята`;
+    toast(msg, a.subscribed || action !== "add_days" ? "ok" : "bad"); hap("success"); closeSheet(); admUsers();
+  } catch (e) { toast(e.message, "bad"); }
 }
 async function admPromo() {
   $("#admBody").innerHTML = `<div class="card"><div class="b" style="margin-bottom:10px">Новый промокод</div>
