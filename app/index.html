@@ -1249,7 +1249,7 @@ function renderFeed(newIds = new Set(), nav) {
   const it = id ? pgItem(id) : null;
   // шапка: пачка, точки, счётчики
   const t = (S.settings && S.settings.tracker) || {};
-  const narrow = [t.girl && S.section !== "girls" ? "только девушки" : "", t.minTon || t.maxTon ? "цена" : "", (t.collections || []).length ? "коллекции" : "",
+  const narrow = S.section === "upgraded" ? [] : [t.girl && S.section !== "girls" ? "только девушки" : "", t.minTon || t.maxTon ? "цена" : "", (t.collections || []).length ? "коллекции" : "",
     (t.models || []).length ? "модели" : "", t.minDiscount ? "ниже флора" : "", t.catch && t.catch !== "all" ? (t.catch === "drops" ? "снижения" : "только новые") : ""].filter(Boolean);
   const headSig = JSON.stringify([S.bsize, S.pg.pos, S.pg.ids.map((x) => x + pgState(x)), queue, narrow]);
   const head = $("#pgHead");
@@ -1315,6 +1315,7 @@ function whyText() {
   const d = S.why.sec === S.section ? S.why.d : null;
   if (!d || !d.total) return "";
   const top = (d.top || []).map(([k, n]) => `${esc(k)} — ${n}`).join(", ");
+  if (S.section === "upgraded") return `За ${d.minutes || 60} мин в ветку попало <b>${d.ok_n}</b> ${plural(d.ok_n, "улучшение", "улучшения", "улучшений")} с @ником — ждём новые`;
   return `За ${d.minutes || 60} мин под ${S.section && S.section.startsWith("b:") ? "эту ветку" : "фильтры"} подошло <b>${d.ok_n}</b> из ${d.total} лотов`
     + (top ? `.<br>Больше всего отсеивает: ${top}.` : ".")
     + (d.ok_n === 0 && top ? ` <a href="#" onclick="go('filters');return false" style="color:var(--accent)">Изменить фильтры</a>` : "");
