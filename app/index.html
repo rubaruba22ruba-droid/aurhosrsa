@@ -865,7 +865,7 @@ function renderFeedTop() {
       const pm = planMath(), best = (S.plans || []).find((p) => p.id === pm.best);
       box.innerHTML = `<div class="card row" style="gap:12px"><div class="ava" style="background:var(--card2);color:var(--accent)">${icon("clock")}</div>
         <div style="flex:1;min-width:0"><div class="b">Подписка кончится через ${fmtLeft(left)}</div>
-        <div class="small muted">${best && best.id !== a.plan ? `Продли выгоднее: ${esc(best.title)} — ≈ ${num(disc(pm.per(best)))} TON в сутки` : "Продли заранее — лента не прервётся"}</div></div>
+        <div class="small muted">${best && best.id !== a.plan ? `Продли выгоднее: ${esc(best.title)} — ≈ ${num(disc(pm.per(best), best.id))} TON в сутки` : "Продли заранее — лента не прервётся"}</div></div>
         <button class="btn sm pri" onclick="goPlans()">Продлить</button></div>`;
       return;
     }
@@ -901,6 +901,40 @@ async function checkChannel(b) {
   b.disabled = false;
 }
 function rid() { try { if (crypto.randomUUID) return crypto.randomUUID(); } catch (_) {} return Date.now().toString(36) + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2); }
+/* id устройства для пробного: свой у каждого телефона — случайные 96 бит + время создания.
+   Лежит сразу в 4 местах (память приложения, DeviceStorage и SecureStorage Telegram, cookie):
+   почистил одно — вернётся из другого; разошлись — берём самый старый и раскладываем обратно. */
+const DEV_KEY = "trDevU";
+function newDevId() {
+  let r = "";
+  try { const a = new Uint8Array(12); crypto.getRandomValues(a); r = Array.from(a, (x) => x.toString(16).padStart(2, "0")).join(""); }
+  catch (_) { r = (Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2) + "000000000000000000000000").slice(0, 24); }
+  return "u" + Date.now().toString(36) + "-" + r;
+}
+const devTs = (v) => { const m = /^u([0-9a-z]{6,11})-[0-9a-f]{16,48}$/.exec(String(v || "")); return m ? parseInt(m[1], 36) : Infinity; };
+function tgStore(st, key, val) {
+  return new Promise((ok) => {
+    const t = setTimeout(() => ok(""), 900), done = (v) => { clearTimeout(t); ok(v || ""); };
+    try {
+      if (!st || !st.getItem) return done("");
+      if (val === undefined) st.getItem(key, (e, v) => done(e ? "" : v));
+      else st.setItem(key, val, () => done(""));
+    } catch (_) { done(""); }
+  });
+}
+const cookieGet = (k) => { try { const m = document.cookie.match(new RegExp("(?:^|; )" + k + "=([^;]*)")); return m ? decodeURIComponent(m[1]) : ""; } catch (_) { return ""; } };
+async function uniqDev() {
+  let ls = ""; try { ls = localStorage.getItem(DEV_KEY) || ""; } catch (_) {}
+  const [ds, ss] = await Promise.all([tgStore(tg.DeviceStorage, DEV_KEY), tgStore(tg.SecureStorage, DEV_KEY)]);
+  const ck = cookieGet(DEV_KEY);
+  const found = [...new Set([ls, ds, ss, ck].filter((v) => devTs(v) < Infinity))].sort((a, b) => devTs(a) - devTs(b));
+  const id = found[0] || newDevId();
+  if (ls !== id) { try { localStorage.setItem(DEV_KEY, id); } catch (_) {} }
+  if (ds !== id) tgStore(tg.DeviceStorage, DEV_KEY, id);
+  if (ss !== id) tgStore(tg.SecureStorage, DEV_KEY, id);
+  if (ck !== id) { try { document.cookie = `${DEV_KEY}=${id}; max-age=63072000; path=/; SameSite=None; Secure`; } catch (_) {} }
+  return { id, other: found[1] || "" };
+}
 async function devInfo() {
   let d = "";
   try { d = localStorage.getItem("trDev") || ""; if (!d) { d = rid(); localStorage.setItem("trDev", d); } } catch (_) { d = rid(); }
@@ -917,7 +951,9 @@ async function devInfo() {
     navigator.language, (navigator.languages || []).join(","), navigator.hardwareConcurrency, navigator.deviceMemory, navigator.platform, tg.platform].join("|");
   let fp = "";
   try { const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(raw)); fp = [...new Uint8Array(h)].map((x) => x.toString(16).padStart(2, "0")).join("").slice(0, 40); } catch (_) {}
-  return { device: d, dev2: d2, fp };
+  let u = { id: "", other: "" };
+  try { u = await uniqDev(); } catch (_) {}
+  return { device: d, dev2: d2, dev3: u.id, dev4: u.other, fp };
 }
 async function startTrial(b) {
   b.disabled = true;
@@ -1947,7 +1983,7 @@ function renderMe() {
   if (!S.settings) return;
   if (S.meSub && ME_SUB[S.meSub]) return meSubRender(S.meSub);
   const a = S.access, u = S.user, pay = S.pay || {}, pm = planMath();
-  const cheapest = (S.plans || []).reduce((m, p) => (m == null || disc(p.ton) < m ? disc(p.ton) : m), null);
+  const cheapest = (S.plans || []).reduce((m, p) => (m == null || disc(p.ton, p.id) < m ? disc(p.ton, p.id) : m), null);
   const sup = esc(pay.support_username || "ufter");
   $("#meBox").innerHTML = `
   <div class="me-head"><div class="ava">${esc((u.first_name || "?")[0])}${u.photo_url ? `<img src="${esc(u.photo_url)}">` : ""}</div>
@@ -1959,7 +1995,7 @@ function renderMe() {
     ${mrow("crown", "Тарифы", `${pm.best ? "Выгоднее всего — " + esc(((S.plans || []).find((p) => p.id === pm.best) || {}).title || "") : "Трекер и ИИ"}${cheapest != null ? ` · от ${num(cheapest)} TON` : ""}`, "meOpen('plans')", "", "ac")}
     ${mrow("dice", "Лудка", "Шанс 1–80% выиграть подписку", "go('luck')")}
     ${mrow("users", "Рефералы", meRefSub(), "meOpen('ref')", "", "", "mrRef")}
-    ${mrow("ticket", "Промокод", "Скидка или дни подписки", "meOpen('promo')")}
+    ${mrow("ticket", "Промокод", "Подписка или скидка на тариф", "meOpen('promo')")}
   </div>
   <div class="mgroup">
     ${mrow("radar", "Статистика трекера", "Что находит трекер прямо сейчас", "openLive('me')", `<span class="lv-tag"><i></i>LIVE</span>`)}
@@ -1983,12 +2019,13 @@ function meSubRender(k) {
   const head = `<div class="secbar"><button class="btn sm" onclick="meBack()">‹ Профиль</button><div class="t">${ME_SUB[k]}</div></div>`;
   let body = "";
   if (k === "plans") body = `${(S.plans || []).map((p) => `<div class="plate ${p.id === pm.best ? "best" : ""}">
-    <div class="row between"><div><div class="b" style="font-size:17px">${esc(p.title)}</div><div class="small muted">${p.days >= 7 || !p.days ? "Трекер + ИИ-поиск" : "Трекер"}${p.days ? ` · ≈ ${num(disc(pm.per(p)))} TON в сутки` : ""}</div></div>
+    <div class="row between"><div><div class="b" style="font-size:17px">${esc(p.title)}</div><div class="small muted">${p.days >= 7 || !p.days ? "Трекер + ИИ-поиск" : "Трекер"}${p.days ? ` · ≈ ${num(disc(pm.per(p), p.id))} TON в сутки` : " · один раз — навсегда"}</div></div>
     ${p.id === pm.best ? `<span class="badge ac">🔥 выгодно${pm.save(p) >= 5 ? ` −${pm.save(p)}%` : ""}</span>` : pm.save(p) >= 5 ? `<span class="badge ok">−${pm.save(p)}%</span>` : ""}</div>
-    <div class="pr"><span>💎 ${num(disc(p.ton))} TON</span><span>⭐ ${Math.ceil(disc(p.stars))}</span><span>₽ ${Math.round(disc(p.rub))}</span></div>
+    <div class="pr"><span>💎 ${num(disc(p.ton, p.id))} TON</span><span>⭐ ${Math.ceil(disc(p.stars, p.id))}</span><span>₽ ${Math.round(disc(p.rub, p.id))}</span></div>
+    ${a.discount_plan && a.discount_plan === p.id ? `<div class="small" style="margin-top:6px;color:var(--accent)">🎟 Твоя скидка ${a.discount}% — уже в цене</div>` : ""}
     ${yarCap(p.id)}
     <button class="btn pri w" style="margin-top:12px" onclick="paySheet('${p.id}')">${icon("card")}Купить</button></div>`).join("")}
-    ${a.discount ? `<div class="small" style="margin:0 4px 8px;color:var(--accent)">Цены уже со скидкой ${a.discount}%</div>` : ""}
+    ${a.discount ? `<div class="small" style="margin:0 4px 8px;color:var(--accent)">${discNote()}</div>` : ""}
     <details class="mdet"><summary>Как оплатить</summary><div class="in">CryptoBot, xRocket и TON — доступ включится сам через пару секунд после оплаты.
       Звёзды и рубли — откроется чат с менеджером, текст с суммой уже набран. Продление добавляет дни к текущей подписке.</div></details>
     <details class="mdet"><summary>Что входит</summary><div class="in">Все тарифы — трекер свежих NFT-лотов с владельцем, фильтры, ветки, уведомления
@@ -1998,7 +2035,7 @@ function meSubRender(k) {
   if (k === "ref") body = `<div class="card" id="refBox">${refHtml()}</div>
     <details class="mdet"><summary>Как это работает</summary><div class="in">Друг открывает бота по твоей ссылке и оплачивает любой тариф — ${S.ref ? num(S.ref.percent) : 25}% суммы падает тебе на баланс.
       Вывод в TON от ${S.ref ? num(S.ref.min) : 1} TON через поддержку.</div></details>`;
-  if (k === "promo") body = `<div class="card"><div class="small muted" style="margin-bottom:10px">Введи код — скидка на тариф или дни подписки начислятся сразу.</div>
+  if (k === "promo") body = `<div class="card"><div class="small muted" style="margin-bottom:10px">Введи код — часы, дни подписки или скидка на тариф начислятся сразу. Код из канала — жми «Активировать» под постом.</div>
     <div class="row"><input class="inp" id="promoInp" placeholder="Промокод" style="text-transform:uppercase"><button class="btn pri" onclick="usePromo(this)">${icon("ticket")}</button></div></div>`;
   if (k === "tpl") body = `<div class="card">
     <textarea class="inp" id="tplInp" maxlength="1000" oninput="tplPrev()">${esc(S.settings.template.text)}</textarea>
@@ -2022,7 +2059,11 @@ function meSubRender(k) {
   if (k === "mirrors") loadMirrors();
   if (k === "ref") refLoad();
 }
-const disc = (v) => (Number(v) || 0) * (1 - (S.access.discount || 0) / 100);
+// скидка по промокоду: на все тарифы или только на один (discount_plan)
+const discOn = (plan) => { const a = S.access || {}; return a.discount && (!a.discount_plan || !plan || a.discount_plan === plan) ? Number(a.discount) || 0 : 0; };
+const disc = (v, plan) => (Number(v) || 0) * (1 - discOn(plan) / 100);
+const discNote = () => { const a = S.access || {}; if (!a.discount) return ""; const p = a.discount_plan ? (S.plans || []).find((x) => x.id === a.discount_plan) : null;
+  return a.discount_plan ? (p ? `Скидка ${a.discount}% на «${esc(p.title)}» — уже в цене` : `Скидка ${a.discount}% на тариф, которого сейчас нет в продаже`) : `Цены уже со скидкой ${a.discount}%`; };
 function yarCap(plan) {
   const y = (S.yarPlans || []).find((x) => x.plan === plan) || (plan === "week" ? (S.yarPlans || []).find((x) => x.plan === "day") : null);
   if (!y) return "";
@@ -2082,7 +2123,10 @@ async function usePromo(b) {
   const code = $("#promoInp").value.trim(); if (!code) return;
   b.disabled = true;
   try { const j = await api("/api/v2/promo", { body: { code } }); S.access = j.access; toast(j.message, "ok"); hap("success"); renderAccess(); renderMe(); }
-  catch (e) { toast(e.message, "bad"); hap("error"); } finally { b.disabled = false; }
+  catch (e) {
+    toast(e.message, "bad"); hap("error");
+    if (e.data && e.data.bot_link) setTimeout(() => openLink(e.data.bot_link), 900);   // код с капчей — активация в боте
+  } finally { b.disabled = false; }
 }
 /* ───── выгода тарифов и предложение тарифа выше ───── */
 function planMath() {
@@ -2099,14 +2143,14 @@ function upsellBox(plan) {
   if (!u) return "";
   const k = Math.round((1 - pm.per(u) / pm.per(p)) * 100);
   return `<div class="small muted" style="margin:0 4px 6px">Выгоднее взять подольше:</div>
-    <div class="ups"><div style="flex:1;min-width:0"><div class="b">${esc(u.title)} — ${num(disc(u.ton))} TON</div>
-    <div class="small muted">≈ ${num(disc(pm.per(u)))} TON в сутки — на ${k}% дешевле</div></div>
+    <div class="ups"><div style="flex:1;min-width:0"><div class="b">${esc(u.title)} — ${num(disc(u.ton, u.id))} TON</div>
+    <div class="small muted">≈ ${num(disc(pm.per(u), u.id))} TON в сутки — на ${k}% дешевле</div></div>
     <button class="btn sm pri" onclick="hap();paySheet('${u.id}')">Взять</button></div>`;
 }
 function upSheet(plan, msg) {
   const p = (S.plans || []).find((x) => x.id === plan); if (!p) return;
   sheet(`<h3>${icon("sparkle", 20)} Нужно больше?</h3><div class="small muted" style="margin:-4px 2px 12px">${esc(msg || "")}</div>
-    <div class="plate best"><div class="row between"><div class="b" style="font-size:17px">${esc(p.title)}</div><span class="badge ac">${num(disc(p.ton))} TON</span></div>
+    <div class="plate best"><div class="row between"><div class="b" style="font-size:17px">${esc(p.title)}</div><span class="badge ac">${num(disc(p.ton, p.id))} TON</span></div>
     ${yarCap(p.id)}<button class="btn pri w" style="margin-top:12px" onclick="paySheet('${p.id}')">${icon("card")}Взять «${esc(p.title)}»</button></div>
     <button class="btn w" onclick="closeSheet();goPlans()">Все тарифы</button>`);
 }
@@ -2117,7 +2161,7 @@ function paySheet(plan) {
   S.payPlan = plan;
   const up = upsellBox(plan);
   sheet(`<h3>${esc(p.title)}</h3>
-    <div class="plate" style="margin-bottom:${up ? 10 : 14}px"><div class="pr" style="margin:0"><span>💎 ${num(disc(p.ton))} TON</span><span>⭐ ${Math.ceil(disc(p.stars))}</span><span>₽ ${Math.round(disc(p.rub))}</span></div></div>
+    <div class="plate" style="margin-bottom:${up ? 10 : 14}px"><div class="pr" style="margin:0"><span>💎 ${num(disc(p.ton, p.id))} TON</span><span>⭐ ${Math.ceil(disc(p.stars, p.id))}</span><span>₽ ${Math.round(disc(p.rub, p.id))}</span></div></div>
     ${up}
     ${pay.cryptobot ? `<button class="btn pri w" style="margin-bottom:8px" onclick="payGo('cryptobot',this)">${icon("card")}CryptoBot — любая крипта</button>` : ""}
     ${pay.xrocket ? `<button class="btn w" style="margin-bottom:8px" onclick="payGo('xrocket',this)">${icon("bolt")}xRocket — любая крипта</button>` : ""}
@@ -2158,7 +2202,7 @@ let payTimer;
 async function payGo(provider, b, cur) {
   if (provider === "xrocket" && cur === undefined) {
     const p = (S.plans || []).find((x) => x.id === S.payPlan) || {};
-    return xrPick($("#payState"), disc(p.ton), (c, x) => payGo("xrocket", x || b, c));
+    return xrPick($("#payState"), disc(p.ton, p.id), (c, x) => payGo("xrocket", x || b, c));
   }
   b.disabled = true;
   try {
@@ -2528,26 +2572,45 @@ async function uAct(action, days) {
     toast(msg, a.subscribed || action !== "add_days" ? "ok" : "bad"); hap("success"); closeSheet(); admUsers();
   } catch (e) { toast(e.message, "bad"); }
 }
+const PKINDS = { hours: ["Часы", "Сколько часов (1–720)"], days: ["Дни", "Сколько дней"], forever: ["Навсегда", ""], discount: ["Скидка %", "Скидка, % (1–95)"] };
+const PPLANS = [["", "Любой"], ["half", "12 ч"], ["day", "24 ч"], ["week", "7 дн"], ["month", "30 дн"], ["forever", "Навсегда"]];
+function promoKind(v) {
+  $$("#pkind button").forEach((x) => x.classList.toggle("on", x.dataset.v === v));
+  $("#pval").style.display = v === "forever" ? "none" : ""; $("#pval").placeholder = PKINDS[v][1];
+  $("#pplanBox").style.display = v === "discount" ? "" : "none";
+}
+function promoBadge(c) {
+  if (c.kind === "forever") return `<span class="badge ok">♾ навсегда</span>`;
+  if (c.kind === "discount") return `<span class="badge ac">−${num(c.value)}%${c.plan ? " · " + esc((PPLANS.find((x) => x[0] === c.plan) || [0, c.plan])[1]) : ""}</span>`;
+  const h = Math.round(Number(c.value) * 24);
+  return `<span class="badge ok">+${h % 24 ? h + " ч" : h / 24 + " дн."}</span>`;
+}
 async function admPromo() {
   $("#admBody").innerHTML = `<div class="card"><div class="b" style="margin-bottom:10px">Новый промокод</div>
-    <div class="seg" id="pkind"><button class="on" data-v="days">Дни подписки</button><button data-v="discount">Скидка %</button></div>
+    <div class="seg" id="pkind">${Object.entries(PKINDS).map(([v, t]) => `<button data-v="${v}" class="${v === "days" ? "on" : ""}" onclick="promoKind('${v}')">${t[0]}</button>`).join("")}</div>
+    <div id="pplanBox" style="display:none;margin-top:10px"><div class="small muted" style="margin:0 2px 6px">Скидка на тариф</div>
+      <div class="seg" id="pplan">${PPLANS.map(([v, t]) => `<button data-v="${v}" class="${v ? "" : "on"}" onclick="$$('#pplan button').forEach((x)=>x.classList.toggle('on',x===this))">${t}</button>`).join("")}</div></div>
     <div class="grid2" style="margin-top:10px"><input class="inp" id="pval" inputmode="decimal" placeholder="Сколько дней"><input class="inp" id="puses" inputmode="numeric" placeholder="Активаций" value="1"></div>
     <input class="inp" id="pcode" placeholder="Код (пусто — придумаю сам)" style="margin-top:10px;text-transform:uppercase">
-    <button class="btn pri w" style="margin-top:10px" onclick="promoCreate(this)">${icon("ticket")}Создать</button></div><div id="pList"><div class="skel"></div></div>`;
-  $$("#pkind button").forEach((b) => b.onclick = () => { $$("#pkind button").forEach((x) => x.classList.toggle("on", x === b)); $("#pval").placeholder = b.dataset.v === "days" ? "Сколько дней" : "Скидка, %"; });
+    <div class="tg" style="margin-top:10px"><div class="t"><div>🧩 Капча</div><div>Активация в боте: 4 цифры с картинки, 3 попытки</div></div><button class="sw-t on" id="pcap" onclick="this.classList.toggle('on')"></button></div>
+    <button class="btn pri w" style="margin-top:10px" onclick="promoCreate(this)">${icon("ticket")}Создать</button>
+    <div class="small muted" style="margin-top:10px">Бот пришлёт карточку с кнопкой «📢 В канал». Или прямо в канале: <b>@${esc(S.botUsername || "бот")} ahh 15%</b>, <b>took 15h</b>, <b>vip 7d 50</b>, <b>king forever</b>, <b>ahh 15% forever</b>.</div></div>
+    <div id="pList"><div class="skel"></div></div>`;
   try {
     const j = await api("/api/v2/admin/promo");
-    $("#pList").innerHTML = j.codes.map((c) => `<div class="card row"><div style="flex:1;min-width:0"><div class="b">${esc(c.code)} <span class="badge ${c.kind === "days" ? "ok" : "ac"}">${c.kind === "days" ? "+" + num(c.value) + " дн." : "−" + num(c.value) + "%"}</span></div>
-      <div class="small muted">использовано ${c.used} из ${c.max_uses}${c.active ? "" : " · выключен"}</div></div>
-      <button class="btn sm" onclick="copy('${esc(c.code)}');toast('Скопировано','ok')">${icon("copy", 16)}</button>
+    $("#pList").innerHTML = j.codes.map((c) => `<div class="card row"><div style="flex:1;min-width:0"><div class="b">${esc(c.code)} ${promoBadge(c)}${c.captcha ? ` <span class="badge">🧩</span>` : ""}</div>
+      <div class="small muted">${esc(c.human || "")} · ${c.used} из ${c.max_uses >= 100000 ? "∞" : c.max_uses}${c.active ? "" : " · выключен"}</div></div>
+      <button class="btn sm" onclick="copy('${esc(c.link || c.code)}');toast('${c.link ? "Ссылка скопирована" : "Скопировано"}','ok')">${icon("copy", 16)}</button>
       ${c.active ? `<button class="btn sm bad" onclick="promoDel('${esc(c.code)}')">${icon("x", 16)}</button>` : ""}</div>`).join("") || `<div class="empty">Промокодов пока нет</div>`;
   } catch (e) { $("#pList").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
 async function promoCreate(b) {
   b.disabled = true;
   try {
-    const j = await api("/api/v2/admin/promo", { body: { kind: $("#pkind .on").dataset.v, value: $("#pval").value, uses: $("#puses").value, code: $("#pcode").value } });
-    copy(j.code); toast(`Промокод ${j.code} создан и скопирован`, "ok"); hap("success"); admPromo();
+    const kind = $("#pkind .on").dataset.v, plan = kind === "discount" ? (($("#pplan .on") || {}).dataset || {}).v || "" : "";
+    const j = await api("/api/v2/admin/promo", { body: { kind, plan, value: kind === "forever" ? 0 : $("#pval").value, uses: $("#puses").value,
+      code: $("#pcode").value, captcha: $("#pcap").classList.contains("on") } });
+    copy(j.code); toast(`Промокод ${j.code} создан и скопирован — карточка в боте`, "ok"); hap("success"); admPromo();
   } catch (e) { toast(e.message, "bad"); b.disabled = false; }
 }
 async function promoDel(code) { if (!confirm(`Выключить ${code}?`)) return; try { await api("/api/v2/admin/promo", { body: { code, delete: true } }); admPromo(); } catch (e) { toast(e.message, "bad"); } }
