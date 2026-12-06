@@ -2449,14 +2449,23 @@ function userSheet(i) {
   sheet(`<h3>${esc(u.first_name || "Пользователь")} ${u.username ? `<span class="muted">@${esc(u.username)}</span>` : ""}</h3>
     <div class="small muted">ID <b>${u.user_id}</b> · с ${fmtDate(u.created_at)}${u.bot_id ? ` · пришёл через зеркало ${u.bot_id}` : ""}</div>
     <div class="small" style="margin:6px 0 14px">Подписка: <b>${u.sub_active ? (String(u.expires_at).startsWith("9999") ? "навсегда" : "до " + fmtDate(u.expires_at)) : "нет"}</b> · взял лотов: ${u.taken}</div>
-    <div class="sec" style="margin-top:0">Выдать дни</div>
-    <div class="chips">${[1, 3, 7, 14, 30, 90].map((d) => `<button class="chip" onclick="uAct('add_days',${d})">+${d} дн.</button>`).join("")}</div>
-    <div class="row" style="margin-top:8px"><input class="inp" id="uDays" inputmode="decimal" placeholder="Своё (можно −3)"><button class="btn pri" onclick="uAct('add_days',+$('#uDays').value)">OK</button></div>
+    <div class="sec" style="margin-top:0">Выдать время</div>
+    <div class="chips">${[1, 3, 6, 12].map((h) => `<button class="chip" onclick="uAct('add_days',${h}/24)">+${h} ч</button>`).join("")}${[1, 3, 7, 14, 30, 90].map((d) => `<button class="chip" onclick="uAct('add_days',${d})">+${d} дн.</button>`).join("")}</div>
+    <div class="row" style="margin-top:8px;gap:8px"><input class="inp" id="uDays" inputmode="decimal" placeholder="Своё (можно −3)" style="flex:1;min-width:0">
+      <div class="seg" id="uUnit" style="width:112px;flex:none"><button data-v="h">ч</button><button class="on" data-v="d">дн.</button></div>
+      <button class="btn pri" onclick="uGrant()">OK</button></div>
     <div class="grid2" style="margin-top:12px">
       <button class="btn ok" onclick="uAct('forever')">Навсегда</button><button class="btn bad" onclick="uAct('revoke')">Снять подписку</button>
       <button class="btn" onclick="uAct('reset_trial')">Сбросить пробный</button>
       ${u.banned ? `<button class="btn" onclick="uAct('unban')">Разбанить</button>` : `<button class="btn bad" onclick="if(confirm('Забанить?'))uAct('ban')">Бан</button>`}</div>
     <button class="btn ghost w" style="margin-top:8px" onclick="openLink('tg://user?id=${u.user_id}')">${icon("msg")}Открыть чат</button>`);
+  $$("#uUnit button").forEach((b) => b.onclick = () => $$("#uUnit button").forEach((x) => x.classList.toggle("on", x === b)));
+}
+function uGrant() {
+  const v = parseFloat(String($("#uDays").value || "").replace(",", "."));
+  if (!v) { toast("Сколько выдать?", "bad"); return; }
+  const unit = ($("#uUnit .on") || {}).dataset?.v || "d";
+  uAct("add_days", unit === "h" ? v / 24 : v);
 }
 async function uAct(action, days) {
   try { await api("/api/v2/admin/user", { body: { user_id: S.admU.user_id, action, days } }); toast("Готово", "ok"); hap("success"); closeSheet(); admUsers(); }
