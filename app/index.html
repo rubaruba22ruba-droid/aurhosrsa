@@ -1137,7 +1137,7 @@ async function favLot(id, b) {
 }
 
 /* ───── лента ───── */
-const SECS = [["cheap", "Ширп", "флор до 10 TON"], ["medium", "Средние", "флор 10–50 TON"], ["expensive", "Дорогие", "флор от 50 TON"], ["girls", "Девушки", "продавцы-девушки, любая цена"], ["upgraded", "Улучшенные", "только что улучшили подарок · владелец с @ником"]];
+const SECS = [["cheap", "Ширп", "флор до 10 TON"], ["medium", "Средние", "флор 10–50 TON"], ["expensive", "Дорогие", "флор от 50 TON"], ["girls", "Девушки", "продавцы-девушки, любая цена"]];
 const myBranches = () => (S.settings && S.settings.branches) || [];
 const secName = (k) => k && k.startsWith("b:") ? ((myBranches().find((b) => "b:" + b.id === k) || {}).name || "Ветка")
   : (SECS.find((x) => x[0] === k) || [k, "Все ветки"])[1];
@@ -1828,7 +1828,7 @@ function lvHeavy(d) {
   const dd = (k) => { const p = k.split("-"); return `${p[2]}.${p[1]}`; };
   const hh = (i) => { const t = new Date(Date.now() - (23 - i) * 3600e3); return String(t.getHours()).padStart(2, "0") + ":00"; };
   return `<div class="card"><div class="row between"><div class="b">За сутки по веткам</div><span class="small muted">ветка — по флору коллекции</span></div>
-    ${[["cheap", "Ширп"], ["medium", "Средние"], ["expensive", "Дорогие"], ["girls", "Девушки"], ["upgraded", "Улучшенные"]].map(([k, n]) => `<div class="hbar"><span class="l">${n}</span><span class="t"><i style="width:${Math.min(100, (c[k] || 0) / ctot * 100)}%"></i></span><b>${fmtN(c[k] || 0)}</b></div>`).join("")}</div>
+    ${[["cheap", "Ширп"], ["medium", "Средние"], ["expensive", "Дорогие"], ["girls", "Девушки"]].map(([k, n]) => `<div class="hbar"><span class="l">${n}</span><span class="t"><i style="width:${Math.min(100, (c[k] || 0) / ctot * 100)}%"></i></span><b>${fmtN(c[k] || 0)}</b></div>`).join("")}</div>
   ${top.length ? `<div class="card"><div class="b" style="margin-bottom:4px">Топ коллекций за сутки</div>
     ${top.map((t) => `<div class="hbar"><span class="l ell">${esc(t[0])}</span><span class="t"><i style="width:${t[1] / tmax * 100}%"></i></span><b>${t[1]}</b></div>`).join("")}</div>` : ""}
   <div class="card"><div class="row between"><div class="b">Сутки по часам</div>${d.max ? `<span class="small muted">самый дорогой: ${num(d.max)} TON</span>` : ""}</div>
