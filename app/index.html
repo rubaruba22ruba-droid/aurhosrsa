@@ -492,6 +492,10 @@ background:linear-gradient(160deg,color-mix(in srgb,var(--accent) 45%,#000),colo
 .adm-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 10px;padding:0 14px}
 .adm-tabs::-webkit-scrollbar{display:none}
 .tbl{width:100%;font-size:13px;border-collapse:collapse}
+.wdmono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;word-break:break-all;background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:9px 11px;margin-top:8px;cursor:pointer;-webkit-user-select:all;user-select:all}
+.wdcp{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.wdck{font-size:12.5px;line-height:1.45;margin-top:8px}
+.wdck .ok{color:var(--ok)}.wdck .bad{color:var(--bad);font-weight:700}
 .tbl td{padding:8px 4px;border-bottom:1px solid var(--line);vertical-align:top}
 .liv{display:flex;align-items:center;gap:8px;margin:2px 0 12px}
 .count{font-size:12px;color:var(--tx2);margin-left:auto}
@@ -3379,16 +3383,48 @@ async function admPayments() {
       <div class="small muted ell">${p.username ? "@" + esc(p.username) : p.user_id} · ${names[p.provider] || esc(p.provider)} (${esc(p.shown)}) · ${fmtDate(p.at)}</div></div></div>`).join("") || `<div class="empty">Оплат пока нет</div>`;
   } catch (e) { $("#admBody").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
+const WD = {};
+async function wdCopy(id, k) {
+  const r = WD[id]; if (!r) return;
+  const v = { wallet: r.wallet, amount: String(r.amount), id: String(r.owner_id), comment: r.comment }[k] || "";
+  const names = { wallet: "Адрес скопирован", amount: "Сумма скопирована", id: "ID скопирован", comment: "Комментарий скопирован" };
+  if (v && await copy(v)) { toast(names[k], "ok"); hap(); }
+}
+function wdMore(id, b) { $$(".wdmore" + id).forEach((x) => { x.style.display = ""; }); b.style.display = "none"; }
+function wdCard(w) {
+  const r = w.report;
+  if (!r) {
+    WD["w" + w.id] = { wallet: w.wallet, amount: w.amount_ton, owner_id: w.owner_id, comment: "" };
+    return `<div class="card"><div class="b">${num(w.amount_ton)} TON · ID ${w.owner_id}</div><div class="wdmono" onclick="wdCopy('w${w.id}','wallet')">${esc(w.wallet)}</div>
+    <div class="grid2" style="margin-top:10px"><button class="btn ok sm" onclick="wdAct(${w.id},true)">Выплачено</button><button class="btn bad sm" onclick="wdAct(${w.id},false)">Отклонить</button></div></div>`;
+  }
+  WD[r.id] = r;
+  const who = r.username ? "@" + esc(r.username) : (r.name ? esc(r.name) + " (без ника)" : "без ника");
+  const buyers = r.buyers.map((b, i) => `<tr${i >= 8 ? ` class="wdmore${r.id}" style="display:none"` : ""}><td>${b.username ? "@" + esc(b.username) : esc(b.name || "без ника")}<div class="small muted">ID ${b.user_id} · через @${esc(b.bot)}</div></td>
+    <td class="b" style="text-align:right;white-space:nowrap">${b.count} опл. · ${num(b.sum_ton)} TON<div class="small muted">ему ${num(b.fee_ton)} · ${fmtDate(new Date(b.last_at * 1000).toISOString())}</div></td></tr>`).join("");
+  return `<div class="card">
+    <div class="row between"><div class="b">${num(r.amount)} TON · ${who}</div><span class="badge ${r.ok ? "ok" : "bad"}">${r.ok ? "сверка ок" : "расхождение"}</span></div>
+    <div class="small muted">ID ${r.owner_id} · заявка #${r.id} · ${fmtDate(new Date(r.created_at * 1000).toISOString())}</div>
+    <div class="wdmono" onclick="wdCopy(${r.id},'wallet')">${esc(r.wallet)}</div>
+    <div class="wdcp"><button class="chip" onclick="wdCopy(${r.id},'wallet')">${icon("copy", 14)}Адрес</button><button class="chip" onclick="wdCopy(${r.id},'amount')">${icon("copy", 14)}Сумма ${num(r.amount)}</button><button class="chip" onclick="wdCopy(${r.id},'id')">${icon("copy", 14)}ID</button><button class="chip" onclick="wdCopy(${r.id},'comment')">${icon("copy", 14)}Коммент</button></div>
+    <div class="small" style="margin-top:12px"><b>Покупки через его ботов:</b> ${r.sales} опл. на ${num(r.turnover)} TON → ему ${num(r.percent)}% = <b>${num(r.fees)} TON</b></div>
+    ${r.buyers.length ? `<table class="tbl" style="margin-top:6px">${buyers}</table>${r.buyers.length > 8 ? `<button class="btn ghost sm w" onclick="wdMore(${r.id},this)">Показать всех (${r.buyers.length})</button>` : ""}` : `<div class="small muted" style="margin-top:4px">Через его ботов никто не платил</div>`}
+    <div class="small muted" style="margin-top:8px">${r.bots.map((b) => `@${esc(b.username)}${b.active ? "" : " (выкл)"} — ${b.users} польз. · ${b.sales} опл. на ${num(b.turnover)} TON · комиссия ${num(b.fees)}`).join("<br>") || "ботов нет"}</div>
+    <div class="wdck">${r.checks.map((c) => `<div class="${c.ok ? "ok" : "bad"}">${c.ok ? "ок" : "СТОП"} · <span style="color:var(--tx2)">${esc(c.text)}</span></div>`).join("")}</div>
+    ${r.ok ? "" : `<div class="small" style="color:var(--bad);margin-top:6px;font-weight:700">Есть расхождения — не плати, пока не разберёшься</div>`}
+    ${r.tonkeeper ? `<button class="btn pri w" style="margin-top:12px" onclick="openLink(WD[${r.id}].tonkeeper)">Перевести ${num(r.amount)} TON в Tonkeeper</button>` : ""}
+    <div class="grid2" style="margin-top:8px"><button class="btn ok sm" onclick="wdAct(${r.id},true)">Выплачено</button><button class="btn bad sm" onclick="wdAct(${r.id},false)">Отклонить</button></div>
+    <button class="btn ghost sm w" style="margin-top:6px" onclick="openLink(${r.username ? `'https://t.me/${esc(r.username)}'` : `'tg://user?id=${r.owner_id}'`})">${icon("msg", 16)}Открыть чат</button></div>`;
+}
 async function admMirrors() {
   try {
     const j = await api("/api/v2/admin/mirrors");
     const pend = j.withdrawals.filter((w) => w.status === "pending");
     $("#admBody").innerHTML = `<div class="sec" style="margin-top:0">Заявки на вывод</div>
-      ${pend.map((w) => `<div class="card"><div class="b">${num(w.amount_ton)} TON · ID ${w.owner_id}</div><div class="small muted" style="word-break:break-all">${esc(w.wallet)}</div>
-        <div class="grid2" style="margin-top:10px"><button class="btn ok sm" onclick="wdAct(${w.id},true)">Выплачено</button><button class="btn bad sm" onclick="wdAct(${w.id},false)">Отклонить</button></div></div>`).join("") || `<div class="card small muted">Заявок нет</div>`}
+      ${pend.map(wdCard).join("") || `<div class="card small muted">Заявок нет</div>`}
       <div class="sec">Зеркала · ${j.mirrors.length}</div>
       ${j.mirrors.map((m) => `<div class="card row"><div style="flex:1;min-width:0"><div class="b">@${esc(m.username)} ${m.active ? "" : `<span class="badge bad">выкл</span>`}</div>
-        <div class="small muted">владелец ${m.owner_id} · ${m.users} польз. · заработал ${num(m.earned_ton)} · выведено ${num(m.paid_ton)} TON</div></div>
+        <div class="small muted">владелец ${m.owner_username ? "@" + esc(m.owner_username) + " · " : ""}${m.owner_id} · ${m.users} польз. · ${m.sales || 0} опл. на ${num(m.turnover || 0)} TON · заработал ${num(m.earned_ton)} · выведено ${num(m.paid_ton)} TON</div></div>
         <button class="btn sm" onclick="openLink('https://t.me/${esc(m.username)}')">${icon("link", 16)}</button></div>`).join("") || `<div class="card small muted">Зеркал пока нет</div>`}`;
   } catch (e) { $("#admBody").innerHTML = `<div class="empty">${esc(e.message)}</div>`; }
 }
